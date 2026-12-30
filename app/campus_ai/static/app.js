@@ -1,0 +1,1763 @@
+(() => {
+  "use strict";
+
+  // ======================== APPLICATION STATE ========================
+  const state = {
+    token: sessionStorage.getItem("campus_ai_token") || "",
+    user: null,
+    universities: [],
+    selectedTenantId: "klu",
+    selectedUniversity: null,
+    authChannel: "authorized_directory",
+    challengeId: "",
+    dashboardData: null,
+    activeService: null,
+    chatHistory: [],
+    erpPortalData: null,
+    activeErpModule: "fee_payments",
+    syncAdminTenantId: "klu",
+    saLogFilter: "",
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const views = ["landing", "login", "student", "erp-portal", "register", "sync-admin", "superadmin"];
+
+  function showToast(message, kind = "info") {
+    const box = $("toast-container");
+    const item = document.createElement("div");
+    item.className = `toast ${kind}`;
+    item.textContent = message;
+    box.appendChild(item);
+    setTimeout(() => item.remove(), 4600);
+  }
+
+  // ======================== KL ERP SESSION BRIDGE (CHROME/EDGE EXTENSION) ========================
+  let klerpExtReady = document.documentElement.dataset.campusAiExt === "ready";
+
+  function syncSessionToExtension() {
+    if (!state.token) return;
+    try {
+      window.postMessage(
+        {
+          type: "CAMPUS_AI_SET_SESSION",
+          apiBase: window.location.origin,
+          tenantId: state.selectedTenantId || (state.user && state.user.tenant_id) || "klu",
+          token: state.token,
+        },
+        "*"
+      );
+    } catch (_) {}
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window || !event.data) return;
+    if (event.data.type === "CAMPUS_AI_EXT_READY") {
+      klerpExtReady = true;
+      syncSessionToExtension();
+    } else if (event.data.type === "CAMPUS_AI_SYNC_COMPLETE") {
+      const secs = (event.data.synced_sections || []).join(", ");
+      showToast(`✓ Live KLERP data synced (${secs || "updated"})!`, "success");
+      const erpView = $("view-erp-portal");
+      const stuView = $("view-student");
+      if (erpView && !erpView.classList.contains("hidden")) {
+        openErpPortal(state.activeErpModule || "cgpa");
+      } else if (stuView && !stuView.classList.contains("hidden") && state.selectedTenantId) {
+        api(`/api/tenants/${encodeURIComponent(state.selectedTenantId)}/dashboard`)
+          .then((dash) => {
+            state.dashboardData = dash;
+            if (dash.student && dash.student.full_name) {
+              $("stu-name").textContent = dash.student.full_name;
+              $("stu-dept").textContent = dash.student.department || "—";
+            }
+          })
+          .catch(() => {});
+      }
+    } else if (event.data.type === "CAMPUS_AI_SYNC_RESULT") {
+      const s = event.data.sync || {};
+      if (s.needs_klerp_login) {
+        showToast("Sign into KLERP once (click 'Sync KLERP Login ↗') to auto-sync your real CGPA, Results, Fees & Attendance.", "info");
+      }
+    }
+  });
+  try {
+    window.postMessage({ type: "CAMPUS_AI_EXT_PING" }, "*");
+  } catch (_) {}
+
+  function isKlerpExtActive() {
+    return klerpExtReady || document.documentElement.dataset.campusAiExt === "ready";
+  }
+
+  function openKlerpUrl(url, label = "KL ERP") {
+    if (!url) return;
+    if (url.startsWith("https://newerp.kluniversity.in/") && isKlerpExtActive()) {
+      window.postMessage({ type: "CAMPUS_AI_OPEN_ERP", url, title: label }, "*");
+      showToast(`Opening ${label} in KL ERP (session preserved)…`, "success");
+      return true;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+    if (url.startsWith("https://newerp.kluniversity.in/")) {
+      showToast(
+        `Opened ${label}. Tip: Load the extension/ folder in chrome://extensions once to keep KLERP cookies & auto-open ${label} after login.`,
+        "info"
+      );
+    }
+    return false;
+  }
+
+  // Intercept any direct newerp.kluniversity.in link when the Session Bridge extension is active
+  document.addEventListener("click", (e) => {
+    const anchor = e.target.closest && e.target.closest('a[href^="https://newerp.kluniversity.in/"]');
+    if (!anchor) return;
+    if (isKlerpExtActive()) {
+      e.preventDefault();
+      openKlerpUrl(anchor.href, anchor.textContent.replace("↗", "").trim() || "KL ERP");
+    }
+  });
+
+  async function api(path, options = {}) {
+    const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+    if (state.token) {
+      headers["Authorization"] = `Bearer ${state.token}`;
+    }
+    const res = await fetch(path, Object.assign({}, options, { headers }));
+    let payload = null;
+    try {
+      payload = await res.json();
+    } catch (_) {
+      payload = null;
+    }
+    if (!res.ok) {
+      const detail = payload && payload.detail;
+      const err = new Error(
+        typeof detail === "string"
+          ? detail
+          : (detail && detail.message) || `Request failed (HTTP ${res.status})`
+      );
+      err.status = res.status;
+      err.detail = detail;
+      throw err;
+    }
+    return payload;
+  }
+
+  function switchView(name) {
+    views.forEach((v) => {
+      const node = $(`view-${v}`);
+      if (node) {
+        node.classList.toggle("hidden", v !== name);
+      }
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function formatUtc(iso) {
+    if (!iso) return "Never";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    } catch (_) {
+      return iso;
+    }
+  }
+
+  function updateSessionBar() {
+    const pill = $("session-pill");
+    const adminBtn = $("btn-admin-portal");
+    if (state.user && state.token) {
+      pill.classList.remove("hidden");
+      $("session-label").textContent = `${state.user.full_name} (${state.user.role.replace("_", " ")})`;
+      adminBtn.classList.add("hidden");
+    } else {
+      pill.classList.add("hidden");
+      adminBtn.classList.remove("hidden");
+    }
+  }
+
+  // ======================== VIEW 1: LANDING & UNIVERSITY CARDS ========================
+  async function loadLandingData() {
+    try {
+      const [info, uniRes] = await Promise.all([api("/api/info"), api("/api/universities")]);
+      state.universities = uniRes.universities || [];
+      $("stat-unis").textContent = String(state.universities.length);
+      const totalDocs = state.universities.reduce((acc, u) => acc + (u.indexed_documents || 0), 0);
+      $("stat-docs").textContent = `${totalDocs || info.documents}+`;
+      renderUniversityCards(state.universities);
+    } catch (err) {
+      showToast(`Could not load university directory: ${err.message}`, "error");
+    }
+  }
+
+  function renderUniversityCards(list) {
+    const grid = $("uni-grid");
+    grid.innerHTML = "";
+    if (!list.length) {
+      grid.innerHTML = `<div class="card"><p class="muted-note">No matching universities found.</p></div>`;
+      return;
+    }
+    list.forEach((u) => {
+      const card = document.createElement("article");
+      card.className = "uni-card";
+
+      const syncBadgeClass =
+        u.sync_status === "GREEN" ? "badge-green" : u.sync_status === "YELLOW" ? "badge-amber" : "badge-red";
+      const erpBadge = u.erp_available
+        ? `<span class="badge badge-blue">ERP Available · ${escapeHtml(u.erp_name || "Connected")}</span>`
+        : `<span class="badge badge-amber">Campus AI Managed Workspace</span>`;
+
+      card.innerHTML = `
+        <div class="uni-card-top">
+          <div class="uni-crest" style="background: linear-gradient(135deg, ${escapeHtml(u.theme_secondary)}, ${escapeHtml(u.theme_primary)})">
+            ${escapeHtml(u.logo_text || "UNI")}
+          </div>
+          <div>
+            <h3>${escapeHtml(u.name)}</h3>
+            <div class="uni-loc">${escapeHtml(u.location)}</div>
+          </div>
+        </div>
+        <div class="uni-badges">
+          ${erpBadge}
+          <span class="badge ${syncBadgeClass}">KB: ${escapeHtml(u.sync_status || "GREEN")}</span>
+        </div>
+        <div class="uni-card-footer">
+          <span class="uni-doc-stat">${u.indexed_documents || 0} verified records indexed</span>
+          <button type="button" class="btn btn-primary btn-sm" data-access-tenant="${escapeHtml(u.tenant_id)}">
+            Access Campus AI →
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  // ======================== VIEW 2: KL ERP LOGIN & CAPTCHA CANVAS ========================
+  function drawCaptchaCanvas(code) {
+    const canvas = $("captcha-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle coral/pink hand-drawn look matching the uploaded KLERP screenshot
+    ctx.save();
+    ctx.font = "bold 28px 'Comic Sans MS', 'Trebuchet MS', cursive, sans-serif";
+    ctx.textBaseline = "middle";
+    const colors = ["#e34b66", "#d93b5c", "#eb5770", "#d44260"];
+    for (let i = 0; i < code.length; i++) {
+      const ch = code[i];
+      const x = 14 + i * 22;
+      const y = 24 + Math.sin(i * 1.4) * 3;
+      const angle = ((i % 2 === 0 ? -1 : 1) * (4 + (i % 3) * 2) * Math.PI) / 180;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.shadowColor = "rgba(217, 59, 92, 0.25)";
+      ctx.shadowBlur = 1;
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  async function refreshChallenge() {
+    try {
+      const ch = await api("/api/auth/challenge");
+      state.challengeId = ch.challenge_id;
+      drawCaptchaCanvas(ch.display_code);
+      $("login-captcha").value = "";
+    } catch (err) {
+      showToast("Failed to load verification code", "error");
+    }
+  }
+
+  async function openUniversityLogin(tenantId) {
+    state.selectedTenantId = tenantId;
+    $("login-error-box").classList.add("hidden");
+    $("login-password").value = "";
+    $("login-captcha").value = "";
+
+    if (tenantId === "platform") {
+      state.selectedUniversity = {
+        tenant_id: "platform",
+        name: "Campus AI Multi-University Control Plane",
+        short_name: "Campus AI Admin",
+        logo_text: "CAI",
+        erp_name: "Control Plane",
+        erp_url: "/",
+        forgot_pwd_url: "/",
+        parent_reg_url: "/",
+        mfa_reg_url: "/",
+      };
+      $("login-uni-crest").textContent = "CAI";
+      $("login-uni-name").textContent = "Campus AI Administrator Sign-In";
+      $("login-uni-sub").textContent = "Enter Super Admin (super_admin) or Tenant Admin (klu_admin) credentials";
+      $("login-official-erp-top").classList.add("hidden");
+    } else {
+      try {
+        const u = await api(`/api/universities/${encodeURIComponent(tenantId)}`);
+        state.selectedUniversity = u;
+        $("login-uni-crest").textContent = u.logo_text || "UNI";
+        $("login-uni-name").textContent = u.name;
+        $("login-uni-sub").textContent = u.erp_available
+          ? `Authorized Campus AI Gateway · Connected to ${u.erp_name}`
+          : "Authorized Campus AI Institutional Gateway";
+        const erpUrl = u.erp_url || u.website || "https://newerp.kluniversity.in/";
+        $("login-official-erp-top").href = erpUrl;
+        $("login-official-erp-top").classList.remove("hidden");
+        $("link-forgot-pwd").href = u.forgot_pwd_url || erpUrl;
+        $("link-parent-reg").href = u.parent_reg_url || erpUrl;
+        $("link-mfa-reg").href = u.mfa_reg_url || erpUrl;
+      } catch (err) {
+        showToast(err.message, "error");
+        return;
+      }
+    }
+
+    state.authChannel = "authorized_directory";
+    switchView("login");
+    await refreshChallenge();
+  }
+
+  async function submitLogin(e) {
+    e.preventDefault();
+    const errBox = $("login-error-box");
+    errBox.classList.add("hidden");
+
+    const username = $("login-username").value.trim();
+    const password = $("login-password").value;
+    const verificationCode = $("login-captcha").value.trim();
+
+    if (!username || !password || !verificationCode) {
+      errBox.textContent = "Please enter your Username, Password, and the Verification Code.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    const submitBtn = $("btn-login-submit");
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Logging in & Redirecting to AI Assistant…";
+    try {
+      let targetTenant = state.selectedTenantId;
+      if (targetTenant === "platform" && username.endsWith("_admin") && username !== "super_admin") {
+        targetTenant = username.replace(/_admin$/, "");
+      }
+
+      const res = await api(`/api/auth/${encodeURIComponent(targetTenant)}/login`, {
+        method: "POST",
+        body: JSON.stringify({
+          username,
+          password,
+          challenge_id: state.challengeId,
+          verification_code: verificationCode,
+          auth_channel: "authorized_directory",
+        }),
+      });
+      $("login-password").value = "";
+      $("login-captcha").value = "";
+
+      state.token = res.token;
+      state.user = res.user;
+      sessionStorage.setItem("campus_ai_token", res.token);
+      updateSessionBar();
+      showToast(`ERP Login verified — Welcome ${res.user.full_name}! Redirecting to AI Assistant…`, "success");
+      await routeAuthenticatedUser();
+    } catch (err) {
+      $("login-password").value = "";
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+      await refreshChallenge();
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
+  }
+
+  async function routeAuthenticatedUser() {
+    if (!state.user) {
+      switchView("landing");
+      return;
+    }
+    if (state.user.role === "super_admin") {
+      await openSuperAdminDashboard();
+    } else if (state.user.role === "tenant_admin") {
+      state.syncAdminTenantId = state.user.tenant_id;
+      await openSyncAdminDashboard(state.user.tenant_id);
+    } else {
+      await openStudentDashboard(state.user.tenant_id);
+    }
+  }
+
+  // ======================== VIEW 3: PERSONALIZED STUDENT DASHBOARD ========================
+  async function openStudentDashboard(tenantId) {
+    try {
+      const [dash, histRes] = await Promise.all([
+        api(`/api/tenants/${encodeURIComponent(tenantId)}/dashboard`),
+        api(`/api/tenants/${encodeURIComponent(tenantId)}/chat/history`),
+      ]);
+      state.dashboardData = dash;
+      state.selectedTenantId = tenantId;
+      syncSessionToExtension();
+
+      $("student-uni-pill").textContent = `${dash.university.name.toUpperCase()} · ISOLATED WORKSPACE`;
+      $("student-welcome-title").textContent = dash.welcome_banner;
+
+      const s = dash.student;
+      const initials = (s.full_name || "ST")
+        .split(" ")
+        .map((p) => p[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+      $("stu-avatar").textContent = initials;
+      $("stu-name").textContent = s.full_name || s.external_id;
+      $("stu-role").textContent = s.role || "student";
+      $("stu-id").textContent = s.external_id || "—";
+      $("stu-dept").textContent = s.department || "—";
+      $("stu-year").textContent = s.academic_year || "—";
+      $("stu-sec").textContent = s.section || "—";
+      $("stu-erp-link").textContent = `Built-in ${dash.university.erp_name || "ERP"} (SSO)`;
+
+      const feesSvc = (dash.services || []).find((sv) => sv.id === "fees");
+      const homeSvc = (dash.services || []).find((sv) => sv.id === "ai_assistant");
+      const feesBtn = $("btn-goto-erp-fees");
+      if (feesBtn && feesSvc && feesSvc.erp_url) {
+        feesBtn.href = feesSvc.erp_url;
+      }
+      const klerpSyncBtn = $("stu-official-klerp-link");
+      if (klerpSyncBtn) {
+        klerpSyncBtn.href = (homeSvc && homeSvc.erp_url) || dash.university.erp_url || "https://newerp.kluniversity.in/index.php?r=site%2Findexindi";
+      }
+
+      const dotColor =
+        dash.sync_health.status_indicator === "GREEN"
+          ? "green"
+          : dash.sync_health.status_indicator === "YELLOW"
+          ? "yellow"
+          : "red";
+      $("stu-sync-badge").innerHTML = `<i class="status-dot ${dotColor}"></i> ${dash.sync_health.indexed_documents} Verified Docs`;
+
+      renderStudentServices(dash.services);
+      selectStudentService(dash.services[0], false);
+
+      // Populate isolated chat history
+      const msgBox = $("student-messages");
+      msgBox.innerHTML = "";
+      state.chatHistory = [];
+      const saved = histRes.history || [];
+      if (!saved.length) {
+        appendBotBubble({
+          answer: `Hello ${s.full_name || ""}! ${dash.welcome_banner}. Click any service card on the left to jump straight to that ERP page (Fee Payments, Timetable, Attendance, Exams, Library, etc.) or ask a question below.`,
+          intent: "greeting",
+          provider: "campus-ai",
+          latency_ms: 0,
+          grounded: true,
+          sources: [],
+          erp_links: [],
+        });
+      } else {
+        saved.forEach((turn) => {
+          if (turn.role === "user") {
+            appendUserBubble(turn.content);
+            state.chatHistory.push({ role: "user", content: turn.content });
+          } else {
+            appendBotBubble({
+              answer: turn.content,
+              intent: turn.intent || "campus",
+              provider: "history",
+              latency_ms: turn.latency_ms || 0,
+              grounded: Boolean(turn.grounded),
+              sources: turn.sources || [],
+              erp_links: turn.erp_links || [],
+            });
+            state.chatHistory.push({ role: "assistant", content: turn.content });
+          }
+        });
+      }
+
+      switchView("student");
+      window.location.hash = "ai-assistant";
+      setTimeout(() => {
+        const chatIn = $("student-chat-input");
+        if (chatIn) chatIn.focus();
+      }, 150);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
+
+  function renderStudentServices(services) {
+    const grid = $("services-grid");
+    grid.innerHTML = "";
+    services.forEach((svc) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "service-tile";
+      btn.dataset.serviceId = svc.id;
+      const isDirectErp = svc.id !== "ai_assistant" && Boolean(svc.erp_url);
+      btn.innerHTML = `
+        <div class="service-tile-head">
+          <strong>${escapeHtml(svc.title)}</strong>
+          ${isDirectErp ? '<span class="service-erp-tag">ERP ↗</span>' : '<span class="service-erp-tag ai">AI</span>'}
+        </div>
+        <small>${escapeHtml(svc.description)}</small>
+      `;
+      btn.addEventListener("click", () => {
+        selectStudentService(svc, true);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  const SERVICE_TO_ERP_MOD = {
+    ai_assistant: "home",
+    fees: "fee_payments",
+    attendance: "attendance",
+    examination: "exams",
+    timetable: "timetable",
+    library: "library",
+    hostel: "hostel",
+    placements: "placements",
+    academics: "courses",
+    student_services: "counselling",
+  };
+
+  function selectStudentService(svc, navigateToErp = false) {
+    state.activeService = svc;
+    document.querySelectorAll(".service-tile").forEach((el) => {
+      el.classList.toggle("active", el.dataset.serviceId === svc.id);
+    });
+    $("active-service-title").textContent = svc.title;
+    $("active-service-sub").textContent = svc.description;
+
+    const targetMod = svc.erp_module_id || SERVICE_TO_ERP_MOD[svc.id] || "home";
+    const directUrl = svc.erp_url || "https://newerp.kluniversity.in/index.php?r=site%2Findexindi";
+
+    const erpBtn = $("active-service-erp-btn");
+    erpBtn.textContent = `Open ${svc.erp_module} in ERP ↗`;
+    erpBtn.href = directUrl;
+
+    const ssoBtn = $("active-service-sso-btn");
+    if (ssoBtn) {
+      ssoBtn.onclick = () => openErpPortal(targetMod);
+    }
+
+    // Render direct official KLERP sub-page quick links for the selected service
+    const qlBox = $("service-erp-links");
+    if (qlBox) {
+      qlBox.innerHTML = "";
+      const qlinks = svc.erp_quick_links || [];
+      if (qlinks.length) {
+        qlBox.classList.remove("hidden");
+        const lbl = document.createElement("span");
+        lbl.className = "erp-ql-label";
+        lbl.textContent = "Direct ERP Pages:";
+        qlBox.appendChild(lbl);
+        qlinks.forEach((lk) => {
+          const a = document.createElement("a");
+          a.className = "erp-ql-chip";
+          a.href = lk.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = `${lk.label} ↗`;
+          qlBox.appendChild(a);
+        });
+      } else {
+        qlBox.classList.add("hidden");
+      }
+    }
+
+    const promptsBox = $("service-prompts");
+    promptsBox.innerHTML = "";
+    const extraPrompt = svc.id === "fees" ? ["Open Fee Payments in ERP"] : [];
+    extraPrompt.concat(svc.sample_prompts || []).forEach((p) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "prompt-chip";
+      chip.textContent = p;
+      chip.addEventListener("click", () => sendStudentQuestion(p));
+      promptsBox.appendChild(chip);
+    });
+
+    // Navigate directly to the real ERP page when the user clicks an ERP service card
+    if (navigateToErp && svc.id !== "ai_assistant" && directUrl) {
+      openKlerpUrl(directUrl, svc.title);
+    }
+  }
+
+  function appendUserBubble(text) {
+    const box = $("student-messages");
+    const div = document.createElement("div");
+    div.className = "msg user";
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendBotBubble(data) {
+    const box = $("student-messages");
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot" + (data.grounded === false ? " ungrounded" : "");
+
+    const body = document.createElement("div");
+    body.textContent = data.answer;
+    wrap.appendChild(body);
+
+    const linksRow = document.createElement("div");
+    linksRow.className = "msg-links";
+    const ssoMod = data.erp_redirect_module || "fee_payments";
+    const ssoLabel = data.erp_redirect_label || "Fee Payments";
+
+    if (data.erp_direct_url) {
+      const directA = document.createElement("a");
+      directA.className = "erp-action-pill primary";
+      directA.href = data.erp_direct_url;
+      directA.target = "_blank";
+      directA.rel = "noopener noreferrer";
+      directA.textContent = `Open KLERP → ${ssoLabel} ↗`;
+      linksRow.appendChild(directA);
+    }
+
+    const ssoBtn = document.createElement("button");
+    ssoBtn.type = "button";
+    ssoBtn.className = "erp-action-pill";
+    ssoBtn.style.cursor = "pointer";
+    ssoBtn.textContent = `Built-in ERP → ${ssoLabel}`;
+    ssoBtn.addEventListener("click", () => openErpPortal(ssoMod));
+    linksRow.appendChild(ssoBtn);
+
+    if (data.erp_links && data.erp_links.length) {
+      data.erp_links.forEach((lk) => {
+        if (data.erp_direct_url && lk.url === data.erp_direct_url) return;
+        const a = document.createElement("a");
+        a.className = "erp-action-pill";
+        a.href = lk.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${lk.label} ↗`;
+        linksRow.appendChild(a);
+      });
+    }
+    wrap.appendChild(linksRow);
+
+    if (data.sources && data.sources.length) {
+      const srcRow = document.createElement("div");
+      srcRow.className = "msg-sources";
+      srcRow.appendChild(document.createTextNode("Verified Sources: "));
+      data.sources.forEach((s, idx) => {
+        if (idx > 0) srcRow.appendChild(document.createTextNode(" · "));
+        const a = document.createElement("a");
+        a.href = s.url || "#";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = s.description || s.id;
+        srcRow.appendChild(a);
+      });
+      wrap.appendChild(srcRow);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    [
+      `intent: ${data.intent || "general"}`,
+      data.tenant_id ? `tenant: ${data.tenant_id}` : "",
+      `${Math.round(data.latency_ms || 0)} ms`,
+    ]
+      .filter(Boolean)
+      .forEach((label) => {
+        const sp = document.createElement("span");
+        sp.className = "msg-tag";
+        sp.textContent = label;
+        meta.appendChild(sp);
+      });
+    wrap.appendChild(meta);
+
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendStudentQuestion(questionText) {
+    const q = (questionText || "").trim();
+    if (!q) return;
+    const input = $("student-chat-input");
+    const sendBtn = $("btn-student-send");
+    input.value = "";
+    sendBtn.disabled = true;
+    appendUserBubble(q);
+
+    try {
+      const tid = state.selectedTenantId || state.user.tenant_id;
+      const resp = await api(`/api/tenants/${encodeURIComponent(tid)}/chat`, {
+        method: "POST",
+        body: JSON.stringify({ question: q, history: state.chatHistory.slice(-8) }),
+      });
+      appendBotBubble(resp);
+      state.chatHistory.push({ role: "user", content: q }, { role: "assistant", content: resp.answer });
+
+      // Automatic SSO redirect into ERP module when requested!
+      if (resp.auto_redirect_erp && resp.erp_redirect_module) {
+        showToast(`Redirecting via SSO to ERP → ${resp.erp_redirect_label || "Fee Payments"}…`, "info");
+        setTimeout(() => openErpPortal(resp.erp_redirect_module), 650);
+      }
+    } catch (err) {
+      appendBotBubble({
+        answer: `Error: ${err.message}`,
+        intent: "error",
+        latency_ms: 0,
+        grounded: false,
+      });
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  // ======================== VIEW 3B: INTEGRATED SSO ERP PORTAL ========================
+  async function openErpPortal(moduleId = "fee_payments") {
+    const tid = state.selectedTenantId || (state.user && state.user.tenant_id) || "klu";
+    try {
+      const data = await api(`/api/tenants/${encodeURIComponent(tid)}/erp/portal?module=${encodeURIComponent(moduleId)}`);
+      state.erpPortalData = data;
+      state.activeErpModule = moduleId;
+
+      const u = data.university || {};
+      const e = data.erp || {};
+      $("erp-portal-crest").textContent = u.logo_text || "ERP";
+      $("erp-portal-uni-title").textContent = `${u.erp_name || "University ERP"} — Student Self-Service Portal`;
+      $("erp-portal-sso-sub").textContent = `Logged in via Campus AI SSO · ${e.full_name} (${e.external_id})`;
+      $("erp-portal-user-badge").textContent = `${e.external_id} · ${e.section || "Student"}`;
+      const activeModObj = (data.modules || []).find((m) => m.id === moduleId);
+      const extLink = $("erp-external-site-link");
+      extLink.href = (activeModObj && activeModObj.erp_url) || data.active_module_url || u.erp_url || "https://newerp.kluniversity.in/index.php?r=site%2Findexindi";
+      extLink.textContent = `Open ${(activeModObj && activeModObj.label) || "ERP"} on KLERP ↗`;
+
+      renderErpSidebar(data.modules || [], moduleId);
+      renderErpModulePane(moduleId);
+      switchView("erp-portal");
+      window.location.hash = `erp-${moduleId}`;
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
+
+  function renderErpSidebar(modules, activeId) {
+    const nav = $("erp-sidebar-menu");
+    nav.innerHTML = "";
+    modules.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "erp-nav-item" + (m.id === activeId ? " active" : "");
+      btn.textContent = m.label;
+      btn.addEventListener("click", () => {
+        state.activeErpModule = m.id;
+        renderErpSidebar(modules, m.id);
+        renderErpModulePane(m.id);
+        window.location.hash = `erp-${m.id}`;
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  function formatInr(amount) {
+    return "Rs " + Number(amount || 0).toLocaleString("en-IN");
+  }
+
+  function renderErpModulePane(modId) {
+    const pane = $("erp-module-content");
+    const e = (state.erpPortalData && state.erpPortalData.erp) || {};
+    const mods = (state.erpPortalData && state.erpPortalData.modules) || [];
+    const modObj = mods.find((x) => x.id === modId) || { label: "Fee Payments", erp_url: "https://newerp.kluniversity.in/index.php?r=site%2Findexindi", quick_links: [] };
+    const title = modObj.label;
+
+    const extLink = $("erp-external-site-link");
+    if (extLink && modObj.erp_url) {
+      extLink.href = modObj.erp_url;
+      extLink.textContent = `Open ${title} on KLERP ↗`;
+    }
+
+    const qlinks = modObj.quick_links || [];
+    const quickLinksHtml = qlinks.length
+      ? `
+        <div class="erp-direct-bar">
+          <span class="erp-direct-label">Official KLERP Direct Pages:</span>
+          ${qlinks
+            .map(
+              (lk) =>
+                `<a class="erp-direct-link" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`
+            )
+            .join("")}
+        </div>
+      `
+      : "";
+
+    const headerHtml = `
+      <div class="erp-pane-head">
+        <div>
+          <h2>${escapeHtml(title)}</h2>
+          <small style="color:#64748b">${escapeHtml(e.full_name)} · Roll No: <strong>${escapeHtml(e.external_id)}</strong> · ${escapeHtml(e.department)}</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <a class="erp-pay-btn" href="${escapeHtml(modObj.erp_url || "https://newerp.kluniversity.in/")}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+            Open Live KLERP Page ↗
+          </a>
+          <span class="erp-sso-pill">✓ SSO Authenticated</span>
+        </div>
+      </div>
+      ${quickLinksHtml}
+    `;
+
+    if (modId === "fee_payments") {
+      const items = e.fee_items || [];
+      const txns = e.transactions || [];
+      const totalPaid = items.reduce((s, i) => s + Number(i.paid_inr || 0), 0);
+      const pendingCompulsory = items
+        .filter((i) => i.status === "PENDING")
+        .reduce((s, i) => s + Number(i.due_inr || 0), 0);
+
+      pane.innerHTML = `
+        ${headerHtml}
+        <div class="erp-kpi-row">
+          <div class="erp-kpi"><span>Student Roll No</span><strong>${escapeHtml(e.external_id)}</strong></div>
+          <div class="erp-kpi"><span>Total Paid (2026-27)</span><strong style="color:#16a34a">${formatInr(totalPaid)}</strong></div>
+          <div class="erp-kpi"><span>Compulsory Pending Dues</span><strong style="color:${pendingCompulsory > 0 ? "#d97706" : "#16a34a"}">${formatInr(pendingCompulsory)}</strong></div>
+          <div class="erp-kpi"><span>Academic Year</span><strong>${escapeHtml(e.academic_year)}</strong></div>
+        </div>
+        <h3 style="color:#0b3d6b;margin:0 0 10px">Online Fee Payment Schedule</h3>
+        <div class="table-wrap">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>Fee Particular</th>
+                <th>Payee</th>
+                <th>Total Fee</th>
+                <th>Paid</th>
+                <th>Balance Due</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items
+                .map(
+                  (it) => `
+                <tr>
+                  <td><strong>${escapeHtml(it.category)}</strong></td>
+                  <td>${escapeHtml(it.payee)}</td>
+                  <td>${formatInr(it.amount_inr)}</td>
+                  <td>${formatInr(it.paid_inr)}</td>
+                  <td><strong>${formatInr(it.due_inr)}</strong></td>
+                  <td>${escapeHtml(it.due_date)}</td>
+                  <td><span class="${it.status === "PAID" ? "erp-status-paid" : "erp-status-pending"}">${escapeHtml(it.status)}</span></td>
+                  <td>
+                    ${
+                      it.status === "PAID"
+                        ? '<span style="color:#16a34a;font-weight:700">✓ Receipt Saved</span>'
+                        : `<button type="button" class="erp-pay-btn" data-pay-item="${escapeHtml(it.item_id)}">Pay Now</button>`
+                    }
+                  </td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="color:#0b3d6b;margin:26px 0 10px">Verified Fee Receipts (Stored in MongoDB)</h3>
+        <div class="table-wrap">
+          <table class="erp-table">
+            <thead>
+              <tr><th>Receipt No</th><th>Description</th><th>Amount</th><th>Mode</th><th>Timestamp</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${txns
+                .map(
+                  (t) => `
+                <tr>
+                  <td><code>${escapeHtml(t.receipt_no)}</code></td>
+                  <td>${escapeHtml(t.description)}</td>
+                  <td><strong>${formatInr(t.amount_inr)}</strong></td>
+                  <td>${escapeHtml(t.payment_method)}</td>
+                  <td>${escapeHtml(formatUtc(t.paid_at))}</td>
+                  <td><span class="erp-status-paid">${escapeHtml(t.status)}</span></td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      pane.querySelectorAll("[data-pay-item]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const itemId = btn.dataset.payItem;
+          btn.disabled = true;
+          btn.textContent = "Processing…";
+          try {
+            const tid = state.selectedTenantId || state.user.tenant_id;
+            const res = await api(`/api/tenants/${encodeURIComponent(tid)}/erp/pay-fee`, {
+              method: "POST",
+              body: JSON.stringify({ item_id: itemId, payment_method: "UPI / ERP Online Gateway" }),
+            });
+            state.erpPortalData.erp = res.erp;
+            renderErpModulePane("fee_payments");
+            showToast(`Payment successful! Receipt ${res.receipt.receipt_no} saved to MongoDB.`, "success");
+          } catch (err) {
+            showToast(err.message, "error");
+            btn.disabled = false;
+            btn.textContent = "Pay Now";
+          }
+        });
+      });
+      return;
+    }
+
+    if (modId === "attendance") {
+      const rows = e.attendance || [];
+      const meta = e.attendance_meta || {};
+      const isLive = meta.source === "klerp_live";
+      const statusHtml = isLive
+        ? `<span class="erp-status-paid">✓ Live Synced from KLERP (${escapeHtml(meta.academic_year || "")} · ${escapeHtml(meta.semester || "")})</span>`
+        : `<span class="erp-status-pending">Sample Data — Open KLERP Attendance Register, pick Academic Year &amp; Semester, click Search to auto-sync live</span>`;
+      pane.innerHTML = `
+        ${headerHtml}
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px">
+          <div>${statusHtml}</div>
+          <button type="button" class="erp-pay-btn" id="btn-refresh-live-erp" style="background:#0f766e">↻ Refresh Synced Data</button>
+        </div>
+        <p style="color:#475569;margin-top:0">Minimum <strong>75%</strong> attendance in each course is mandatory for End-Semester Exam eligibility.</p>
+        <div class="table-wrap">
+          <table class="erp-table">
+            <thead><tr><th>Course Code</th><th>Course Title</th><th>Attended</th><th>Conducted</th><th>Percentage</th><th>Att. Marks</th><th>Eligibility</th></tr></thead>
+            <tbody>
+              ${rows
+                .map(
+                  (r) => `
+                <tr>
+                  <td><code>${escapeHtml(r.code)}</code></td>
+                  <td><strong>${escapeHtml(r.course)}</strong></td>
+                  <td>${r.attended}</td>
+                  <td>${r.conducted}</td>
+                  <td><strong>${r.pct}%</strong></td>
+                  <td>${r.marks} / 5</td>
+                  <td><span class="${r.pct >= 75 ? "erp-status-paid" : "erp-status-pending"}">${escapeHtml(r.status)}</span></td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const refBtn = $("btn-refresh-live-erp");
+      if (refBtn) refBtn.onclick = () => openErpPortal("attendance");
+      return;
+    }
+
+    if (modId === "hallticket" || modId === "exams") {
+      const exams = e.exams || [];
+      const results = e.exam_results || [];
+      const summary = e.result_summary || {};
+      const awaiting = summary.awaiting_courses || [];
+      pane.innerHTML = `
+        ${headerHtml}
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px">
+          <span class="erp-status-paid">CGPA: ${escapeHtml(String(e.cgpa || "8.5"))} · Declared Credits: ${escapeHtml(String(summary.declared_credits ?? 45))} / ${escapeHtml(String(summary.registered_credits ?? 82))}</span>
+          <button type="button" class="erp-pay-btn" id="btn-refresh-live-exams" style="background:#0f766e">↻ Refresh Synced Results</button>
+        </div>
+        ${
+          results.length
+            ? `
+          <h3 style="color:#0b3d6b;margin:0 0 10px">Sem End Exam Results (Synced from KLERP)</h3>
+          ${
+            awaiting.length
+              ? `<p style="color:#6d28d9;font-size:12.5px;margin:0 0 10px"><strong>Result Not Yet Declared (${summary.awaiting_credits ?? 37} Credits):</strong> ${escapeHtml(awaiting.join(", "))}</p>`
+              : ""
+          }
+          <div class="table-wrap" style="margin-bottom:22px">
+            <table class="erp-table">
+              <thead><tr><th>Code</th><th>Course Name</th><th>Grade</th><th>GP</th><th>Credits</th><th>Year</th><th>Sem</th></tr></thead>
+              <tbody>
+                ${results
+                  .map(
+                    (r) => `
+                  <tr>
+                    <td><code>${escapeHtml(r.code)}</code></td>
+                    <td><strong>${escapeHtml(r.course)}</strong></td>
+                    <td><span class="erp-status-paid">${escapeHtml(r.grade)}</span></td>
+                    <td>${r.grade_point}</td>
+                    <td>${r.credits}</td>
+                    <td>${escapeHtml(r.academic_year || "")}</td>
+                    <td>${escapeHtml(r.semester || "")}</td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `
+            : ""
+        }
+        <div class="erp-hallticket-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+            <strong style="color:#0b3d6b;font-size:17px">OFFICIAL EXAMINATION HALL TICKET — A.Y. 2026-27</strong>
+            <span class="erp-status-paid">ELIGIBLE (NO DETENTION)</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:13.5px">
+            <div><strong>Candidate Name:</strong> ${escapeHtml(e.full_name)}</div>
+            <div><strong>Hall Ticket / ID:</strong> ${escapeHtml(e.external_id)}</div>
+            <div><strong>Programme:</strong> ${escapeHtml(e.department)}</div>
+            <div><strong>Section:</strong> ${escapeHtml(e.section)}</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="erp-table">
+            <thead><tr><th>Exam Type</th><th>Course</th><th>Date &amp; Session</th><th>Room / Hall</th><th>Status / Marks</th></tr></thead>
+            <tbody>
+              ${exams
+                .map(
+                  (ex) => `
+                <tr>
+                  <td><strong>${escapeHtml(ex.exam)}</strong></td>
+                  <td>${escapeHtml(ex.course)}</td>
+                  <td>${escapeHtml(ex.date)}</td>
+                  <td>${escapeHtml(ex.hall)}</td>
+                  <td><span class="erp-status-paid">${escapeHtml(ex.status)}</span></td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const refEx = $("btn-refresh-live-exams");
+      if (refEx) refEx.onclick = () => openErpPortal(modId);
+      return;
+    }
+
+    if (modId === "timetable") {
+      const tt = e.timetable || [];
+      pane.innerHTML = `
+        ${headerHtml}
+        <div class="table-wrap">
+          <table class="erp-table">
+            <thead><tr><th>Day</th><th>Morning Slot 1</th><th>Forenoon Slot 2</th><th>Afternoon Lab / Activity</th></tr></thead>
+            <tbody>
+              ${tt
+                .map(
+                  (d) => `
+                <tr>
+                  <td><strong>${escapeHtml(d.day)}</strong></td>
+                  <td>${escapeHtml(d.slot1)}</td>
+                  <td>${escapeHtml(d.slot2)}</td>
+                  <td>${escapeHtml(d.slot3)}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    if (modId === "cgpa") {
+      const sems = e.sgpa_history || [];
+      const summary = e.result_summary || {};
+      const results = e.exam_results || [];
+      pane.innerHTML = `
+        ${headerHtml}
+        <div class="erp-kpi-row">
+          <div class="erp-kpi"><span>Cumulative CGPA</span><strong style="color:#0e76bc">${escapeHtml(String(e.cgpa || 8.5))}</strong></div>
+          <div class="erp-kpi"><span>Registered Credits</span><strong>${escapeHtml(String(summary.registered_credits ?? 82))}</strong></div>
+          <div class="erp-kpi"><span>Obtained Credits</span><strong style="color:#16a34a">${escapeHtml(String(summary.obtained_credits ?? 45))}</strong></div>
+          <div class="erp-kpi"><span>Awaiting Result Credits</span><strong style="color:#d97706">${escapeHtml(String(summary.awaiting_credits ?? 37))}</strong></div>
+        </div>
+        <h3 style="color:#0b3d6b;margin:0 0 10px">Semester-Wise SGPA Summary</h3>
+        <table class="erp-table" style="margin-bottom:22px">
+          <thead><tr><th>Semester</th><th>SGPA</th><th>Credits Earned</th><th>Backlogs</th></tr></thead>
+          <tbody>
+            ${sems
+              .map(
+                (s) => `<tr><td><strong>${escapeHtml(s.semester)}</strong></td><td><strong>${s.sgpa}</strong></td><td>${s.credits}</td><td>${s.backlogs}</td></tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+        ${
+          results.length
+            ? `
+          <h3 style="color:#0b3d6b;margin:0 0 10px">Declared Course Grades (${results.length} Courses)</h3>
+          <div class="table-wrap">
+            <table class="erp-table">
+              <thead><tr><th>Course Code</th><th>Course Name</th><th>Grade</th><th>Grade Point</th><th>Credits</th><th>Term</th></tr></thead>
+              <tbody>
+                ${results
+                  .map(
+                    (r) => `<tr><td><code>${escapeHtml(r.code)}</code></td><td><strong>${escapeHtml(r.course)}</strong></td><td><span class="erp-status-paid">${escapeHtml(r.grade)}</span></td><td>${r.grade_point}</td><td>${r.credits}</td><td>${escapeHtml(r.academic_year || "")} ${escapeHtml(r.semester || "")}</td></tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `
+            : ""
+        }
+      `;
+      return;
+    }
+
+    // Home, Courses, Hostel, Library, Counselling overview cards
+    const lib = e.library || {};
+    const hst = e.hostel || {};
+    pane.innerHTML = `
+      ${headerHtml}
+      <div class="erp-kpi-row">
+        <div class="erp-kpi"><span>Assigned Counsellor</span><strong style="font-size:15px">${escapeHtml(e.counsellor || "Dr. V. Anu Ragavi")}</strong></div>
+        <div class="erp-kpi"><span>Library Books Issued</span><strong>${(lib.currently_issued || []).length} / ${lib.borrow_limit || 4}</strong></div>
+        <div class="erp-kpi"><span>Library Overdue Fine</span><strong style="color:#16a34a">${formatInr(lib.fine_due_inr || 0)}</strong></div>
+        <div class="erp-kpi"><span>Hostel Wi-Fi Window</span><strong style="font-size:13px">${escapeHtml(hst.wifi_policy || "Active")}</strong></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button type="button" class="erp-pay-btn" id="erp-quick-fees">Go to Fee Payments →</button>
+        <button type="button" class="erp-pay-btn" style="background:#0f766e" id="erp-quick-att">View Attendance Register →</button>
+        <button type="button" class="erp-pay-btn" style="background:#4338ca" id="erp-quick-ht">Download Hall Ticket →</button>
+      </div>
+    `;
+    const qf = $("erp-quick-fees");
+    if (qf) qf.onclick = () => openErpPortal("fee_payments");
+    const qa = $("erp-quick-att");
+    if (qa) qa.onclick = () => openErpPortal("attendance");
+    const qh = $("erp-quick-ht");
+    if (qh) qh.onclick = () => openErpPortal("hallticket");
+  }
+
+  // ======================== VIEW 4: INSTITUTION REGISTRATION ========================
+  function toggleHasErpFields(hasErp) {
+    $("card-erp-yes").classList.toggle("selected", hasErp);
+    $("card-erp-no").classList.toggle("selected", !hasErp);
+    $("erp-yes-fields").classList.toggle("hidden", !hasErp);
+    $("erp-no-fields").classList.toggle("hidden", hasErp);
+    $("input-erp-name").required = hasErp;
+  }
+
+  async function submitInstitutionRegistration(e) {
+    e.preventDefault();
+    const form = e.target;
+    const fd = new FormData(form);
+    const hasErp = fd.get("has_erp") === "yes";
+    const payload = {
+      institution_name: fd.get("institution_name"),
+      institution_type: fd.get("institution_type"),
+      official_email: fd.get("official_email"),
+      contact_person: fd.get("contact_person"),
+      phone_number: fd.get("phone_number"),
+      website: fd.get("website"),
+      country: fd.get("country"),
+      state: fd.get("state"),
+      city: fd.get("city"),
+      has_erp: hasErp,
+      erp_name: hasErp ? fd.get("erp_name") || "" : "",
+      erp_provider: hasErp ? fd.get("erp_provider") || "" : "",
+      erp_website: hasErp ? fd.get("erp_website") || "" : "",
+      api_availability: hasErp ? fd.get("api_availability") || "" : "",
+      integration_docs: hasErp ? fd.get("integration_docs") || "" : "",
+      export_formats: hasErp ? fd.get("export_formats") || "" : "",
+      requirements_notes: !hasErp ? fd.get("requirements_notes") || "" : "",
+    };
+
+    const btn = $("btn-submit-registration");
+    btn.disabled = true;
+    try {
+      const res = await api("/api/institutions/register", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      const box = $("reg-success-card");
+      box.innerHTML = `
+        <strong>Registration Request Submitted — Reference: <code>${escapeHtml(res.reference_code)}</code></strong>
+        <p style="margin:8px 0 0;color:#cbd5e1;font-size:14px">${escapeHtml(res.message)}</p>
+      `;
+      box.classList.remove("hidden");
+      form.reset();
+      toggleHasErpFields(true);
+      showToast(`Submitted request ${res.reference_code}`, "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ======================== VIEW 5: ERP SYNCHRONIZATION DASHBOARD ========================
+  function setPipelineVisualState(mode) {
+    const pills = document.querySelectorAll("#sync-stages-bar .stage-pill");
+    pills.forEach((p) => {
+      p.classList.remove("done", "running", "failed");
+      if (mode === "running") p.classList.add("running");
+      else if (mode === "failed") p.classList.add("failed");
+      else p.classList.add("done");
+    });
+  }
+
+  async function openSyncAdminDashboard(tenantId) {
+    state.syncAdminTenantId = tenantId;
+    const superBackBtn = $("btn-switch-to-superadmin");
+    const selector = $("sync-tenant-selector");
+
+    if (state.user && state.user.role === "super_admin") {
+      superBackBtn.style.display = "inline-flex";
+      const ov = await api("/api/superadmin/overview");
+      selector.innerHTML = "";
+      (ov.institutions || []).forEach((inst) => {
+        const opt = document.createElement("option");
+        opt.value = inst.tenant_id;
+        opt.textContent = `${inst.name} (${inst.tenant_id})`;
+        opt.selected = inst.tenant_id === tenantId;
+        selector.appendChild(opt);
+      });
+      selector.classList.remove("hidden");
+    } else {
+      superBackBtn.style.display = "none";
+      selector.classList.add("hidden");
+    }
+
+    await refreshSyncDashboardData();
+    switchView("sync-admin");
+  }
+
+  async function refreshSyncDashboardData() {
+    const tid = state.syncAdminTenantId;
+    const data = await api(`/api/admin/tenants/${encodeURIComponent(tid)}/sync/status`);
+    const c = data.connector || {};
+    const t = data.tenant || {};
+
+    $("sync-dash-title").textContent = `${t.short_name || t.name} — ERP Synchronization Dashboard`;
+
+    // Status Indicator (GREEN / YELLOW / RED)
+    const ind = c.status_indicator || "GREEN";
+    const beaconDot = $("sync-status-beacon").querySelector(".beacon-dot");
+    beaconDot.className = `beacon-dot ${ind.toLowerCase()}`;
+    const indText =
+      ind === "GREEN"
+        ? "GREEN · Successfully Synchronized"
+        : ind === "YELLOW"
+        ? "YELLOW · Synchronization in Progress"
+        : "RED · Synchronization Failed";
+    $("sync-status-label").textContent = indText;
+    setPipelineVisualState(ind === "YELLOW" ? "running" : ind === "RED" ? "failed" : "done");
+
+    const warnBanner = $("sync-warning-banner");
+    if (ind === "RED" || c.last_error) {
+      warnBanner.textContent = c.kb_status_message || c.last_error;
+      warnBanner.classList.remove("hidden");
+    } else {
+      warnBanner.classList.add("hidden");
+    }
+
+    $("m-erp-name").textContent = c.erp_name || t.erp_name || "Dataset Connector";
+    $("m-connector-type").textContent = `Mode: ${c.connector_type || "scheduled_export"}`;
+    $("m-last-sync").textContent = formatUtc(c.last_success_at);
+    $("m-kb-status").textContent = (c.kb_status_message || "Verified").slice(0, 60);
+    $("m-next-sync").textContent = c.schedule_interval === "manual" ? "Manual Only" : formatUtc(c.next_run_at);
+    $("m-schedule-label").textContent = `Interval: ${c.schedule_interval || "6h"}`;
+    $("m-doc-count").textContent = String(c.indexed_documents || 0);
+    $("m-added").textContent = `+${c.last_added || 0}`;
+    $("m-updated").textContent = `~${c.last_updated || 0}`;
+    $("m-failed").textContent = String(c.failed_attempts || 0);
+    $("m-health-short").textContent = ind === "GREEN" ? "Active & Verified" : ind === "YELLOW" ? "Syncing…" : "Serving Last Snapshot";
+    $("m-webhook-url").textContent = `POST ${data.webhook_endpoint}`;
+
+    // Populate schedule form
+    $("cfg-schedule").value = c.schedule_interval || "6h";
+    $("cfg-connector-type").value = c.connector_type || "scheduled_export";
+    $("cfg-erp-name").value = c.erp_name || t.erp_name || "";
+    $("cfg-endpoint-url").value = c.endpoint_url || "";
+    $("cfg-auth-env").value = c.auth_env_var || "";
+    $("cfg-db-env").value = c.db_dsn_env_var || "";
+
+    // Render sync history rows
+    const tbody = $("sync-history-tbody");
+    tbody.innerHTML = "";
+    (data.history || []).forEach((r) => {
+      const tr = document.createElement("tr");
+      const badgeCls = r.status === "success" ? "badge-green" : r.status === "running" ? "badge-amber" : "badge-red";
+      tr.innerHTML = `
+        <td>#${r.id}</td>
+        <td>${escapeHtml(formatUtc(r.started_at))}</td>
+        <td>${escapeHtml(r.trigger_type)}</td>
+        <td>${escapeHtml(r.connector_type)}</td>
+        <td><span class="badge ${badgeCls}">${escapeHtml(r.status)}</span></td>
+        <td>${r.total_indexed}</td>
+        <td class="text-green">+${r.added_count}</td>
+        <td class="text-amber">~${r.updated_count}</td>
+        <td class="text-red">-${r.deleted_count}</td>
+        <td>${r.unchanged_count}</td>
+        <td>${escapeHtml(r.warning_message || r.error_message || "OK")}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function runSyncAction(rebuild = false) {
+    const tid = state.syncAdminTenantId;
+    setPipelineVisualState("running");
+    $("sync-status-label").textContent = "YELLOW · Synchronization in Progress";
+    try {
+      const res = await api(`/api/admin/tenants/${encodeURIComponent(tid)}/sync/run`, {
+        method: "POST",
+        body: JSON.stringify({ rebuild }),
+      });
+      await refreshSyncDashboardData();
+      if (res.status === "success") {
+        showToast(
+          `${rebuild ? "Rebuilt KB" : "Synchronized"}: ${res.total_indexed} docs (+${res.added} new, ~${res.updated} updated, -${res.deleted} removed)`,
+          "success"
+        );
+      } else {
+        showToast(res.warning || "Synchronization failed — last snapshot retained", "error");
+      }
+    } catch (err) {
+      await refreshSyncDashboardData();
+      showToast(err.message, "error");
+    }
+  }
+
+  async function submitDatasetUpload(e) {
+    e.preventDefault();
+    const tid = state.syncAdminTenantId;
+    const filename = $("dataset-filename").value.trim() || "erp_delta_update.csv";
+    const content = $("dataset-content-area").value;
+    const snapshotMode = $("dataset-snapshot-mode").checked;
+
+    if (!content.trim()) {
+      showToast("Please select a file or paste updated CSV/JSON records first.", "error");
+      return;
+    }
+
+    setPipelineVisualState("running");
+    const btn = $("btn-run-upload-sync");
+    btn.disabled = true;
+    try {
+      const res = await api(`/api/admin/tenants/${encodeURIComponent(tid)}/sync/upload`, {
+        method: "POST",
+        body: JSON.stringify({ filename, content, snapshot_mode: snapshotMode }),
+      });
+      await refreshSyncDashboardData();
+      showToast(
+        `Incremental sync complete: +${res.added} added, ~${res.updated} modified, -${res.deleted} deleted (${res.unchanged} unchanged skipped)`,
+        "success"
+      );
+    } catch (err) {
+      await refreshSyncDashboardData();
+      showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function saveScheduleConfig(e) {
+    e.preventDefault();
+    const tid = state.syncAdminTenantId;
+    try {
+      await api(`/api/admin/tenants/${encodeURIComponent(tid)}/sync/schedule`, {
+        method: "POST",
+        body: JSON.stringify({
+          schedule_interval: $("cfg-schedule").value,
+          connector_type: $("cfg-connector-type").value,
+          erp_name: $("cfg-erp-name").value.trim(),
+          endpoint_url: $("cfg-endpoint-url").value.trim(),
+          auth_env_var: $("cfg-auth-env").value.trim(),
+          db_dsn_env_var: $("cfg-db-env").value.trim(),
+          export_path: "",
+          db_query: "",
+          webhook_enabled: true,
+        }),
+      });
+      await refreshSyncDashboardData();
+      showToast("Synchronization schedule & connector settings updated.", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
+
+  // ======================== VIEW 6: SUPER ADMIN DASHBOARD ========================
+  async function openSuperAdminDashboard() {
+    await refreshSuperAdminData();
+    switchView("superadmin");
+  }
+
+  async function refreshSuperAdminData() {
+    const data = await api("/api/superadmin/overview");
+    const m = data.metrics || {};
+
+    $("sa-total-tenants").textContent = String(m.tenants_total || 0);
+    $("sa-active-tenants").textContent = String(m.tenants_active || 0);
+    $("sa-pending-reqs").textContent = String(m.pending_registrations || 0);
+    $("sa-total-docs").textContent = String(m.total_indexed_documents || 0);
+    $("sa-total-queries").textContent = String(m.total_queries || 0);
+    $("sa-errors").textContent = String(m.integration_errors || 0);
+
+    const dbInfo = data.database || {};
+    if (dbInfo.backend) {
+      $("sa-db-summary").textContent =
+        `Backend: ${dbInfo.backend} (${dbInfo.engine_mode}) · DB: ${dbInfo.database_name} · S3 Backup: ${dbInfo.s3_backup_uri || "Local WAL + Atomic Snapshot Active"}`;
+      const countsBox = $("sa-db-counts");
+      countsBox.innerHTML = "";
+      Object.entries(dbInfo.collection_counts || {}).forEach(([col, num]) => {
+        const sp = document.createElement("span");
+        sp.className = "badge badge-blue";
+        sp.textContent = `${col}: ${num}`;
+        countsBox.appendChild(sp);
+      });
+    }
+
+    const reqs = data.registration_requests || [];
+    $("sa-req-count-badge").textContent = `${reqs.length} Total (${m.pending_registrations || 0} Pending)`;
+    const reqBody = $("sa-requests-tbody");
+    reqBody.innerHTML = "";
+    if (!reqs.length) {
+      reqBody.innerHTML = `<tr><td colspan="7" class="muted-note">No institution registration requests submitted yet.</td></tr>`;
+    } else {
+      reqs.forEach((r) => {
+        const tr = document.createElement("tr");
+        const stBadge =
+          r.status === "approved" ? "badge-green" : r.status === "rejected" ? "badge-red" : "badge-amber";
+        const erpSummary = r.has_erp
+          ? `Yes · ${escapeHtml(r.erp_name || "ERP")} (${escapeHtml(r.api_availability || "Export")})`
+          : `No · AI-ERP Onboarding Request`;
+        const actions =
+          r.status === "pending"
+            ? `<div class="table-actions">
+                 <button type="button" class="btn btn-primary btn-xs" data-approve-req="${r.id}">Approve &amp; Provision</button>
+                 <button type="button" class="btn btn-danger-outline btn-xs" data-reject-req="${r.id}">Reject</button>
+               </div>`
+            : `<small class="muted-note">${r.provisioned_tenant ? `tenant: ${escapeHtml(r.provisioned_tenant)}` : escapeHtml(r.reviewed_by || "Reviewed")}</small>`;
+        tr.innerHTML = `
+          <td><code>${escapeHtml(r.reference_code)}</code></td>
+          <td><strong>${escapeHtml(r.institution_name)}</strong><br/><small class="muted-note">${escapeHtml(r.institution_type)}</small></td>
+          <td>${escapeHtml(r.city)}, ${escapeHtml(r.state)}</td>
+          <td>${escapeHtml(r.contact_person)}<br/><small class="muted-note">${escapeHtml(r.official_email)}</small></td>
+          <td>${erpSummary}</td>
+          <td><span class="badge ${stBadge}">${escapeHtml(r.status)}</span></td>
+          <td>${actions}</td>
+        `;
+        reqBody.appendChild(tr);
+      });
+    }
+
+    // Registered Universities Matrix
+    const usageMap = {};
+    (m.by_tenant || []).forEach((u) => {
+      usageMap[u.tenant_id] = u;
+    });
+    const tBody = $("sa-tenants-tbody");
+    tBody.innerHTML = "";
+    (data.institutions || []).forEach((inst) => {
+      const u = usageMap[inst.tenant_id] || {};
+      const syncCls =
+        inst.sync_status === "GREEN" ? "badge-green" : inst.sync_status === "YELLOW" ? "badge-amber" : "badge-red";
+      const stCls = inst.status === "active" ? "badge-green" : "badge-red";
+      const nextStatus = inst.status === "active" ? "inactive" : "active";
+      const toggleLabel = inst.status === "active" ? "Deactivate" : "Activate";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><code>${escapeHtml(inst.tenant_id)}</code></td>
+        <td><strong>${escapeHtml(inst.name)}</strong><br/><small class="muted-note">${escapeHtml(inst.location)}</small></td>
+        <td>${escapeHtml(inst.erp_name || "Managed")}<br/><small class="muted-note">${escapeHtml((inst.connector || {}).schedule_interval || "6h")} schedule</small></td>
+        <td><span class="badge ${syncCls}">${escapeHtml(inst.sync_status)}</span></td>
+        <td>${inst.indexed_documents || 0}</td>
+        <td>${u.total_queries || 0} <small class="muted-note">(${u.avg_latency_ms || 0} ms)</small></td>
+        <td><span class="badge ${stCls}">${escapeHtml(inst.status)}</span></td>
+        <td>
+          <div class="table-actions">
+            <button type="button" class="btn btn-secondary btn-xs" data-manage-sync="${escapeHtml(inst.tenant_id)}">Manage ERP &amp; KB</button>
+            <button type="button" class="btn btn-outline btn-xs" data-toggle-tenant="${escapeHtml(inst.tenant_id)}" data-next-status="${nextStatus}">${toggleLabel}</button>
+          </div>
+        </td>
+      `;
+      tBody.appendChild(tr);
+    });
+
+    await loadSuperAdminLogs(state.saLogFilter);
+  }
+
+  async function loadSuperAdminLogs(level = "") {
+    state.saLogFilter = level;
+    const q = level ? `?level=${encodeURIComponent(level)}` : "";
+    const res = await api(`/api/superadmin/logs${q}`);
+    const tbody = $("sa-logs-tbody");
+    tbody.innerHTML = "";
+    (res.logs || []).forEach((l) => {
+      const cls = l.level === "error" ? "badge-red" : l.level === "warn" ? "badge-amber" : "badge-blue";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(formatUtc(l.created_at))}</td>
+        <td><code>${escapeHtml(l.tenant_id)}</code></td>
+        <td>${escapeHtml(l.actor_id)} <small class="muted-note">(${escapeHtml(l.actor_role)})</small></td>
+        <td><span class="badge ${cls}">${escapeHtml(l.level)}</span></td>
+        <td><strong>${escapeHtml(l.action)}</strong></td>
+        <td>${escapeHtml(l.detail)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ======================== EVENT WIRING ========================
+  function bindEvents() {
+    $("nav-home").addEventListener("click", (e) => {
+      e.preventDefault();
+      loadLandingData();
+      switchView("landing");
+    });
+
+    $("uni-search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = state.universities.filter(
+        (u) => u.name.toLowerCase().includes(q) || u.location.toLowerCase().includes(q) || u.tenant_id.includes(q)
+      );
+      renderUniversityCards(filtered);
+    });
+
+    $("uni-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-access-tenant]");
+      if (!btn) return;
+      const tid = btn.dataset.accessTenant;
+      if (state.user && state.token && state.user.tenant_id === tid && state.user.role !== "tenant_admin") {
+        openStudentDashboard(tid);
+      } else {
+        openUniversityLogin(tid);
+      }
+    });
+
+    const openRegister = () => {
+      $("reg-success-card").classList.add("hidden");
+      switchView("register");
+    };
+    $("btn-register-top").addEventListener("click", openRegister);
+    $("btn-hero-register").addEventListener("click", openRegister);
+    $("btn-option-b-register").addEventListener("click", openRegister);
+    $("btn-back-from-register").addEventListener("click", () => switchView("landing"));
+    $("btn-back-from-login").addEventListener("click", () => switchView("landing"));
+
+    $("btn-admin-portal").addEventListener("click", () => openUniversityLogin("platform"));
+    $("btn-footer-superadmin").addEventListener("click", () => openUniversityLogin("platform"));
+
+    $("btn-open-workspace").addEventListener("click", routeAuthenticatedUser);
+    $("btn-logout").addEventListener("click", async () => {
+      try {
+        await api("/api/auth/logout", { method: "POST" });
+      } catch (_) {}
+      state.token = "";
+      state.user = null;
+      sessionStorage.removeItem("campus_ai_token");
+      updateSessionBar();
+      await loadLandingData();
+      switchView("landing");
+      showToast("Signed out safely.", "info");
+    });
+
+    // Login events
+    $("btn-refresh-captcha").addEventListener("click", refreshChallenge);
+    $("klerp-login-form").addEventListener("submit", submitLogin);
+
+    // Student dashboard & SSO ERP Portal events
+    $("stu-erp-link").addEventListener("click", () => openErpPortal("home"));
+    $("btn-back-to-ai").addEventListener("click", () => {
+      switchView("student");
+      window.location.hash = "ai-assistant";
+    });
+    $("student-chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendStudentQuestion($("student-chat-input").value);
+    });
+    $("btn-clear-chat").addEventListener("click", async () => {
+      const tid = state.selectedTenantId;
+      await api(`/api/tenants/${encodeURIComponent(tid)}/chat/history`, { method: "DELETE" });
+      state.chatHistory = [];
+      $("student-messages").innerHTML = "";
+      showToast("Chat history cleared.", "info");
+    });
+
+    // Registration form events
+    document.querySelectorAll('input[name="has_erp"]').forEach((radio) => {
+      radio.addEventListener("change", (e) => toggleHasErpFields(e.target.value === "yes"));
+    });
+    $("institution-reg-form").addEventListener("submit", submitInstitutionRegistration);
+
+    // ERP Sync Admin events
+    $("sync-tenant-selector").addEventListener("change", async (e) => {
+      state.syncAdminTenantId = e.target.value;
+      await refreshSyncDashboardData();
+    });
+    $("btn-switch-to-superadmin").addEventListener("click", openSuperAdminDashboard);
+    $("btn-sync-now").addEventListener("click", () => runSyncAction(false));
+    $("btn-rebuild-kb").addEventListener("click", () => runSyncAction(true));
+    $("btn-open-upload").addEventListener("click", () =>
+      $("panel-upload-dataset").scrollIntoView({ behavior: "smooth" })
+    );
+    $("btn-open-schedule").addEventListener("click", () =>
+      $("panel-schedule-config").scrollIntoView({ behavior: "smooth" })
+    );
+    $("btn-scroll-history").addEventListener("click", () =>
+      $("panel-sync-history").scrollIntoView({ behavior: "smooth" })
+    );
+
+    $("dataset-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      $("dataset-filename").value = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        $("dataset-content-area").value = String(reader.result || "");
+      };
+      reader.readAsText(file);
+    });
+
+    $("btn-load-sample-delta").addEventListener("click", () => {
+      $("dataset-filename").value = "erp_2026_circular_delta.csv";
+      $("dataset-content-area").value = [
+        "doc_id,category,question,answer,source_id,_deleted",
+        'ERP-2026-01,exams,When is the Summer Supplementary Registration window?,"According to the latest ERP Exam Section circular, Summer Term & Supplementary Registration opens from 18 May 2026 to 25 May 2026 via the ERP Academic Registration module.",ERP-CIRCULAR-01,false',
+        'ERP-2026-02,placements,What is the AI & Cloud Special Placement Drive schedule?,"The AI & Cloud Engineering Special Placement Drive runs in August 2026 for eligible 3rd and 4th year students registered in ERP Career Choice.",ERP-CIRCULAR-02,false',
+      ].join("\n");
+      showToast("Loaded sample ERP circular update CSV into editor.", "info");
+    });
+
+    $("dataset-upload-form").addEventListener("submit", submitDatasetUpload);
+    $("schedule-config-form").addEventListener("submit", saveScheduleConfig);
+
+    // Super Admin events
+    $("btn-refresh-superadmin").addEventListener("click", refreshSuperAdminData);
+    $("sa-requests-tbody").addEventListener("click", async (e) => {
+      const appBtn = e.target.closest("[data-approve-req]");
+      const rejBtn = e.target.closest("[data-reject-req]");
+      if (appBtn) {
+        const reqId = appBtn.dataset.approveReq;
+        appBtn.disabled = true;
+        try {
+          const res = await api(`/api/superadmin/requests/${reqId}/approve`, {
+            method: "POST",
+            body: JSON.stringify({ notes: "Approved via Super Admin Console" }),
+          });
+          showToast(
+            `Approved & provisioned '${res.tenant.tenant_id}' (Admin ID: ${res.provisioned_admin_id})`,
+            "success"
+          );
+          await refreshSuperAdminData();
+          await loadLandingData();
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          appBtn.disabled = false;
+        }
+      } else if (rejBtn) {
+        const reqId = rejBtn.dataset.rejectReq;
+        try {
+          await api(`/api/superadmin/requests/${reqId}/reject`, {
+            method: "POST",
+            body: JSON.stringify({ notes: "Declined during administrative review" }),
+          });
+          showToast(`Rejected registration request #${reqId}`, "info");
+          await refreshSuperAdminData();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+    });
+
+    $("sa-tenants-tbody").addEventListener("click", async (e) => {
+      const syncBtn = e.target.closest("[data-manage-sync]");
+      const toggleBtn = e.target.closest("[data-toggle-tenant]");
+      if (syncBtn) {
+        await openSyncAdminDashboard(syncBtn.dataset.manageSync);
+      } else if (toggleBtn) {
+        const tid = toggleBtn.dataset.toggleTenant;
+        const nextStatus = toggleBtn.dataset.nextStatus;
+        try {
+          await api(`/api/superadmin/tenants/${encodeURIComponent(tid)}/status`, {
+            method: "POST",
+            body: JSON.stringify({ status: nextStatus }),
+          });
+          showToast(`Set '${tid}' status to ${nextStatus}`, "success");
+          await refreshSuperAdminData();
+          await loadLandingData();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+    });
+
+    document.querySelectorAll("[data-log-level]").forEach((pill) => {
+      pill.addEventListener("click", async () => {
+        document.querySelectorAll("[data-log-level]").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        await loadSuperAdminLogs(pill.dataset.logLevel);
+      });
+    });
+
+    $("btn-browse-mongo").addEventListener("click", async () => {
+      const col = $("sa-collection-select").value;
+      try {
+        const res = await api(`/api/superadmin/database/collections/${encodeURIComponent(col)}?limit=15`);
+        const pre = $("sa-mongo-preview");
+        pre.textContent = JSON.stringify(res, null, 2);
+        pre.classList.remove("hidden");
+        showToast(`Retrieved ${res.documents.length} of ${res.total_matching} records from MongoDB '${col}'`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    $("btn-trigger-backup").addEventListener("click", async () => {
+      try {
+        const res = await api("/api/superadmin/database/backup", { method: "POST" });
+        showToast(`Zero-loss backup saved (${res.status}) at ${formatUtc(res.exported_at)}`, "success");
+        await refreshSuperAdminData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    $("btn-export-mongo").addEventListener("click", async () => {
+      try {
+        const snap = await api("/api/superadmin/database/export");
+        const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `campus-ai-mongodb-snapshot-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported full MongoDB snapshot JSON.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  }
+
+  // ======================== BOOTSTRAP ========================
+  async function init() {
+    bindEvents();
+    await loadLandingData();
+    if (state.token) {
+      try {
+        const me = await api("/api/auth/me");
+        state.user = me.user;
+        updateSessionBar();
+      } catch (_) {
+        state.token = "";
+        sessionStorage.removeItem("campus_ai_token");
+        updateSessionBar();
+      }
+    }
+  }
+
+  init();
+})();

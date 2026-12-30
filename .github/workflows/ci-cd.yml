@@ -1,0 +1,128 @@
+name: Campus AI Platform CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target AWS environment"
+        required: true
+        default: "dev"
+        type: choice
+        options: [dev, prod]
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+env:
+  AWS_REGION: ap-south-1
+  TF_VERSION: "1.9.8"
+
+jobs:
+  test-app:
+    name: Application Tests & RAG Evaluation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r app/requirements-dev.txt
+
+      - name: Lint with Ruff
+        run: ruff check app/
+
+      - name: Run unit & multi-tenant integration tests
+        run: pytest app/tests -v
+
+      - name: Evaluate RAG retrieval & intent benchmarks
+        run: python app/scripts/evaluate.py --sample 60 --min-hit-at-k 0.90
+
+  terraform-validate:
+    name: Terraform Fmt, Validate & Plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform Format Check
+        working-directory: infra
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init (backend=false for syntax validation)
+        working-directory: infra
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        working-directory: infra
+        run: terraform validate
+
+      - name: Configure AWS Credentials (OIDC)
+        if: ${{ vars.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Plan (Dev)
+        if: ${{ vars.AWS_ROLE_ARN != '' }}
+        working-directory: infra
+        run: |
+          terraform init -reconfigure -backend-config="envs/dev.s3.tfbackend"
+          terraform plan -var-file="envs/dev.tfvars" -out=tfplan
+
+  deploy:
+    name: Build Container & Apply Infrastructure
+    needs: [test-app, terraform-validate]
+    if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Provision ECR & S3 via Terraform
+        working-directory: infra
+        run: |
+          ENV_NAME="${{ inputs.environment || 'dev' }}"
+          terraform init -backend-config="envs/${ENV_NAME}.s3.tfbackend"
+          terraform apply -auto-approve -target=module.ecr -target=module.storage -var-file="envs/${ENV_NAME}.tfvars"
+
+      - name: Build & Push Docker Image to Amazon ECR
+        run: |
+          ENV_NAME="${{ inputs.environment || 'dev' }}"
+          REPO_URL=$(cd infra && terraform output -raw ecr_repository_url)
+          REGISTRY="${REPO_URL%/*}"
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+          IMAGE_TAG="${GITHUB_SHA::12}"
+          docker build -t "${REPO_URL}:${IMAGE_TAG}" -t "${REPO_URL}:latest" .
+          docker push "${REPO_URL}:${IMAGE_TAG}"
+          docker push "${REPO_URL}:latest"
+          echo "IMAGE_TAG=${IMAGE_TAG}" >> "$GITHUB_ENV"
+
+      - name: Terraform Apply Full Stack
+        working-directory: infra
+        run: |
+          ENV_NAME="${{ inputs.environment || 'dev' }}"
+          terraform apply -auto-approve -var-file="envs/${ENV_NAME}.tfvars" -var="image_tag=${IMAGE_TAG}"

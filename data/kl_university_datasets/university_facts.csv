@@ -1,0 +1,26 @@
+﻿key,value,source_id,confidence,note
+official_name,"KL Deemed to be University (Koneru Lakshmaiah Education Foundation, KLEF); commonly called KL University / KLU",S21,high,
+former_name,Established 1980-81 as KL College of Engineering; renamed K L Deemed to be University in 2019 (earlier KL University),S21,high,
+type,"Deemed-to-be university, co-educational, self-financed; UGC Category I institution (declared 2019)",S21,high,
+main_campus,"Green Fields, Vaddeswaram, Guntur District, Andhra Pradesh (near Vijayawada); called the Vijayawada / Vaddeswaram campus",S19,high,
+campus_size,"About 100 acres, beside the Buckingham Canal, roughly 8-9 km from Vijayawada city",S21,high,
+pincode,522 502 on most official pages (some pages print 522 302),S24,medium,Sources disagree on pincode; confirm before publishing
+other_campuses,"Hyderabad: Aziz Nagar, Bachupally and Bowrampet campuses, plus KLH Global Business School; KL Online (Center for Online Education)",S19,high,
+colleges,KLEF College of Engineering; College of Arts & Science; College of Architecture; College of Commerce & Management (KL Business School); College of Fine Arts; College of Pharmacy; College of Law; College of Agriculture; Academic Staff College,S19,high,
+engineering_departments,"AI&DS, Bio-Technology, Civil, CSE, CS&IT, EEE, ECE, Internet of Things, Mechanical Engineering",S19,high,
+arts_science_departments,"Arts, Computer Science & Applications, Chemistry, Food Technology, English, Mathematics, Physics",S19,high,
+erp_url,https://newerp.kluniversity.in/ (KLERP student portal; separate LMS at https://lms.kluniversity.in/),S19,high,
+nearest_bus_station,"Pandit Nehru Bus Station, Vijayawada, about 9 km; APSRTC buses to Guntur/Amaravati/Mangalagiri stop at Kunchanapalli (get-down point for the university)",S20,high,
+nearest_railway,Vijayawada Junction about 9 km; Kolanukonda station is about 2.4 km away,S29,medium,
+nearest_airport,"Vijayawada (Gannavaram) Airport, roughly 28 km",S29,medium,
+highway,Vaddeswaram is about 2 km from NH-16,S20,high,
+naac,Accredited by NAAC with A++ in 2018 (re-accreditation; earlier A grade),S21,high,See next row for the 2025 controversy
+naac_controversy_2025,In February 2025 the CBI arrested members of a NAAC inspection committee over alleged bribery linked to the university's rating; sources report NAAC accreditation was suspended for five years and the investigation is ongoing,S22,medium,Sensitive: decide whether your assistant should state this; keep wording neutral and tell users to check the official accreditation page
+approvals,"Approved by UGC, AICTE, BCI, PCI, COA; ISO 9001:2015 certified; NBA-accredited programmes",S21,medium,
+nirf,"NIRF 2025: engineering rank 35, management rank 70 (secondary source)",S26,medium,
+contact_admissions_phone,+91 9849366077 (admissions); admissions help desk +91 7815901716,S24,medium,Two numbers appear on different official pages
+contact_admissions_email,reach@klh.edu.in (admissions help desk),S25,medium,
+faculty_strength,"1,400+ faculty including 750+ PhDs; 20,000+ students on campus (marketing figures)",S25,medium,
+facilities,"Central Library, computer labs, hostels, cafeteria, medical centre, auditorium, transport, Wi-Fi campus, e-classrooms, sports complex, incubation centres (ACIC-KL, KLTIF), data centre, moot court, museum, art gallery, fire safety, STP, help desk",S19,medium,
+student_bodies,"NSS, NCC, CEA (Centre for Extension Activities), YRC (Youth Red Cross), WDC (Women Development Cell), SAC (Student Activity Center), SVR, hobby clubs, technical clubs",S19,high,
+laptop_requirement,"Recommended laptop: Intel i5/i7 12th gen, 16 GB RAM, 256 GB SSD + 1 TB HDD, Windows/Linux, 4 GB Nvidia graphics preferred",S01,high,

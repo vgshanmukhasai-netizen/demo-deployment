@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build / eval / runtime persistence outputs
+artifacts/
+.index/
+**/.index/
+data/tenants/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+mongodb_durable_snapshot.json*
+
+# Local IDE / editor folders
+.cloud-attachments/
+.freebuff/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+.terraform.tfstate.lock.info
+# keep the provider lock file under version control
+!.terraform.lock.hcl
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem

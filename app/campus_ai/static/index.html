@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAMPUS AI — One Intelligent Platform. Every Campus. Every Service.</title>
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+  <!-- ======================== GLOBAL TOP NAVIGATION ======================== -->
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="#landing" class="brand-mark" id="nav-home">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+            <path d="M18 4L32 11L18 18L4 11L18 4Z" fill="currentColor"/>
+            <path d="M8 15.5V24.5C8 27.5 12.5 30 18 30C23.5 30 28 27.5 28 24.5V15.5L18 20.5L8 15.5Z" fill="currentColor" opacity="0.82"/>
+            <path d="M31 12.5V23" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>CAMPUS AI</strong>
+          <small>Multi-University ERP Intelligence</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="#universities" data-nav="universities">Choose University</a>
+        <a href="#architecture" data-nav="architecture">Sync Architecture</a>
+        <a href="#onboarding" data-nav="onboarding">Register Institution</a>
+      </nav>
+
+      <div class="nav-actions" id="nav-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-admin-portal">Admin / Control Plane</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-register-top">Register Institution</button>
+        <div class="session-pill hidden" id="session-pill">
+          <span class="session-dot"></span>
+          <span id="session-label">Signed In</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-open-workspace">Dashboard</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-logout">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ===================== VIEW 1: MULTI-UNIVERSITY LANDING ===================== -->
+  <main id="view-landing" class="view active">
+    <section class="hero">
+      <div class="hero-glow hero-glow-1"></div>
+      <div class="hero-glow hero-glow-2"></div>
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="eyebrow-badge">
+            <span class="pulse-dot"></span>
+            Multi-Tenant AI ERP Assistant Platform · AWS &amp; Terraform Ready
+          </div>
+          <h1 class="hero-title">CAMPUS AI</h1>
+          <p class="hero-tagline">“One Intelligent Platform. Every Campus. Every Service.”</p>
+          <p class="hero-lead">
+            Connect any university ERP to a strictly isolated, continuously synchronized Retrieval-Augmented Generation (RAG) assistant.
+            Students get instant, cited answers across fees, attendance, exams, hostels, placements, and library services.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#universities" class="btn btn-primary btn-lg">Choose Your University</a>
+            <button type="button" class="btn btn-secondary btn-lg" id="btn-hero-register">Register Your Institution</button>
+          </div>
+          <div class="hero-stats" id="hero-stats">
+            <div class="stat-item">
+              <strong id="stat-unis">1+</strong>
+              <span>Active Campuses</span>
+            </div>
+            <div class="stat-item">
+              <strong id="stat-docs">573+</strong>
+              <span>Verified Records Indexed</span>
+            </div>
+            <div class="stat-item">
+              <strong>100%</strong>
+              <span>Tenant Data Isolation</span>
+            </div>
+            <div class="stat-item">
+              <strong>8-Stage</strong>
+              <span>Incremental ERP Sync</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase reveal">
+          <div class="glass-card showcase-card">
+            <div class="showcase-header">
+              <span class="window-dots"><i></i><i></i><i></i></span>
+              <span class="showcase-title">Multi-Tenant Isolation Topology</span>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="topology-list">
+              <div class="topology-row active-tenant">
+                <div class="topo-uni">
+                  <span class="uni-mini-badge klu">KLU</span>
+                  <div>
+                    <strong>KL University (KLEF)</strong>
+                    <small>tenant_id: klu · KLERP Connected</small>
+                  </div>
+                </div>
+                <div class="topo-flow">KL ERP → KL Vector KB → KL AI</div>
+              </div>
+              <div class="topology-row">
+                <div class="topo-uni">
+                  <span class="uni-mini-badge alt1">UN-B</span>
+                  <div>
+                    <strong>Partner University B</strong>
+                    <small>Isolated Namespace · Zero Cross-Read</small>
+                  </div>
+                </div>
+                <div class="topo-flow">B ERP → B Vector KB → B AI</div>
+              </div>
+              <div class="topology-row">
+                <div class="topo-uni">
+                  <span class="uni-mini-badge alt2">UN-C</span>
+                  <div>
+                    <strong>Partner Institution C</strong>
+                    <small>Managed AI ERP Onboarding</small>
+                  </div>
+                </div>
+                <div class="topo-flow">Dataset Sync → C Vector KB → C AI</div>
+              </div>
+            </div>
+            <div class="showcase-footer">
+              <span>Zero ERP Password Storage · Incremental SHA-256 Delta Indexing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPTION A: EXISTING ERP UNIVERSITIES -->
+    <section id="universities" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">OPTION A · REGISTERED CAMPUSES</span>
+            <h2>Choose Your University</h2>
+            <p>Select your institution to sign in through its dedicated authentication gateway and access your personalized Campus AI workspace.</p>
+          </div>
+          <div class="search-box">
+            <input type="search" id="uni-search" placeholder="Search university or city…" aria-label="Search universities" />
+          </div>
+        </div>
+
+        <div class="uni-grid" id="uni-grid">
+          <!-- Populated dynamically from /api/universities -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE STRIP -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head centered">
+          <span class="section-kicker">LIVE KNOWLEDGE SYNCHRONIZATION</span>
+          <h2>Always Up-To-Date With University ERP Changes</h2>
+          <p>Campus AI detects added, modified, and outdated records via SHA-256 content fingerprinting and re-embeds only changed documents—retaining the last verified snapshot if an upstream sync ever fails.</p>
+        </div>
+        <div class="pipeline-track">
+          <div class="pipe-step"><span>01</span><strong>ERP System</strong><small>Authorized Source</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span>02</span><strong>Data Connector</strong><small>API / Export / Upload</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span>03</span><strong>Extraction</strong><small>CSV · JSON · SQL</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span>04</span><strong>Change Detection</strong><small>+New / ~Mod / -Del</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span>05</span><strong>Data Cleaning</strong><small>Schema Validation</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span>06</span><strong>Embeddings</strong><small>Delta-Only Vectors</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span>07</span><strong>Vector DB Update</strong><small>FAISS / TF-IDF</small></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step highlight"><span>08</span><strong>Updated AI KB</strong><small>Zero-Downtime Swap</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPTION B: NEW UNIVERSITIES -->
+    <section id="onboarding" class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div class="cta-banner-copy">
+            <span class="section-kicker">OPTION B · INSTITUTIONAL ONBOARDING</span>
+            <h2>Don't Have an ERP? Want an AI Assistant for Your Institution?</h2>
+            <p>
+              Whether your campus already runs a full ERP or manages academic records via spreadsheets and circulars,
+              register your institution for an administrator-reviewed isolated AI assistant and ERP synchronization workspace.
+            </p>
+            <ul class="cta-checklist">
+              <li>Dedicated tenant namespace (isolated users, knowledge base, chat history &amp; admin controls)</li>
+              <li>Supports authorized ERP APIs, database read-views, scheduled exports &amp; admin uploads</li>
+              <li>Administrator-reviewed onboarding for institutions exploring AI-enabled ERP solutions</li>
+            </ul>
+          </div>
+          <div class="cta-banner-action">
+            <button type="button" class="btn btn-accent btn-xl" id="btn-option-b-register">
+              Register Your Institution →
+            </button>
+            <small>Reviewed by Campus AI Super Administrators</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>CAMPUS AI</strong> — “One Intelligent Platform. Every Campus. Every Service.”
+        </div>
+        <div class="footer-links">
+          <a href="/docs" target="_blank" rel="noopener">OpenAPI Docs</a>
+          <a href="#universities">Universities</a>
+          <button type="button" class="link-btn" id="btn-footer-superadmin">Super Admin Console</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ============== VIEW 2: KL UNIVERSITY / TENANT ERP LOGIN ============== -->
+  <section id="view-login" class="view klerp-bg hidden">
+    <div class="klerp-topbar">
+      <div class="container klerp-topbar-inner">
+        <div class="klerp-uni-brand">
+          <div class="klerp-crest" id="login-uni-crest">KL</div>
+          <div>
+            <strong id="login-uni-name">KL University (Koneru Lakshmaiah Education Foundation)</strong>
+            <small id="login-uni-sub">Authorized Campus AI Gateway · Connected to KLERP</small>
+          </div>
+        </div>
+        <div class="klerp-topbar-actions">
+          <a id="login-official-erp-top" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer" class="btn btn-klerp-outline btn-sm">
+            Official ERP Portal ↗
+          </a>
+          <button type="button" class="btn btn-klerp-ghost btn-sm" id="btn-back-from-login">← All Universities</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="klerp-stage">
+      <div class="klerp-card-wrap">
+        <!-- Matches uploaded KL University ERP Login Screenshot -->
+        <div class="klerp-login-card" role="region" aria-labelledby="klerp-login-heading">
+          <h1 id="klerp-login-heading" class="klerp-login-title">Login</h1>
+
+          <form id="klerp-login-form" novalidate>
+            <div class="klerp-field">
+              <input
+                type="text"
+                id="login-username"
+                autocomplete="username"
+                required
+                placeholder="Enter Username *"
+                aria-label="Student ID or Employee ID"
+              />
+              <span class="klerp-req-hint" aria-hidden="true">*</span>
+            </div>
+
+            <div class="klerp-field">
+              <input
+                type="password"
+                id="login-password"
+                autocomplete="current-password"
+                required
+                placeholder="Enter Password *"
+                aria-label="Password"
+              />
+              <span class="klerp-req-hint" aria-hidden="true">*</span>
+            </div>
+
+            <div class="klerp-captcha-row">
+              <canvas id="captcha-canvas" width="165" height="46" aria-label="Verification code image"></canvas>
+              <button type="button" class="klerp-captcha-refresh" id="btn-refresh-captcha" title="Refresh verification code">
+                ↻
+              </button>
+            </div>
+
+            <div class="klerp-field">
+              <input
+                type="text"
+                id="login-captcha"
+                autocomplete="off"
+                required
+                placeholder="Enter verification Code"
+                aria-label="Enter verification Code"
+              />
+            </div>
+
+            <div class="klerp-links-row">
+              <a id="link-forgot-pwd" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer">Forgot Password?</a>
+              <span class="klerp-divider">|</span>
+              <a id="link-parent-reg" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer">Parent Registration?</a>
+            </div>
+            <div class="klerp-links-row single">
+              <a id="link-mfa-reg" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer">MFA Registration?</a>
+            </div>
+
+            <div id="login-error-box" class="klerp-error hidden" role="alert"></div>
+
+            <button type="submit" class="klerp-submit-btn" id="btn-login-submit">Login</button>
+          </form>
+        </div>
+
+        <details class="klerp-security-drawer">
+          <summary>Real-Time ERP Login &amp; Admin Credentials Info</summary>
+          <div class="drawer-body">
+            <p>
+              <strong>Real-Time ERP Authentication:</strong> Enter your Campus Roll No / Employee ID (e.g. <code>2520030341</code>) and your password. When an authorized university API (<code>KLU_ERP_AUTH_URL</code>) is configured, credentials verify live over HTTPS; in local mode, your ID activates in real time against MongoDB's <code>erp_identity_directory</code> and syncs your profile without storing plaintext passwords.
+            </p>
+            <div class="demo-accounts-grid" id="demo-accounts-box">
+              <div><strong>Students:</strong> Any Roll No (e.g. <code>2520030341</code>) + your password</div>
+              <div><strong>Co-Authors:</strong> <code>2520030468</code>, <code>2520030306</code> + your password</div>
+              <div><strong>KL Sync Admin:</strong> <code>klu_admin</code> / <code>KluAdmin@2026</code></div>
+              <div><strong>Super Admin:</strong> <code>super_admin</code> / <code>SuperAdmin@2026</code></div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== VIEW 3: PERSONALIZED STUDENT DASHBOARD ============== -->
+  <section id="view-student" class="view hidden">
+    <div class="container dashboard-shell">
+      <div class="welcome-hero" id="student-welcome-hero">
+        <div class="welcome-main">
+          <div class="welcome-uni-pill" id="student-uni-pill">KL UNIVERSITY · VERIFIED TENANT</div>
+          <h1 id="student-welcome-title">Welcome to KL University Campus AI</h1>
+          <p id="student-welcome-sub">Select any campus service below or ask a question directly—answers are grounded strictly in your university's synchronized knowledge base.</p>
+        </div>
+        <div class="student-id-card" id="student-profile-card">
+          <div class="id-card-head">
+            <span class="avatar-circle" id="stu-avatar">VS</span>
+            <div>
+              <strong id="stu-name">Student Name</strong>
+              <span class="role-chip" id="stu-role">STUDENT</span>
+            </div>
+          </div>
+          <dl class="id-card-meta">
+            <div><dt>Student ID</dt><dd id="stu-id">—</dd></div>
+            <div><dt>Department</dt><dd id="stu-dept">—</dd></div>
+            <div><dt>Academic Year</dt><dd id="stu-year">—</dd></div>
+            <div><dt>Section</dt><dd id="stu-sec">—</dd></div>
+          </dl>
+          <div class="id-card-footer">
+            <span class="sync-mini-badge" id="stu-sync-badge">
+              <i class="status-dot green"></i> KB Synchronized
+            </span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <a
+                id="btn-goto-erp-fees"
+                href="https://newerp.kluniversity.in/index.php?r=feepayments%2Fstudentfeeorderdetailsinfo%2Fmy_fee_orders"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-xs"
+              >
+                Fee Payments (KLERP) ↗
+              </a>
+              <a
+                id="stu-official-klerp-link"
+                href="https://newerp.kluniversity.in/index.php?r=site%2Findexindi"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-xs"
+                title="Open official KL University ERP to keep your browser session active for one-click deep links"
+              >
+                Sync KLERP Login ↗
+              </a>
+              <button type="button" class="btn btn-ghost btn-xs" id="stu-erp-link">
+                Built-in ERP (SSO)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="student-workspace">
+        <!-- Left: 10 Campus Services -->
+        <div class="services-panel">
+          <div class="panel-header">
+            <h2>Campus Services</h2>
+            <span>Click any service to open in ERP ↗</span>
+          </div>
+          <div class="services-grid" id="services-grid">
+            <!-- Rendered from /api/tenants/{tid}/dashboard -->
+          </div>
+        </div>
+
+        <!-- Right: Connected AI Assistant -->
+        <div class="chat-panel">
+          <div class="chat-panel-header">
+            <div>
+              <strong id="active-service-title">AI Chat Assistant</strong>
+              <small id="active-service-sub">Grounded in verified university records</small>
+            </div>
+            <div class="chat-header-btns">
+              <a
+                id="active-service-erp-btn"
+                href="https://newerp.kluniversity.in/index.php?r=site%2Findexindi"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-xs"
+              >
+                Open in KLERP ↗
+              </a>
+              <button type="button" id="active-service-sso-btn" class="btn btn-outline btn-xs">
+                Built-in ERP View
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-clear-chat">Clear History</button>
+            </div>
+          </div>
+
+          <div class="erp-quicklinks-bar hidden" id="service-erp-links"></div>
+          <div class="prompt-suggestions" id="service-prompts"></div>
+
+          <div class="chat-messages" id="student-messages" aria-live="polite"></div>
+
+          <form class="chat-composer" id="student-chat-form">
+            <input
+              type="text"
+              id="student-chat-input"
+              maxlength="1000"
+              autocomplete="off"
+              placeholder="Ask about fees, scholarships, attendance, hall tickets, hostels, placements…"
+            />
+            <button type="submit" class="btn btn-primary" id="btn-student-send">Ask AI</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== VIEW 3B: INTEGRATED LOGGED-IN ERP PORTAL (SSO) ============== -->
+  <section id="view-erp-portal" class="view erp-portal-bg hidden">
+    <div class="erp-portal-topbar">
+      <div class="container erp-portal-topbar-inner">
+        <div class="klerp-uni-brand">
+          <div class="klerp-crest" id="erp-portal-crest">KLU</div>
+          <div>
+            <strong id="erp-portal-uni-title">KLERP — Student Self-Service Portal</strong>
+            <small id="erp-portal-sso-sub">Single Sign-On Active · MongoDB Live Ledger</small>
+          </div>
+        </div>
+        <div class="erp-portal-top-actions">
+          <span class="erp-user-badge" id="erp-portal-user-badge">2520030341</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-back-to-ai">
+            ← Back to AI Assistant
+          </button>
+          <a id="erp-external-site-link" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer" class="btn btn-klerp-outline btn-sm">
+            newerp.kluniversity.in ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container erp-portal-layout">
+      <aside class="erp-sidebar" id="erp-sidebar-menu">
+        <!-- Populated from ERP_MODULES_SPEC -->
+      </aside>
+      <div class="erp-content-pane" id="erp-module-content">
+        <!-- Dynamic ERP module UI (Fee Payments, Attendance, Hallticket, Time Tables, CGPA, etc.) -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== VIEW 4: NEW INSTITUTION REGISTRATION ============== -->
+  <section id="view-register" class="view hidden">
+    <div class="container narrow-container">
+      <div class="page-back-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-from-register">← Back to Campus AI</button>
+      </div>
+
+      <div class="form-card">
+        <span class="section-kicker">INSTITUTIONAL ONBOARDING</span>
+        <h1>Register Your Institution</h1>
+        <p class="form-subtitle">
+          Provision a dedicated, tenant-isolated AI Assistant for your university or college. Every submission is reviewed by Campus AI Super Administrators.
+        </p>
+
+        <div id="reg-success-card" class="reg-success hidden"></div>
+
+        <form id="institution-reg-form">
+          <div class="form-grid-2">
+            <label>
+              <span>Institution Name <em>*</em></span>
+              <input type="text" name="institution_name" required placeholder="e.g., Andhra Loyola Institute of Engineering" />
+            </label>
+            <label>
+              <span>Institution Type <em>*</em></span>
+              <select name="institution_type" required>
+                <option value="Deemed University">Deemed University</option>
+                <option value="State University">State University</option>
+                <option value="Central University">Central University</option>
+                <option value="Autonomous Engineering College">Autonomous Engineering College</option>
+                <option value="Arts, Science & Commerce College">Arts, Science &amp; Commerce College</option>
+                <option value="Business School / Management Institute">Business School / Management Institute</option>
+              </select>
+            </label>
+            <label>
+              <span>Official Email <em>*</em></span>
+              <input type="email" name="official_email" required placeholder="registrar@institution.edu.in" />
+            </label>
+            <label>
+              <span>Contact Person <em>*</em></span>
+              <input type="text" name="contact_person" required placeholder="Dr. R. Srinivas (Dean IT)" />
+            </label>
+            <label>
+              <span>Phone Number <em>*</em></span>
+              <input type="tel" name="phone_number" required placeholder="+91 98480 00000" />
+            </label>
+            <label>
+              <span>Official Website <em>*</em></span>
+              <input type="url" name="website" required placeholder="https://www.institution.edu.in" />
+            </label>
+            <label>
+              <span>Country <em>*</em></span>
+              <input type="text" name="country" required value="India" />
+            </label>
+            <label>
+              <span>State <em>*</em></span>
+              <input type="text" name="state" required placeholder="Andhra Pradesh / Telangana" />
+            </label>
+            <label class="full-span">
+              <span>City <em>*</em></span>
+              <input type="text" name="city" required placeholder="Vijayawada" />
+            </label>
+          </div>
+
+          <div class="erp-question-box">
+            <span class="erp-q-label">Does your institution already have an ERP? <em>*</em></span>
+            <div class="radio-cards">
+              <label class="radio-card selected" id="card-erp-yes">
+                <input type="radio" name="has_erp" value="yes" checked />
+                <strong>YES</strong>
+                <small>We have an existing university ERP / portal</small>
+              </label>
+              <label class="radio-card" id="card-erp-no">
+                <input type="radio" name="has_erp" value="no" />
+                <strong>NO</strong>
+                <small>We do not have a campus ERP yet</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- IF YES -->
+          <div id="erp-yes-fields" class="conditional-panel">
+            <h3>Existing ERP Integration Details</h3>
+            <div class="form-grid-2">
+              <label>
+                <span>ERP Name <em>*</em></span>
+                <input type="text" name="erp_name" id="input-erp-name" placeholder="e.g., Samarth ERP / Camu / Custom Portal" />
+              </label>
+              <label>
+                <span>ERP Provider</span>
+                <input type="text" name="erp_provider" placeholder="In-house / Vendor Name" />
+              </label>
+              <label>
+                <span>ERP Website / Login URL</span>
+                <input type="url" name="erp_website" placeholder="https://erp.institution.edu.in" />
+              </label>
+              <label>
+                <span>API Availability</span>
+                <select name="api_availability">
+                  <option value="Authorized REST API + Webhooks">Authorized REST API + Webhooks</option>
+                  <option value="Authorized REST API (Read-only)">Authorized REST API (Read-only)</option>
+                  <option value="Scheduled CSV/JSON Export Only">Scheduled CSV/JSON Export Only</option>
+                  <option value="Authorized Read-Only Database View">Authorized Read-Only Database View</option>
+                  <option value="No API - Manual Admin Dataset Upload">No API — Manual Admin Dataset Upload</option>
+                </select>
+              </label>
+              <label>
+                <span>Integration Documentation (URL or Notes)</span>
+                <input type="text" name="integration_docs" placeholder="Link to API docs or schema notes" />
+              </label>
+              <label>
+                <span>Supported Data Export Formats</span>
+                <input type="text" name="export_formats" placeholder="CSV, JSON, XLSX, SQL View" value="CSV, JSON" />
+              </label>
+            </div>
+          </div>
+
+          <!-- IF NO -->
+          <div id="erp-no-fields" class="conditional-panel no-erp-callout hidden">
+            <div class="callout-headline">
+              Don't worry! Our platform can help your institution explore an AI-enabled ERP solution.
+            </div>
+            <p class="callout-sub">
+              Submit your institutional requirements below. Note: This creates an <strong>administrator-reviewed service request</strong>—our platform engineering team will review your modules, data sources, and onboarding scope before activating your workspace.
+            </p>
+            <label class="full-span">
+              <span>Institutional Requirements &amp; Priority Modules</span>
+              <textarea
+                name="requirements_notes"
+                rows="4"
+                placeholder="Describe student strength, departments, and priority services (Admissions, Fees, Attendance, Exams, Hostel, Library)…"
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-submit-registration">
+              Submit Institution Registration
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== VIEW 5: ERP SYNCHRONIZATION DASHBOARD ============== -->
+  <section id="view-sync-admin" class="view hidden">
+    <div class="container dashboard-shell">
+      <div class="admin-header-bar">
+        <div>
+          <span class="section-kicker">INSTITUTIONAL KNOWLEDGE OPS</span>
+          <h1 id="sync-dash-title">ERP Synchronization Dashboard</h1>
+          <p id="sync-dash-sub">Centralized change detection, incremental vector indexing &amp; schedule management.</p>
+        </div>
+        <div class="admin-header-controls">
+          <select id="sync-tenant-selector" class="tenant-select hidden" aria-label="Select institution"></select>
+          <div class="status-beacon" id="sync-status-beacon">
+            <span class="beacon-dot green"></span>
+            <strong id="sync-status-label">GREEN · Synchronized</strong>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-switch-to-superadmin" style="display:none">
+            ← Super Admin Console
+          </button>
+        </div>
+      </div>
+
+      <div id="sync-warning-banner" class="warning-banner hidden" role="alert"></div>
+
+      <!-- 8 Required Status Metrics -->
+      <div class="metrics-grid-4" id="sync-metrics-grid">
+        <div class="metric-card">
+          <span>Connected ERP System</span>
+          <strong id="m-erp-name">—</strong>
+          <small id="m-connector-type">Connector</small>
+        </div>
+        <div class="metric-card">
+          <span>Last Successful Sync</span>
+          <strong id="m-last-sync">—</strong>
+          <small id="m-kb-status">Verified</small>
+        </div>
+        <div class="metric-card">
+          <span>Next Scheduled Sync</span>
+          <strong id="m-next-sync">—</strong>
+          <small id="m-schedule-label">Schedule</small>
+        </div>
+        <div class="metric-card">
+          <span>Documents Indexed</span>
+          <strong id="m-doc-count">0</strong>
+          <small>Active in Vector Store</small>
+        </div>
+        <div class="metric-card">
+          <span>New Records Detected</span>
+          <strong class="text-green" id="m-added">+0</strong>
+          <small>Latest sync delta</small>
+        </div>
+        <div class="metric-card">
+          <span>Updated Records Detected</span>
+          <strong class="text-amber" id="m-updated">~0</strong>
+          <small>Re-embedded on change</small>
+        </div>
+        <div class="metric-card">
+          <span>Failed Sync Attempts</span>
+          <strong class="text-red" id="m-failed">0</strong>
+          <small>Last good snapshot retained</small>
+        </div>
+        <div class="metric-card">
+          <span>Knowledge-Base Status</span>
+          <strong id="m-health-short">Healthy</strong>
+          <small id="m-webhook-url">Webhook ready</small>
+        </div>
+      </div>
+
+      <!-- 5 Required Action Buttons -->
+      <div class="action-toolbar">
+        <button type="button" class="btn btn-primary" id="btn-sync-now">↻ Sync Now</button>
+        <button type="button" class="btn btn-secondary" id="btn-open-upload">↑ Upload Updated Dataset</button>
+        <button type="button" class="btn btn-outline" id="btn-scroll-history">☰ View Synchronization History</button>
+        <button type="button" class="btn btn-outline" id="btn-open-schedule">⚙ Configure Sync Schedule</button>
+        <button type="button" class="btn btn-danger-outline" id="btn-rebuild-kb">⚡ Rebuild Knowledge Base</button>
+      </div>
+
+      <!-- Visual 8-Stage Pipeline Monitor -->
+      <div class="card sync-pipeline-card">
+        <h3>Synchronization Workflow Pipeline</h3>
+        <div class="sync-stages-bar" id="sync-stages-bar">
+          <div class="stage-pill done">1. ERP System</div>
+          <div class="stage-pill done">2. Data Connector</div>
+          <div class="stage-pill done">3. Data Extraction</div>
+          <div class="stage-pill done">4. Change Detection</div>
+          <div class="stage-pill done">5. Data Cleaning</div>
+          <div class="stage-pill done">6. Embedding Gen</div>
+          <div class="stage-pill done">7. Vector DB Update</div>
+          <div class="stage-pill done">8. Updated AI KB</div>
+        </div>
+      </div>
+
+      <div class="admin-two-col">
+        <!-- Upload Updated Dataset Panel -->
+        <div class="card" id="panel-upload-dataset">
+          <div class="card-head-flex">
+            <h3>Upload Updated Dataset (CSV / JSON / MD)</h3>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-load-sample-delta">Load Sample ERP Update</button>
+          </div>
+          <p class="muted-note">
+            Upload permitted ERP exports or updated circulars. Change detection computes SHA-256 hashes to embed only added or modified rows; rows with <code>_deleted=true</code> or <code>status=outdated</code> are pruned from the vector store.
+          </p>
+          <form id="dataset-upload-form">
+            <div class="file-drop-row">
+              <input type="file" id="dataset-file-input" accept=".csv,.json,.md,.txt" />
+              <input type="text" id="dataset-filename" value="erp_delta_update.csv" placeholder="Filename (e.g. fees_update.csv)" />
+            </div>
+            <textarea
+              id="dataset-content-area"
+              rows="7"
+              placeholder="doc_id,category,question,answer,source_id,_deleted&#10;SYNC-001,academics,When is the next Hackathon Block?,Hackathon Block runs this Saturday at 10:00 AM via the ERP Quizzes &amp; Clubs portal.,ERP-2026,false"
+            ></textarea>
+            <div class="upload-actions-row">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="dataset-snapshot-mode" />
+                <span>Full-snapshot mode (mark omitted seed records as outdated)</span>
+              </label>
+              <button type="submit" class="btn btn-primary" id="btn-run-upload-sync">Upload &amp; Run Incremental Sync</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Configure Sync Schedule & Connector -->
+        <div class="card" id="panel-schedule-config">
+          <h3>Configure Sync Schedule &amp; Authorized Connector</h3>
+          <p class="muted-note">
+            Credentials and database DSNs are read strictly from server environment variables—never stored in plaintext.
+          </p>
+          <form id="schedule-config-form">
+            <div class="form-grid-2">
+              <label>
+                <span>Synchronization Schedule</span>
+                <select id="cfg-schedule">
+                  <option value="15m">Every 15 minutes</option>
+                  <option value="30m">Every 30 minutes</option>
+                  <option value="1h">Every 1 hour</option>
+                  <option value="6h">Every 6 hours</option>
+                  <option value="24h">Daily</option>
+                  <option value="manual">Manual Only</option>
+                </select>
+              </label>
+              <label>
+                <span>Connector Source Type</span>
+                <select id="cfg-connector-type">
+                  <option value="scheduled_export">Permitted Data Export Directory</option>
+                  <option value="admin_upload">Administrator Dataset Upload</option>
+                  <option value="authorized_api">Authorized ERP REST API</option>
+                  <option value="authorized_db">Authorized Read-Only Database</option>
+                </select>
+              </label>
+              <label>
+                <span>Connected ERP Name</span>
+                <input type="text" id="cfg-erp-name" placeholder="KLERP" />
+              </label>
+              <label>
+                <span>API Endpoint URL (if Authorized API)</span>
+                <input type="text" id="cfg-endpoint-url" placeholder="https://erp.university.edu/api/v1/kb-export" />
+              </label>
+              <label>
+                <span>API Token Env Var Name</span>
+                <input type="text" id="cfg-auth-env" placeholder="KLU_ERP_API_TOKEN" />
+              </label>
+              <label>
+                <span>DB DSN Env Var (if Authorized DB)</span>
+                <input type="text" id="cfg-db-env" placeholder="KLU_ERP_READONLY_SQLITE_PATH" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Sync Configuration</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Synchronization History Table -->
+      <div class="card" id="panel-sync-history">
+        <h3>Synchronization History</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Run #</th>
+                <th>Started (UTC)</th>
+                <th>Trigger</th>
+                <th>Connector</th>
+                <th>Status</th>
+                <th>Indexed</th>
+                <th>+New</th>
+                <th>~Updated</th>
+                <th>-Removed</th>
+                <th>Unchanged</th>
+                <th>Notes / Warnings</th>
+              </tr>
+            </thead>
+            <tbody id="sync-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== VIEW 6: SUPER ADMIN MULTI-UNIVERSITY DASHBOARD ============== -->
+  <section id="view-superadmin" class="view hidden">
+    <div class="container dashboard-shell">
+      <div class="admin-header-bar">
+        <div>
+          <span class="section-kicker">MULTI-TENANT CLOUD CONTROL PLANE</span>
+          <h1>Super Administrator Dashboard</h1>
+          <p>Approve onboarding institutions, enforce strict tenant isolation, monitor ERP synchronization &amp; audit AI usage.</p>
+        </div>
+        <div class="admin-header-controls">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-superadmin">↻ Refresh Control Plane</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid-6" id="sa-metrics-grid">
+        <div class="metric-card"><span>Institutions</span><strong id="sa-total-tenants">0</strong><small>Provisioned</small></div>
+        <div class="metric-card"><span>Active Campuses</span><strong class="text-green" id="sa-active-tenants">0</strong><small>Live on Landing</small></div>
+        <div class="metric-card"><span>Pending Requests</span><strong class="text-amber" id="sa-pending-reqs">0</strong><small>Awaiting Review</small></div>
+        <div class="metric-card"><span>Indexed Docs</span><strong id="sa-total-docs">0</strong><small>Across Isolated KBs</small></div>
+        <div class="metric-card"><span>AI Queries</span><strong id="sa-total-queries">0</strong><small>Tenant-Scoped</small></div>
+        <div class="metric-card"><span>Integration Errors</span><strong class="text-red" id="sa-errors">0</strong><small>Logged Events</small></div>
+      </div>
+
+      <!-- MongoDB + AWS Cloud Zero-Data-Loss Persistence Control -->
+      <div class="card">
+        <div class="card-head-flex">
+          <div>
+            <h3>MongoDB &amp; AWS Cloud Persistence (Zero Data Loss)</h3>
+            <p class="muted-note" id="sa-db-summary" style="margin:4px 0 0">Connecting to MongoDB persistence engine…</p>
+          </div>
+          <div class="table-actions">
+            <select id="sa-collection-select" class="tenant-select" aria-label="Browse MongoDB Collection">
+              <option value="tenants">tenants</option>
+              <option value="users">users</option>
+              <option value="kb_documents">kb_documents</option>
+              <option value="erp_connectors">erp_connectors</option>
+              <option value="sync_runs">sync_runs</option>
+              <option value="institution_requests">institution_requests</option>
+              <option value="chat_history">chat_history</option>
+              <option value="audit_logs">audit_logs</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-xs" id="btn-browse-mongo">Retrieve Collection Data</button>
+            <button type="button" class="btn btn-primary btn-xs" id="btn-trigger-backup">☁ Save Cloud / Durable Backup</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-export-mongo">↓ Export JSON Snapshot</button>
+          </div>
+        </div>
+        <div class="uni-badges" id="sa-db-counts" style="margin-top:8px"></div>
+        <pre id="sa-mongo-preview" class="hidden" style="margin-top:12px;background:#080e1c;border:1px solid var(--border);padding:12px;border-radius:10px;max-height:240px;overflow:auto;font-size:12px;color:#cbd5e1"></pre>
+      </div>
+
+      <!-- Pending & Historical Institution Registration Requests -->
+      <div class="card">
+        <div class="card-head-flex">
+          <h3>Institution Onboarding &amp; Registration Requests</h3>
+          <span class="badge badge-amber" id="sa-req-count-badge">0 Requests</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ref Code</th>
+                <th>Institution</th>
+                <th>Location</th>
+                <th>Contact</th>
+                <th>Existing ERP?</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sa-requests-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registered Institutions & Tenant Isolation Matrix -->
+      <div class="card">
+        <h3>Registered Universities, ERP Connectors &amp; AI Usage</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tenant ID</th>
+                <th>Institution</th>
+                <th>ERP Integration</th>
+                <th>Sync Health</th>
+                <th>KB Docs</th>
+                <th>AI Queries (Avg ms)</th>
+                <th>Status</th>
+                <th>Manage</th>
+              </tr>
+            </thead>
+            <tbody id="sa-tenants-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- System Activity & Integration Errors -->
+      <div class="card">
+        <div class="card-head-flex">
+          <h3>System Activity &amp; Integration Errors</h3>
+          <div class="filter-pills">
+            <button type="button" class="pill active" data-log-level="">All Activity</button>
+            <button type="button" class="pill" data-log-level="warn">Warnings</button>
+            <button type="button" class="pill" data-log-level="error">Integration Errors</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Tenant</th>
+                <th>Actor</th>
+                <th>Level</th>
+                <th>Event</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="sa-logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

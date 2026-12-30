@@ -1,0 +1,4 @@
+doc_id,category,question,answer,source_id,_deleted
+ERP-SYNC-2026-01,exams,When is the 2026 Summer Supplementary Exam registration?,"According to the synchronized KLERP Exam Section circular, 2026 Summer Supplementary Exam registration runs from 18 May 2026 to 24 May 2026 in the ERP Exam Section module.",S04,false
+ERP-SYNC-2026-02,placements,When is the GenAI & Cloud Engineering Campus Hiring Drive?,"The GenAI & Cloud Engineering Campus Hiring Drive is scheduled for 10-12 August 2026. Eligible students must opt in via ERP Career Choice.",S13,false
+ERP-SYNC-2026-03,hostel,What are the updated study-hour timings in campus hostels?,"Synchronized Hostel Warden notice: Quiet study hours in all Vaddeswaram campus hostels are observed daily from 8:30 PM to 10:30 PM.",S02,false
