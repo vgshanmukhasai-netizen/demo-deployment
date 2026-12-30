@@ -223,6 +223,101 @@ def run_all_platform_checks() -> dict:
                 i for i in pay_res["erp"]["fee_items"] if i["item_id"] == "FEE-TUITION-ODD-2026"
             )
             assert paid_item["due_inr"] == 0 and paid_item["status"] == "PAID"
+
+            # 4c. Multi-Roll-Number Real-Time Login, Roll-Mismatch Guard & Live ERP Sync
+            st, ch2 = _http_json(base, "GET", "/api/auth/challenge")
+            assert st == 200
+            st, login_r2 = _http_json(
+                base,
+                "POST",
+                "/api/auth/klu/login",
+                {
+                    "username": "2400040118",
+                    "password": "RohanEcePassword#2026",
+                    "challenge_id": ch2["challenge_id"],
+                    "verification_code": ch2["display_code"],
+                    "auth_channel": "authorized_directory",
+                },
+            )
+            assert st == 200, login_r2
+            r2_token = login_r2["token"]
+            assert login_r2["user"]["external_id"] == "2400040118"
+            assert login_r2["user"]["department"] == "Electronics and Communication Engineering"
+
+            # Must NOT leak 2520030341's CGPA (8.5) or exam_results onto 2400040118!
+            st, erp_r2_init = _http_json(base, "GET", "/api/tenants/klu/erp/portal?module=cgpa", token=r2_token)
+            assert st == 200
+            assert erp_r2_init["erp"]["cgpa"] is None
+            assert erp_r2_init["erp"]["exam_results"] == []
+            assert any(f["amount_inr"] == 127500 for f in erp_r2_init["erp"]["fee_items"])
+
+            # Cross-student roll-number mismatch must be strictly blocked (HTTP 409)
+            st, mismatch_out = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/erp/sync-live",
+                {"detected_roll_no": "2520030341", "cgpa": 8.5},
+                token=r2_token,
+            )
+            assert st == 409, mismatch_out
+
+            # Real-time live KLERP sync for 2400040118 updates profile, CGPA, attendance & dashboard live!
+            st, sync_r2 = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/erp/sync-live",
+                {
+                    "source_page": "auto_full_sync",
+                    "detected_roll_no": "2400040118",
+                    "student_profile": {
+                        "full_name": "Rohan Verma",
+                        "department": "Electronics and Communication Engineering",
+                        "section": "ECE-S3",
+                    },
+                    "cgpa": 9.42,
+                    "sgpa_history": [{"semester": "2025-2026 Odd Sem", "sgpa": 9.42, "credits": 22.0, "backlogs": 0}],
+                    "exam_results": [
+                        {"code": "24EC3101R", "course": "VLSI DESIGN", "grade": "O", "grade_point": 10, "credits": 4, "promotion": "P", "academic_year": "2025-2026", "semester": "Odd Sem"}
+                    ],
+                    "attendance": [
+                        {"code": "24EC3101R", "course": "VLSI DESIGN", "attended": 48, "conducted": 50, "pct": 96.0, "marks": 5, "status": "Eligible"}
+                    ],
+                },
+                token=r2_token,
+            )
+            assert st == 200, sync_r2
+            st, dash_r2 = _http_json(base, "GET", "/api/tenants/klu/dashboard", token=r2_token)
+            assert st == 200
+            assert dash_r2["student"]["full_name"] == "Rohan Verma"
+            assert dash_r2["student"]["section"] == "ECE-S3"
+            assert dash_r2["erp_summary"]["cgpa"] == 9.42
+
+            st, chat_r2_cgpa = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/chat",
+                {"question": "What is my cgpa and semester result?"},
+                token=r2_token,
+            )
+            assert st == 200
+            assert "9.42" in chat_r2_cgpa["answer"] and "Rohan Verma" in chat_r2_cgpa["answer"]
+
+            # Direct KLERP Bridge Login for a 3rd roll number (2300080225 — AI & DS)
+            st, bridge_r3 = _http_json(
+                base,
+                "POST",
+                "/api/auth/klu/erp-bridge-login",
+                {
+                    "roll_no": "2300080225",
+                    "student_profile": {"full_name": "Priya Nair", "section": "AIDS-S2"},
+                    "cgpa": 9.15,
+                },
+            )
+            assert st == 200, bridge_r3
+            assert bridge_r3["user"]["external_id"] == "2300080225"
+            assert bridge_r3["user"]["full_name"] == "Priya Nair"
+            assert bridge_r3["erp"]["cgpa"] == 9.15
+            results["multi_roll_number_realtime_erp_sync"] = "PASS"
             results["student_dashboard_and_rag"] = "PASS"
             results["sso_erp_portal_redirect_and_fee_payment"] = "PASS"
 

@@ -236,13 +236,80 @@ def _semester_tuition_for_dept(dept: str) -> int:
         return 127500
     if "mechanical" in low or "electrical" in low:
         return 117500
-    if "civil" in low:
+    if "civil" in low or "biotech" in low:
         return 115000
+    if "mba" in low:
+        return 145000
+    if "mca" in low:
+        return 95000
+    if "bba" in low or "bca" in low or "b.com" in low:
+        return 85000
     return 147500  # Default B.Tech CSE 2026-27 semester fee
+
+
+def _branch_curriculum_template(dept: str) -> list[tuple[str, str]]:
+    """Return branch-appropriate courses for initial schedule display before live KLERP sync."""
+    low = (dept or "").lower()
+    if "electronics" in low:
+        return [
+            ("25EC2101E", "Digital Design & Computer Architecture"),
+            ("25EC2102R", "Analog Electronic Circuits"),
+            ("25EC2103R", "Signals and Systems"),
+            ("25EC2104R", "Electromagnetic Waves & Transmission Lines"),
+            ("25MT2102E", "Probability & Stochastic Processes"),
+        ]
+    if "artificial intelligence" in low:
+        return [
+            ("25AD2101E", "Foundations of Machine Learning"),
+            ("25SC2107E", "Generative AI and Platform Engineering"),
+            ("25AD2103R", "Statistical Data Science"),
+            ("25CS2103R", "Database Management Systems"),
+            ("25AD2105R", "Deep Learning Architectures"),
+        ]
+    if "mechanical" in low:
+        return [
+            ("25ME2101R", "Engineering Thermodynamics"),
+            ("25ME2102R", "Mechanics of Solids"),
+            ("25ME2103R", "Manufacturing Processes"),
+            ("25ME2104R", "Fluid Mechanics & Hydraulic Machines"),
+            ("25SC1204E", "Computational Problem Solving"),
+        ]
+    if "electrical" in low:
+        return [
+            ("25EE2101R", "Electrical Circuit Analysis"),
+            ("25EE2102R", "Electrical Machines - I"),
+            ("25EE2103R", "Power Systems Engineering"),
+            ("25EC2102R", "Analog & Digital Electronics"),
+            ("25MT2101E", "Numerical Methods for Engineers"),
+        ]
+    if "civil" in low:
+        return [
+            ("25CE2101R", "Strength of Materials"),
+            ("25CE2102R", "Structural Analysis"),
+            ("25CE2103R", "Geotechnical Engineering"),
+            ("25CE2104R", "Surveying & Geomatics"),
+            ("25CE2105R", "Fluid Mechanics"),
+        ]
+    if "mba" in low or "bba" in low or "b.com" in low:
+        return [
+            ("25MB2101", "Financial Accounting & Reporting"),
+            ("25MB2102", "Marketing Management"),
+            ("25MB2103", "Organizational Behavior & HRM"),
+            ("25MB2104", "Business Analytics & Decision Modeling"),
+            ("25MB2105", "Corporate Finance"),
+        ]
+    return [
+        ("25SC2107E", "Generative AI and Platform Engineering"),
+        ("24CS2101R", "Design & Analysis of Algorithms"),
+        ("24CS2102R", "Operating Systems"),
+        ("24CS2103R", "Database Management Systems"),
+        ("24CS2104R", "Computer Networks"),
+    ]
 
 
 _VERIFIED_KLU_STUDENT_RESULTS: dict[str, dict[str, Any]] = {
     "2520030341": {
+        "counsellor": "Dr. V. Anu Ragavi (Dept. of CSE)",
         "cgpa": 8.5,
         "result_summary": {
             "registered_credits": 82,
@@ -282,8 +349,176 @@ _VERIFIED_KLU_STUDENT_RESULTS: dict[str, dict[str, Any]] = {
 }
 
 
+def parse_raw_klerp_content(raw_content: str) -> dict[str, Any]:
+    """Parse pasted KLERP page text or HTML (Profile, Sem End Results, Attendance, CGPA, Fee Orders)."""
+    raw = (raw_content or "").strip()
+    if not raw:
+        return {}
+
+    # Strip HTML tags for regex extraction while also parsing HTML tables if present
+    plain = re.sub(r"<script[\s\S]*?</script>", " ", raw, flags=re.I)
+    plain = re.sub(r"<style[\s\S]*?</style>", " ", plain, flags=re.I)
+    plain_lines = re.sub(r"</(tr|p|div|li|h[1-6])>", "\n", plain, flags=re.I)
+    plain_lines = re.sub(r"<t[dh][^>]*>", "\t", plain_lines, flags=re.I)
+    plain_lines = re.sub(r"<[^>]+>", " ", plain_lines)
+    plain_lines = (
+        plain_lines.replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+    )
+    compact = re.sub(r"\s+", " ", plain_lines).strip()
+
+    out: dict[str, Any] = {"source_page": "manual_live_paste"}
+
+    # Detect 10-digit KLU roll number if present on page
+    roll_m = re.search(r"\b(2[0-9]{9})\b", compact)
+    if roll_m:
+        out["detected_roll_no"] = roll_m.group(1)
+
+    # Student profile fields
+    sp: dict[str, str] = {}
+    name_m = re.search(r"(?:Student\s*Name|Candidate\s*Name)\s*[:\-]?\s*([A-Z][A-Za-z .]{2,55})(?=\s+(?:Roll|University|Program|Branch|Course|Father|Gender|Academic|Section|\d{9,10})|\t|\n|$)", plain_lines, re.I)
+    if name_m:
+        cand = re.sub(r"\s+", " ", name_m.group(1)).strip()
+        if cand.lower() not in {"course code", "course name", "academic year"}:
+            sp["full_name"] = cand
+    dept_m = re.search(r"(?:Branch|Department|Programme)\s*[:\-]?\s*([A-Za-z &().,\-]{3,65})(?:\t|\n|$)", plain_lines, re.I)
+    if dept_m:
+        sp["department"] = re.sub(r"\s+", " ", dept_m.group(1)).strip()
+    sec_m = re.search(r"(?:Section)\s*[:\-]?\s*([A-Za-z0-9\-]{1,16})(?:\t|\n|\s|$)", plain_lines, re.I)
+    if sec_m:
+        sp["section"] = sec_m.group(1).strip()
+
+    # CGPA & Credits summary
+    cgpa_m = re.search(r"CGPA\s*:\s*([0-9]+(?:\.[0-9]+)?)", compact, re.I)
+    if cgpa_m:
+        out["cgpa"] = float(cgpa_m.group(1))
+
+    reg_cr = re.search(r"Registered\s+Credits\s*:\s*([0-9.]+)", compact, re.I)
+    dec_cr = re.search(r"Result\s+Declared\s+Credits\s*:\s*([0-9.]+)", compact, re.I)
+    obt_cr = re.search(r"Obtained\s+Credits\s*:\s*([0-9.]+)", compact, re.I)
+    awt_cr = re.search(r"Result\s+Awaiting\s+Credits\s*:\s*([0-9.]+)", compact, re.I)
+    cum_pt = re.search(r"Cumulative\s*:\s*([0-9.]+)", compact, re.I)
+    not_dec = re.search(r"Result\s+Not\s+Yet\s+Declared\s*:\s*([A-Z0-9,\s]+?)(?:Degree|CGPA|S\.No|#|$)", compact, re.I)
+    if any((reg_cr, dec_cr, obt_cr, awt_cr, cum_pt)):
+        out["result_summary"] = {
+            "registered_credits": float(reg_cr.group(1)) if reg_cr else 0,
+            "declared_credits": float(dec_cr.group(1)) if dec_cr else 0,
+            "obtained_credits": float(obt_cr.group(1)) if obt_cr else 0,
+            "awaiting_credits": float(awt_cr.group(1)) if awt_cr else 0,
+            "cumulative_points": float(cum_pt.group(1)) if cum_pt else 0,
+            "awaiting_courses": [c.strip() for c in (not_dec.group(1).split(",") if not_dec else []) if c.strip()],
+        }
+
+    # Parse tab-separated rows for Exam Results or Attendance
+    exam_rows: list[dict[str, Any]] = []
+    att_rows: list[dict[str, Any]] = []
+    for line in plain_lines.splitlines():
+        cols = [re.sub(r"\s+", " ", c).strip() for c in re.split(r"\t+|\s{2,}", line.strip()) if c.strip()]
+        if len(cols) < 4:
+            continue
+        # Check if row contains a KLU course code like 25SC2107E, 24CS2101R, 25UC0034
+        code_idx = next((i for i, c in enumerate(cols) if re.match(r"^2[0-9][A-Z]{2}[0-9]{4}[A-Z]?$", c)), -1)
+        if code_idx < 0:
+            continue
+        code = cols[code_idx]
+        # Capture student name if column before course code is a student name (KLERP SemEndResult format: #, RollNo, Name, Code, Course, Grade, GP, Credits, Prom, Year, Sem)
+        if code_idx >= 2 and re.match(r"^2[0-9]{9}$", cols[code_idx - 2]) and not sp.get("full_name"):
+            sp["full_name"] = cols[code_idx - 1]
+            out["detected_roll_no"] = cols[code_idx - 2]
+
+        after = cols[code_idx + 1 :]
+        if not after:
+            continue
+        course_title = after[0]
+        rest = after[1:]
+
+        # Sem End Result row detection: Grade (O, A+, A, B+, B, C, P, F, DT, NA) + numeric GP + Credits
+        if len(rest) >= 3 and re.match(r"^(O|A\+|A|B\+|B|C|P|F|DT|NA|Ab)$", rest[0], re.I):
+            try:
+                gp = float(rest[1])
+                cr = float(rest[2])
+                prom = rest[3] if len(rest) >= 4 else "P"
+                ay = rest[4] if len(rest) >= 5 else ""
+                sem = rest[5] if len(rest) >= 6 else ""
+                exam_rows.append(
+                    {
+                        "code": code,
+                        "course": course_title,
+                        "grade": rest[0].upper(),
+                        "grade_point": gp,
+                        "credits": cr,
+                        "promotion": prom,
+                        "academic_year": ay,
+                        "semester": sem,
+                    }
+                )
+                continue
+            except ValueError:
+                pass
+
+        # Attendance row detection: numeric conducted / attended / percentage
+        nums = []
+        for token in rest:
+            cleaned = token.replace("%", "").strip()
+            if re.match(r"^[0-9]+(?:\.[0-9]+)?$", cleaned):
+                nums.append(float(cleaned))
+        if len(nums) >= 2:
+            # Usually Conducted, Attended, Percentage (or Attended, Conducted, Percentage)
+            n1, n2 = nums[0], nums[1]
+            conducted = int(max(n1, n2))
+            attended = int(min(n1, n2)) if conducted > 0 else 0
+            pct = round(nums[2], 1) if len(nums) >= 3 and nums[2] <= 100 else (round((attended / conducted) * 100, 1) if conducted > 0 else 0.0)
+            marks = 5 if pct >= 95 else 4 if pct >= 90 else 3 if pct >= 85 else 2 if pct >= 80 else 1 if pct >= 75 else 0
+            att_rows.append(
+                {
+                    "code": code,
+                    "course": course_title,
+                    "attended": attended,
+                    "conducted": conducted,
+                    "pct": pct,
+                    "marks": marks,
+                    "status": "Eligible" if pct >= 75 else "Below 75%",
+                }
+            )
+
+    if sp:
+        out["student_profile"] = sp
+    if exam_rows:
+        out["exam_results"] = exam_rows
+        sem_buckets: dict[str, dict[str, float]] = {}
+        for r in exam_rows:
+            k = f"{r['academic_year']} {r['semester']}".strip() or "Declared Term"
+            b = sem_buckets.setdefault(k, {"pts": 0.0, "cr": 0.0, "backlogs": 0.0})
+            if r["credits"] > 0:
+                b["pts"] += r["grade_point"] * r["credits"]
+                b["cr"] += r["credits"]
+            if str(r["promotion"]).upper() not in {"P", "PASS"}:
+                b["backlogs"] += 1
+        out["sgpa_history"] = [
+            {
+                "semester": sem_k,
+                "sgpa": round(b["pts"] / b["cr"], 2) if b["cr"] > 0 else 0.0,
+                "credits": round(b["cr"], 1),
+                "backlogs": int(b["backlogs"]),
+            }
+            for sem_k, b in sem_buckets.items()
+        ]
+        if "cgpa" not in out:
+            tot_cr = sum(b["cr"] for b in sem_buckets.values())
+            tot_pts = sum(b["pts"] for b in sem_buckets.values())
+            if tot_cr > 0:
+                out["cgpa"] = round(tot_pts / tot_cr, 2)
+    if att_rows:
+        out["attendance"] = att_rows
+        out["attendance_meta"] = {"academic_year": "2026-2027", "semester": "Live Paste Sync"}
+
+    return out
+
+
 class ERPPortalService:
-    """Manages per-student MongoDB ERP records & live fee payment transactions."""
+    """Manages per-student MongoDB ERP records & live real-time KLERP synchronization for EVERY roll number."""
 
     def __init__(self, mongo_db: Any) -> None:
         self.db = mongo_db
@@ -293,32 +528,45 @@ class ERPPortalService:
         self._txns.create_index([("tenant_id", 1), ("external_id", 1), ("paid_at", -1)])
 
     def get_or_create_student_erp(self, tenant_id: str, profile: dict[str, Any]) -> dict[str, Any]:
-        ext_id = str(profile["external_id"])
+        ext_id = str(profile["external_id"]).strip()
         existing = self._records.find_one({"tenant_id": tenant_id, "external_id": ext_id})
         if existing:
             out = dict(existing)
             out.pop("_id", None)
-            # Auto-upgrade legacy placeholder CGPA/results with verified KLERP data if not yet live-synced
-            verified = _VERIFIED_KLU_STUDENT_RESULTS.get(ext_id) if tenant_id == "klu" else None
-            if verified and not out.get("live_synced_at") and not out.get("exam_results"):
-                out["cgpa"] = verified["cgpa"]
-                out["result_summary"] = verified["result_summary"]
-                out["sgpa_history"] = verified["sgpa_history"]
-                out["exam_results"] = verified["exam_results"]
-                out["updated_at"] = utc_iso()
+            # Always keep top-level identity fields synchronized with latest `users` record if updated
+            latest_user = self.db.get_user(tenant_id, ext_id) or {}
+            dirty_identity: dict[str, Any] = {}
+            for fld in ("full_name", "department", "academic_year", "section"):
+                uval = latest_user.get(fld)
+                if uval and uval != out.get(fld) and not str(uval).startswith(("KLU Student (", "Student ")):
+                    out[fld] = uval
+                    dirty_identity[fld] = uval
+            # Clean up any legacy single-student placeholder CGPA/SGPA on non-2520030341 records that haven't synced yet
+            if (
+                tenant_id == "klu"
+                and ext_id not in _VERIFIED_KLU_STUDENT_RESULTS
+                and not out.get("live_synced_at")
+                and not out.get("exam_results")
+                and out.get("cgpa") in (8.5, 9.18)
+            ):
+                out["cgpa"] = None
+                out["sgpa_history"] = []
+                out["result_summary"] = {}
+                out["sync_state"] = "awaiting_live_erp_sync"
+                dirty_identity.update(
+                    {
+                        "cgpa": None,
+                        "sgpa_history": [],
+                        "result_summary": {},
+                        "sync_state": "awaiting_live_erp_sync",
+                    }
+                )
+            if dirty_identity:
                 self._records.update_one(
                     {"tenant_id": tenant_id, "external_id": ext_id},
-                    {
-                        "$set": {
-                            "cgpa": out["cgpa"],
-                            "result_summary": out["result_summary"],
-                            "sgpa_history": out["sgpa_history"],
-                            "exam_results": out["exam_results"],
-                            "updated_at": out["updated_at"],
-                        }
-                    },
+                    {"$set": dirty_identity},
                 )
-                self.db._persist_local_snapshot()
+
             txns = list(self._txns.find({"tenant_id": tenant_id, "external_id": ext_id}).sort("paid_at", -1))
             for t in txns:
                 t.pop("_id", None)
@@ -327,9 +575,9 @@ class ERPPortalService:
 
         dept = profile.get("department") or "Computer Science and Engineering"
         sem_fee = _semester_tuition_for_dept(dept)
-        seed_receipt = f"RCPT-ADM-{ext_id[-4:]}"
         now = utc_iso()
         verified = _VERIFIED_KLU_STUDENT_RESULTS.get(ext_id) if tenant_id == "klu" else None
+        branch_courses = _branch_curriculum_template(dept)
 
         initial_record = {
             "tenant_id": tenant_id,
@@ -337,21 +585,23 @@ class ERPPortalService:
             "full_name": profile.get("full_name", ext_id),
             "department": dept,
             "academic_year": profile.get("academic_year", "2026-27"),
-            "section": profile.get("section", "CSE-S1"),
-            "counsellor": "Dr. V. Anu Ragavi (Dept. of CSE)",
-            "cgpa": verified["cgpa"] if verified else 8.5,
+            "section": profile.get("section", "S1"),
+            "counsellor": verified["counsellor"] if verified else f"Academic Counsellor ({dept})",
+            "cgpa": verified["cgpa"] if verified else None,
             "result_summary": verified["result_summary"] if verified else {},
-            "sgpa_history": verified["sgpa_history"] if verified else [
-                {"semester": "2025-2026 Odd Sem", "sgpa": 8.26, "credits": 13.5, "backlogs": 0},
-                {"semester": "2025-2026 Even Sem", "sgpa": 8.26, "credits": 11.5, "backlogs": 0},
-            ],
+            "sgpa_history": verified["sgpa_history"] if verified else [],
             "exam_results": verified["exam_results"] if verified else [],
-            "attendance_meta": {"academic_year": "2026-2027", "semester": "Odd Sem", "source": "sample"},
+            "sync_state": "verified_seed" if verified else "awaiting_live_erp_sync",
+            "attendance_meta": {
+                "academic_year": "2026-2027",
+                "semester": "Odd Sem",
+                "source": "verified_seed" if verified else "department_schedule_preview",
+            },
             "live_synced_at": None,
             "fee_items": [
                 {
                     "item_id": "FEE-ADM-2026",
-                    "category": "One-Time Admission Fee (2026-27)",
+                    "category": "One-Time Admission Fee",
                     "amount_inr": 16000,
                     "paid_inr": 16000,
                     "due_inr": 0,
@@ -361,7 +611,7 @@ class ERPPortalService:
                 },
                 {
                     "item_id": "FEE-TUITION-ODD-2026",
-                    "category": f"Tuition Merit Fee — Odd Semester ({dept})",
+                    "category": f"Semester Tuition Fee ({dept})",
                     "amount_inr": sem_fee,
                     "paid_inr": 0,
                     "due_inr": sem_fee,
@@ -371,7 +621,7 @@ class ERPPortalService:
                 },
                 {
                     "item_id": "FEE-EXAM-ODD-2026",
-                    "category": "End-Semester Examination Fee (Odd Sem)",
+                    "category": "End-Semester Examination Fee",
                     "amount_inr": 2500,
                     "paid_inr": 0,
                     "due_inr": 2500,
@@ -391,48 +641,55 @@ class ERPPortalService:
                 },
             ],
             "attendance": [
-                {"code": "25SC2107E", "course": "Generative AI and Platform Engineering", "attended": 39, "conducted": 42, "pct": 92.9, "marks": 3, "status": "Eligible"},
-                {"code": "24CS2101R", "course": "Design & Analysis of Algorithms", "attended": 41, "conducted": 43, "pct": 95.3, "marks": 4, "status": "Eligible"},
-                {"code": "24CS2102R", "course": "Operating Systems", "attended": 36, "conducted": 40, "pct": 90.0, "marks": 2, "status": "Eligible"},
-                {"code": "24CS2103R", "course": "Database Management Systems", "attended": 38, "conducted": 40, "pct": 95.0, "marks": 4, "status": "Eligible"},
-                {"code": "24CS2104R", "course": "Computer Networks", "attended": 34, "conducted": 40, "pct": 85.0, "marks": 1, "status": "Eligible"},
+                {
+                    "code": c_code,
+                    "course": c_title,
+                    "attended": 0 if not verified else 38,
+                    "conducted": 0 if not verified else 40,
+                    "pct": 0.0 if not verified else 95.0,
+                    "marks": 0 if not verified else 4,
+                    "status": "Sync Live from KLERP" if not verified else "Eligible",
+                }
+                for c_code, c_title in branch_courses
             ],
             "timetable": [
-                {"day": "Monday", "slot1": "09:00 GenAI & Platform Engg (C-402)", "slot2": "11:00 DBMS (C-305)", "slot3": "14:00 GenAI Cloud Lab (L-201)"},
-                {"day": "Tuesday", "slot1": "09:00 Algorithms (C-402)", "slot2": "11:00 Operating Systems (C-301)", "slot3": "14:00 Computer Networks (C-404)"},
-                {"day": "Wednesday", "slot1": "09:00 DBMS (C-305)", "slot2": "11:00 GenAI & Platform Engg (C-402)", "slot3": "14:00 Algorithms Lab (L-104)"},
-                {"day": "Thursday", "slot1": "09:00 Operating Systems (C-301)", "slot2": "11:00 Computer Networks (C-404)", "slot3": "14:00 DBMS Lab (L-202)"},
-                {"day": "Friday", "slot1": "09:00 GenAI & Platform Engg (C-402)", "slot2": "11:00 Counselling / CRT (C-108)", "slot3": "14:00 Club Activities (SAC)"},
-                {"day": "Saturday", "slot1": "10:00 Weekly Online Hackathon Block", "slot2": "14:00 Project Review (Dr. V. Anu Ragavi)", "slot3": "—"},
+                {"day": "Monday", "slot1": f"09:00 {branch_courses[0][1]}", "slot2": f"11:00 {branch_courses[1][1]}", "slot3": f"14:00 {branch_courses[0][0]} Lab"},
+                {"day": "Tuesday", "slot1": f"09:00 {branch_courses[2][1]}", "slot2": f"11:00 {branch_courses[3][1]}", "slot3": f"14:00 {branch_courses[4][1]}"},
+                {"day": "Wednesday", "slot1": f"09:00 {branch_courses[1][1]}", "slot2": f"11:00 {branch_courses[0][1]}", "slot3": f"14:00 {branch_courses[2][0]} Lab"},
+                {"day": "Thursday", "slot1": f"09:00 {branch_courses[3][1]}", "slot2": f"11:00 {branch_courses[4][1]}", "slot3": f"14:00 Skill / Project Studio"},
+                {"day": "Friday", "slot1": f"09:00 {branch_courses[0][1]}", "slot2": "11:00 Counselling / CRT", "slot3": "14:00 SAC / Club Activities"},
+                {"day": "Saturday", "slot1": "10:00 Practice / Coding Block", "slot2": "14:00 Mentor Review", "slot3": "—"},
             ],
             "exams": [
-                {"exam": "Sem-In-1 Theory", "course": "25SC2107E - Generative AI & Platform Engg", "date": "Completed", "hall": "R-402", "status": "38 / 40"},
-                {"exam": "End-Semester Theory", "course": "25SC2107E - Generative AI & Platform Engg", "date": "2026-12-14 09:30 AM", "hall": "Block-C 204", "status": "Hallticket Ready"},
-                {"exam": "End-Semester Theory", "course": "24CS2103R - Database Management Systems", "date": "2026-12-16 09:30 AM", "hall": "Block-C 204", "status": "Hallticket Ready"},
-                {"exam": "End-Semester Theory", "course": "24CS2101R - Design & Analysis of Algorithms", "date": "2026-12-18 09:30 AM", "hall": "Block-C 204", "status": "Hallticket Ready"},
+                {
+                    "exam": "End-Semester Theory",
+                    "course": f"{c_code} - {c_title}",
+                    "date": "Check KLERP Schedule",
+                    "hall": "KLERP Hallticket",
+                    "status": "Hallticket Ready",
+                }
+                for c_code, c_title in branch_courses[:3]
             ],
             "library": {
                 "borrow_limit": 4,
-                "currently_issued": [
-                    {"book": "Designing Data-Intensive Applications (Kleppmann)", "due_date": "2026-12-08", "renewals_left": 1},
-                    {"book": "Terraform: Up & Running (Brikman)", "due_date": "2026-12-10", "renewals_left": 1},
-                ],
+                "currently_issued": [],
                 "fine_due_inr": 0,
             },
             "hostel": {
-                "status": "Day Scholar / Optional Hostel Booking Open in ERP",
+                "status": "Sync with KLERP or Optional Hostel Booking",
                 "mess_provider": "HARNIKS INFRA LLP",
                 "wifi_policy": "4:00-8:00 AM & 2:00 PM-12:00 Midnight (24h Sundays/Holidays)",
             },
             "updated_at": now,
         }
         self._records.insert_one(dict(initial_record))
+        seed_receipt = f"RCPT-ADM-{ext_id[-4:]}"
         init_txn = {
             "receipt_no": seed_receipt,
             "tenant_id": tenant_id,
             "external_id": ext_id,
             "item_id": "FEE-ADM-2026",
-            "description": "One-Time Admission Fee (2026-27)",
+            "description": "One-Time Admission Fee",
             "amount_inr": 16000,
             "payment_method": "ERP Online Banking",
             "paid_at": now,
@@ -505,12 +762,21 @@ class ERPPortalService:
         profile: dict[str, Any],
         payload: dict[str, Any],
     ) -> dict[str, Any]:
-        """Merge live KLERP page data (synced via the browser extension) into MongoDB."""
+        """Merge live KLERP data (from Extension, Bookmarklet, Paste Sync, or Live API) into MongoDB."""
         self.get_or_create_student_erp(tenant_id, profile)
-        ext_id = str(profile["external_id"])
+        ext_id = str(profile["external_id"]).strip()
+        detected_roll = str(payload.get("detected_roll_no") or "").strip()
+        if detected_roll and detected_roll.lower() != ext_id.lower():
+            raise ValueError(
+                f"Roll number mismatch: KLERP tab is logged into '{detected_roll}', "
+                f"but Campus AI is logged into '{ext_id}'. Please log into KLERP as '{ext_id}' "
+                f"or click 'Switch Campus AI to {detected_roll}'."
+            )
+
         now = utc_iso()
         updates: dict[str, Any] = {
             "live_synced_at": now,
+            "sync_state": "live_erp_synced",
             "updated_at": now,
         }
         synced_sections: list[str] = []
@@ -545,6 +811,14 @@ class ERPPortalService:
             updates["timetable"] = payload["timetable"]
             synced_sections.append(f"timetable({len(payload['timetable'])})")
 
+        if isinstance(payload.get("exams"), list) and payload["exams"]:
+            updates["exams"] = payload["exams"]
+            synced_sections.append(f"exams({len(payload['exams'])})")
+
+        if payload.get("counsellor"):
+            updates["counsellor"] = str(payload["counsellor"]).strip()
+            synced_sections.append("counsellor")
+
         if isinstance(payload.get("student_profile"), dict) and payload["student_profile"]:
             sp = payload["student_profile"]
             user_updates: dict[str, Any] = {}
@@ -553,9 +827,15 @@ class ERPPortalService:
                 if val:
                     updates[field] = val
                     user_updates[field] = val
+            if sp.get("counsellor"):
+                updates["counsellor"] = str(sp["counsellor"]).strip()
             if user_updates:
                 self.db._db["users"].update_one(
-                    {"tenant_id": tenant_id, "external_id": ext_id},
+                    {"tenant_id": tenant_id, "external_id_lower": ext_id.lower()},
+                    {"$set": user_updates},
+                )
+                self.db._db["erp_identity_directory"].update_one(
+                    {"tenant_id": tenant_id, "username_lower": ext_id.lower()},
                     {"$set": user_updates},
                 )
                 synced_sections.append("profile")
@@ -564,8 +844,26 @@ class ERPPortalService:
             updates["library"] = payload["library"]
             synced_sections.append("library")
 
-        if isinstance(payload.get("fee_orders"), list) and payload["fee_orders"]:
+        if isinstance(payload.get("hostel"), dict) and payload["hostel"]:
+            updates["hostel"] = payload["hostel"]
+            synced_sections.append("hostel")
+
+        if isinstance(payload.get("fee_items"), list) and payload["fee_items"]:
+            updates["fee_items"] = payload["fee_items"]
+            synced_sections.append(f"fee_items({len(payload['fee_items'])})")
+        elif isinstance(payload.get("fee_orders"), list) and payload["fee_orders"]:
             updates["live_fee_orders"] = payload["fee_orders"]
+            converted_items, converted_txns = self._convert_klerp_fee_orders(
+                tenant_id=tenant_id, ext_id=ext_id, fee_orders=payload["fee_orders"], now=now
+            )
+            if converted_items:
+                updates["fee_items"] = converted_items
+            for tx in converted_txns:
+                self._txns.update_one(
+                    {"tenant_id": tenant_id, "external_id": ext_id, "receipt_no": tx["receipt_no"]},
+                    {"$set": tx},
+                    upsert=True,
+                )
             synced_sections.append(f"fee_orders({len(payload['fee_orders'])})")
 
         self._records.update_one(
@@ -574,7 +872,7 @@ class ERPPortalService:
         )
         self.db.log_event(
             "erp_live_data_synced",
-            f"Live KLERP sync from '{payload.get('source_page', 'klerp')}': {', '.join(synced_sections) or 'heartbeat'}",
+            f"Live ERP sync for {ext_id} from '{payload.get('source_page', 'klerp')}': {', '.join(synced_sections) or 'heartbeat'}",
             tenant_id=tenant_id,
             actor_id=ext_id,
             actor_role=profile.get("role", "student"),
@@ -582,10 +880,74 @@ class ERPPortalService:
         self.db._persist_local_snapshot()
         return {
             "status": "SYNCED",
+            "roll_no": ext_id,
             "synced_sections": synced_sections,
             "synced_at": now,
             "erp": self.get_or_create_student_erp(tenant_id, profile),
         }
+
+    def _convert_klerp_fee_orders(
+        self,
+        *,
+        tenant_id: str,
+        ext_id: str,
+        fee_orders: list[dict[str, Any]],
+        now: str,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Convert scraped KLERP `my_fee_orders` table rows into structured `fee_items` & `transactions`."""
+        items: list[dict[str, Any]] = []
+        txns: list[dict[str, Any]] = []
+        for idx, order in enumerate(fee_orders, start=1):
+            cols = [str(c).strip() for c in (order.get("cols") or []) if str(c).strip()]
+            if len(cols) < 3:
+                continue
+            joined = " | ".join(cols)
+            low = joined.lower()
+            # Extract largest plausible INR fee amount in row (between 100 and 1,000,000)
+            amounts: list[int] = []
+            for c in cols:
+                num_str = re.sub(r"[^0-9.]", "", c.replace(",", ""))
+                if re.match(r"^[0-9]+(?:\.[0-9]{1,2})?$", num_str):
+                    val = int(round(float(num_str)))
+                    if 100 <= val <= 1_000_000 and not (2020 <= val <= 2030) and str(val) != ext_id:
+                        amounts.append(val)
+            amount = max(amounts) if amounts else 0
+            if amount <= 0:
+                continue
+            is_paid = any(w in low for w in ("success", "paid", "completed", "captured", "settled"))
+            order_id_m = re.search(r"\b([A-Z0-9_-]{6,28})\b", joined)
+            order_ref = order_id_m.group(1) if order_id_m else f"KLERP-ORD-{idx}"
+            # Pick descriptive text column
+            desc_candidates = [c for c in cols if len(c) > 4 and not c.isdigit() and c.lower() not in {"success", "paid", "pending", "failed"}]
+            category = desc_candidates[0] if desc_candidates else f"KLERP Fee Order #{idx}"
+            item_id = f"KLERP-FEE-{idx}"
+            items.append(
+                {
+                    "item_id": item_id,
+                    "category": category[:100],
+                    "amount_inr": amount,
+                    "paid_inr": amount if is_paid else 0,
+                    "due_inr": 0 if is_paid else amount,
+                    "due_date": "Paid on KLERP" if is_paid else "As per KLERP Order",
+                    "status": "PAID" if is_paid else "PENDING",
+                    "payee": "KL UNIVERSITY",
+                }
+            )
+            if is_paid:
+                txns.append(
+                    {
+                        "receipt_no": f"KLERP-{order_ref[:16]}",
+                        "tenant_id": tenant_id,
+                        "external_id": ext_id,
+                        "item_id": item_id,
+                        "description": category[:100],
+                        "amount_inr": amount,
+                        "payment_method": "KLERP Online Gateway",
+                        "paid_at": now,
+                        "status": "SUCCESS",
+                    }
+                )
+        return items, txns
 
     def build_sso_handoff_token(self, tenant_id: str, profile: dict[str, Any], module: str, secret: str) -> str:
         import time

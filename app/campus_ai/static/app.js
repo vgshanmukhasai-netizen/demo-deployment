@@ -31,7 +31,7 @@
     setTimeout(() => item.remove(), 4600);
   }
 
-  // ======================== KL ERP SESSION BRIDGE (CHROME/EDGE EXTENSION) ========================
+  // ======================== KL ERP SESSION BRIDGE (CHROME/EDGE EXTENSION + BOOKMARKLET) ========================
   let klerpExtReady = document.documentElement.dataset.campusAiExt === "ready";
 
   function syncSessionToExtension() {
@@ -43,39 +43,160 @@
           apiBase: window.location.origin,
           tenantId: state.selectedTenantId || (state.user && state.user.tenant_id) || "klu",
           token: state.token,
+          expectedRollNo: (state.user && state.user.external_id) || "",
         },
         "*"
       );
     } catch (_) {}
   }
 
-  window.addEventListener("message", (event) => {
+  async function refreshActiveStudentViewsFromMongo(silent = false) {
+    if (!state.token || !state.user || !["student", "faculty"].includes(state.user.role)) return;
+    const tid = state.selectedTenantId || state.user.tenant_id || "klu";
+    try {
+      const refreshed = await api(`/api/tenants/${encodeURIComponent(tid)}/erp/refresh`, { method: "POST" });
+      if (refreshed.student) {
+        state.user = refreshed.student;
+        updateSessionBar();
+        if ($("stu-name")) $("stu-name").textContent = refreshed.student.full_name || refreshed.student.external_id;
+        if ($("stu-id")) $("stu-id").textContent = refreshed.student.external_id || "—";
+        if ($("stu-dept")) $("stu-dept").textContent = refreshed.student.department || "—";
+        if ($("stu-year")) $("stu-year").textContent = refreshed.student.academic_year || "—";
+        if ($("stu-sec")) $("stu-sec").textContent = refreshed.student.section || "—";
+      }
+      if (refreshed.erp) {
+        if (state.erpPortalData) {
+          state.erpPortalData.erp = refreshed.erp;
+          const erpView = $("view-erp-portal");
+          if (erpView && !erpView.classList.contains("hidden")) {
+            renderErpModulePane(state.activeErpModule || "fee_payments");
+          }
+        }
+        updateStudentSyncBadge(refreshed.erp);
+      }
+      if (!silent && refreshed.upstream_synced_sections && refreshed.upstream_synced_sections.length) {
+        showToast(`✓ Live ERP updated: ${refreshed.upstream_synced_sections.join(", ")}`, "success");
+      }
+    } catch (_) {}
+  }
+
+  function updateStudentSyncBadge(erpObj) {
+    const badge = $("stu-sync-badge");
+    if (!badge || !erpObj) return;
+    if (erpObj.live_synced_at) {
+      badge.innerHTML = `<i class="status-dot green"></i> Live ERP Synced (${escapeHtml(formatUtc(erpObj.live_synced_at))})`;
+    } else {
+      badge.innerHTML = `<i class="status-dot yellow"></i> Click '⚡ Sync Live ERP' for Real-Time KLERP Data`;
+    }
+  }
+
+  function buildLiveKlerpBookmarkletHref() {
+    const origin = window.location.origin;
+    const tid = state.selectedTenantId || (state.user && state.user.tenant_id) || "klu";
+    const tok = state.token || "";
+    const code = `(async()=>{if(!location.hostname.includes('kluniversity.in')){alert('Open https://newerp.kluniversity.in/ and log into ANY roll number first, then click this bookmark!');return;}const S=(h)=>String(h||'').replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim();const F=async(r)=>(await fetch('/index.php?r='+r,{credentials:'include'})).text();const [hH,sH,pH,aH,fH]=await Promise.all([F('site%2Findexindi'),F('studentinfo%2Fstudentendexamresult%2Fsemendresult'),F('studentinfo%2Fstudentprofileinfo%2Fviewprofileindi'),F('studentattendance%2Fstudentdailyattendance%2Fsearchgetinput'),F('feepayments%2Fstudentfeeorderdetailsinfo%2Fmy_fee_orders')]);if(hH.toLowerCase().includes('loginform[username]')){alert('Please sign in on this KLERP page first, then click the bookmark again!');return;}const roll=(S(pH).match(/\\b(2\\d{9})\\b/)||S(sH).match(/\\b(2\\d{9})\\b/)||S(hH).match(/\\b(2\\d{9})\\b/)||[])[1]||'';const res=await fetch('${origin}/api/tenants/${tid}/erp/parse-sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer ${tok}'},body:JSON.stringify({raw_content:pH+'\\n'+sH+'\\n'+aH+'\\n'+fH})});const d=await res.json();if(res.ok){alert('✓ Synced Roll '+(roll||d.roll_no||'')+' to Campus AI ('+(d.synced_sections||[]).join(', ')+')! Switch back to your Campus AI tab.');}else{alert('Sync note: '+(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail)));}})();`;
+    return "javascript:" + encodeURIComponent(code);
+  }
+
+  function openLiveSyncModal(bannerMsg = "", isWarn = false) {
+    const modal = $("live-erp-sync-modal");
+    if (!modal) return;
+    const roll = (state.user && state.user.external_id) || ($("login-username") && $("login-username").value.trim()) || "your Roll No";
+    $("modal-target-roll").textContent = roll;
+    $("live-sync-modal-title").textContent = `Real-Time KLERP Sync — Roll No ${roll}`;
+    const banner = $("live-sync-status-banner");
+    if (bannerMsg) {
+      banner.textContent = bannerMsg;
+      banner.style.background = isWarn ? "#fffbeb" : "#f0fdf4";
+      banner.style.borderColor = isWarn ? "#fde68a" : "#bbf7d0";
+      banner.style.color = isWarn ? "#92400e" : "#166534";
+    } else {
+      banner.innerHTML = `Pull real-time Attendance, CGPA, Semester Grades, Profile &amp; Fees for Roll No <strong>${escapeHtml(roll)}</strong>.`;
+      banner.style.background = "#f0fdf4";
+      banner.style.borderColor = "#bbf7d0";
+      banner.style.color = "#166534";
+    }
+    const bm = $("live-klerp-bookmarklet-link");
+    if (bm) bm.href = buildLiveKlerpBookmarkletHref();
+    modal.classList.remove("hidden");
+  }
+
+  function closeLiveSyncModal() {
+    const modal = $("live-erp-sync-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function triggerLiveErpSyncForCurrentUser() {
+    const roll = (state.user && state.user.external_id) || "";
+    if (isKlerpExtActive()) {
+      showToast(`Pulling real-time KLERP data for Roll No ${roll}…`, "info");
+      window.postMessage({ type: "CAMPUS_AI_SYNC_ALL_KLERP", expectedRollNo: roll }, "*");
+    } else {
+      openLiveSyncModal();
+    }
+  }
+
+  window.addEventListener("focus", () => {
+    if (state.token && state.user && ["student", "faculty"].includes(state.user.role)) {
+      if (isKlerpExtActive()) {
+        window.postMessage({ type: "CAMPUS_AI_SYNC_ALL_KLERP", expectedRollNo: state.user.external_id || "" }, "*");
+      }
+      refreshActiveStudentViewsFromMongo(true);
+    }
+  });
+
+  window.addEventListener("message", async (event) => {
     if (event.source !== window || !event.data) return;
     if (event.data.type === "CAMPUS_AI_EXT_READY") {
       klerpExtReady = true;
       syncSessionToExtension();
     } else if (event.data.type === "CAMPUS_AI_SYNC_COMPLETE") {
       const secs = (event.data.synced_sections || []).join(", ");
-      showToast(`✓ Live KLERP data synced (${secs || "updated"})!`, "success");
-      const erpView = $("view-erp-portal");
-      const stuView = $("view-student");
-      if (erpView && !erpView.classList.contains("hidden")) {
-        openErpPortal(state.activeErpModule || "cgpa");
-      } else if (stuView && !stuView.classList.contains("hidden") && state.selectedTenantId) {
-        api(`/api/tenants/${encodeURIComponent(state.selectedTenantId)}/dashboard`)
-          .then((dash) => {
-            state.dashboardData = dash;
-            if (dash.student && dash.student.full_name) {
-              $("stu-name").textContent = dash.student.full_name;
-              $("stu-dept").textContent = dash.student.department || "—";
-            }
-          })
-          .catch(() => {});
-      }
+      showToast(`✓ Real-time KLERP synced (${secs || "all modules"})!`, "success");
+      closeLiveSyncModal();
+      await refreshActiveStudentViewsFromMongo(true);
     } else if (event.data.type === "CAMPUS_AI_SYNC_RESULT") {
       const s = event.data.sync || {};
-      if (s.needs_klerp_login) {
-        showToast("Sign into KLERP once (click 'Sync KLERP Login ↗') to auto-sync your real CGPA, Results, Fees & Attendance.", "info");
+      if (s.synced) {
+        const secs = (s.sections || []).join(", ");
+        showToast(`✓ Live KLERP data updated for Roll ${s.roll_no || ""} (${secs || "live"})!`, "success");
+        closeLiveSyncModal();
+        await refreshActiveStudentViewsFromMongo(true);
+      } else if (s.roll_mismatch) {
+        openLiveSyncModal(
+          `Your KLERP tab is currently logged into Roll No ${s.klerp_roll_no}, while Campus AI is logged into ${s.expected_roll_no}. Click 'Switch / Sign In This Roll No on KLERP ↗' below to sign into ${s.expected_roll_no} and auto-sync!`,
+          true
+        );
+      } else if (s.needs_klerp_login) {
+        openLiveSyncModal(
+          `KLERP session is not signed in yet for Roll No ${s.expected_roll_no || (state.user && state.user.external_id) || ""}. Click 'Switch / Sign In This Roll No on KLERP ↗' below—once you enter the KLERP CAPTCHA, your data will sync automatically!`,
+          true
+        );
+      }
+    } else if (event.data.type === "CAMPUS_AI_BRIDGE_LOGIN_RESULT" || event.data.type === "CAMPUS_AI_BRIDGE_LOGIN_DONE") {
+      const r = event.data.result || (event.data.login ? { ok: true, login: event.data.login } : {});
+      if (r.ok && r.login) {
+        state.token = r.login.token;
+        state.user = r.login.user;
+        sessionStorage.setItem("campus_ai_token", r.login.token);
+        updateSessionBar();
+        showToast(
+          `✓ Logged in as ${r.login.user.full_name} (${r.login.user.external_id}) with live KLERP data!`,
+          "success"
+        );
+        await routeAuthenticatedUser();
+      } else if (r.roll_mismatch) {
+        showToast(
+          `KLERP is currently logged in as ${r.klerp_roll_no} (you entered ${r.preferred_roll_no}). Switching KLERP login to ${r.preferred_roll_no}…`,
+          "info"
+        );
+        window.postMessage({ type: "CAMPUS_AI_SWITCH_KLERP_ROLL", rollNo: r.preferred_roll_no }, "*");
+      } else if (r.needs_klerp_login) {
+        const roll = ($("login-username") && $("login-username").value.trim()) || "";
+        showToast("Opening KLERP login — sign in with ANY roll number and it will sync back automatically!", "info");
+        window.postMessage({ type: "CAMPUS_AI_SWITCH_KLERP_ROLL", rollNo: roll }, "*");
+      } else if (r.error) {
+        showToast(`KLERP Bridge error: ${r.error}`, "error");
       }
     }
   });
@@ -89,18 +210,16 @@
 
   function openKlerpUrl(url, label = "KL ERP") {
     if (!url) return;
+    const activeRoll = (state.user && state.user.external_id) || "";
     if (url.startsWith("https://newerp.kluniversity.in/") && isKlerpExtActive()) {
-      window.postMessage({ type: "CAMPUS_AI_OPEN_ERP", url, title: label }, "*");
-      showToast(`Opening ${label} in KL ERP (session preserved)…`, "success");
+      window.postMessage({ type: "CAMPUS_AI_OPEN_ERP", url, rollNo: activeRoll, title: label }, "*");
+      showToast(`Opening ${label} in KL ERP for ${activeRoll || "active session"}…`, "success");
       return true;
     }
-    window.open(url, "_blank", "noopener,noreferrer");
-    if (url.startsWith("https://newerp.kluniversity.in/")) {
-      showToast(
-        `Opened ${label}. Tip: Load the extension/ folder in chrome://extensions once to keep KLERP cookies & auto-open ${label} after login.`,
-        "info"
-      );
-    }
+    const rollHash = activeRoll && url.startsWith("https://newerp.kluniversity.in/")
+      ? `#campus_ai_roll=${encodeURIComponent(activeRoll)}`
+      : "";
+    window.open(url + rollHash, "_blank", "noopener,noreferrer");
     return false;
   }
 
@@ -424,23 +543,22 @@
       $("stu-erp-link").textContent = `Built-in ${dash.university.erp_name || "ERP"} (SSO)`;
 
       const feesSvc = (dash.services || []).find((sv) => sv.id === "fees");
-      const homeSvc = (dash.services || []).find((sv) => sv.id === "ai_assistant");
       const feesBtn = $("btn-goto-erp-fees");
       if (feesBtn && feesSvc && feesSvc.erp_url) {
         feesBtn.href = feesSvc.erp_url;
       }
-      const klerpSyncBtn = $("stu-official-klerp-link");
-      if (klerpSyncBtn) {
-        klerpSyncBtn.href = (homeSvc && homeSvc.erp_url) || dash.university.erp_url || "https://newerp.kluniversity.in/index.php?r=site%2Findexindi";
-      }
 
-      const dotColor =
-        dash.sync_health.status_indicator === "GREEN"
-          ? "green"
-          : dash.sync_health.status_indicator === "YELLOW"
-          ? "yellow"
-          : "red";
-      $("stu-sync-badge").innerHTML = `<i class="status-dot ${dotColor}"></i> ${dash.sync_health.indexed_documents} Verified Docs`;
+      if (dash.erp_summary && dash.erp_summary.live_synced_at) {
+        $("stu-sync-badge").innerHTML = `<i class="status-dot green"></i> Live ERP Synced (${escapeHtml(formatUtc(dash.erp_summary.live_synced_at))})`;
+      } else {
+        const dotColor =
+          dash.sync_health.status_indicator === "GREEN"
+            ? "green"
+            : dash.sync_health.status_indicator === "YELLOW"
+            ? "yellow"
+            : "red";
+        $("stu-sync-badge").innerHTML = `<i class="status-dot ${dotColor}"></i> ${dash.sync_health.indexed_documents} Verified Docs · Click '⚡ Sync Live ERP'`;
+      }
 
       renderStudentServices(dash.services);
       selectStudentService(dash.services[0], false);
@@ -763,6 +881,13 @@
     });
   }
 
+  function bindPaneLiveSyncButtons(pane) {
+    if (!pane) return;
+    pane.querySelectorAll("[data-trigger-live-sync]").forEach((btn) => {
+      btn.addEventListener("click", () => openLiveSyncModal());
+    });
+  }
+
   function formatInr(amount) {
     return "Rs " + Number(amount || 0).toLocaleString("en-IN");
   }
@@ -795,17 +920,23 @@
       `
       : "";
 
+    const syncPillText = e.live_synced_at
+      ? `✓ Live KLERP Synced (${formatUtc(e.live_synced_at)})`
+      : "⚡ Awaiting Live KLERP Sync for This Roll No";
     const headerHtml = `
       <div class="erp-pane-head">
         <div>
           <h2>${escapeHtml(title)}</h2>
-          <small style="color:#64748b">${escapeHtml(e.full_name)} · Roll No: <strong>${escapeHtml(e.external_id)}</strong> · ${escapeHtml(e.department)}</small>
+          <small style="color:#64748b">${escapeHtml(e.full_name)} · Roll No: <strong>${escapeHtml(e.external_id)}</strong> · ${escapeHtml(e.department)} · Section ${escapeHtml(e.section || "—")}</small>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="erp-pay-btn" data-trigger-live-sync="1" style="background:#0f766e">
+            ⚡ Sync Live from KLERP
+          </button>
           <a class="erp-pay-btn" href="${escapeHtml(modObj.erp_url || "https://newerp.kluniversity.in/")}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
             Open Live KLERP Page ↗
           </a>
-          <span class="erp-sso-pill">✓ SSO Authenticated</span>
+          <span class="erp-sso-pill">${escapeHtml(syncPillText)}</span>
         </div>
       </div>
       ${quickLinksHtml}
@@ -914,21 +1045,22 @@
           }
         });
       });
+      bindPaneLiveSyncButtons(pane);
       return;
     }
 
     if (modId === "attendance") {
       const rows = e.attendance || [];
       const meta = e.attendance_meta || {};
-      const isLive = meta.source === "klerp_live";
+      const isLive = meta.source === "klerp_live" || meta.source === "verified_seed";
       const statusHtml = isLive
-        ? `<span class="erp-status-paid">✓ Live Synced from KLERP (${escapeHtml(meta.academic_year || "")} · ${escapeHtml(meta.semester || "")})</span>`
-        : `<span class="erp-status-pending">Sample Data — Open KLERP Attendance Register, pick Academic Year &amp; Semester, click Search to auto-sync live</span>`;
+        ? `<span class="erp-status-paid">✓ Synced Attendance for Roll ${escapeHtml(e.external_id)} (${escapeHtml(meta.academic_year || "")} · ${escapeHtml(meta.semester || "")})</span>`
+        : `<span class="erp-status-pending">Awaiting Live KLERP Attendance for Roll ${escapeHtml(e.external_id)} — Click '⚡ Sync Live from KLERP' above</span>`;
       pane.innerHTML = `
         ${headerHtml}
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px">
           <div>${statusHtml}</div>
-          <button type="button" class="erp-pay-btn" id="btn-refresh-live-erp" style="background:#0f766e">↻ Refresh Synced Data</button>
+          <button type="button" class="erp-pay-btn" id="btn-refresh-live-erp" style="background:#0f766e">↻ Refresh MongoDB State</button>
         </div>
         <p style="color:#475569;margin-top:0">Minimum <strong>75%</strong> attendance in each course is mandatory for End-Semester Exam eligibility.</p>
         <div class="table-wrap">
@@ -941,11 +1073,11 @@
                 <tr>
                   <td><code>${escapeHtml(r.code)}</code></td>
                   <td><strong>${escapeHtml(r.course)}</strong></td>
-                  <td>${r.attended}</td>
-                  <td>${r.conducted}</td>
-                  <td><strong>${r.pct}%</strong></td>
-                  <td>${r.marks} / 5</td>
-                  <td><span class="${r.pct >= 75 ? "erp-status-paid" : "erp-status-pending"}">${escapeHtml(r.status)}</span></td>
+                  <td>${r.conducted > 0 ? r.attended : "—"}</td>
+                  <td>${r.conducted > 0 ? r.conducted : "—"}</td>
+                  <td><strong>${r.conducted > 0 ? r.pct + "%" : "Pending Sync"}</strong></td>
+                  <td>${r.conducted > 0 ? r.marks + " / 5" : "—"}</td>
+                  <td><span class="${r.conducted > 0 && r.pct >= 75 ? "erp-status-paid" : "erp-status-pending"}">${escapeHtml(r.status)}</span></td>
                 </tr>`
                 )
                 .join("")}
@@ -953,8 +1085,9 @@
           </table>
         </div>
       `;
+      bindPaneLiveSyncButtons(pane);
       const refBtn = $("btn-refresh-live-erp");
-      if (refBtn) refBtn.onclick = () => openErpPortal("attendance");
+      if (refBtn) refBtn.onclick = () => refreshActiveStudentViewsFromMongo(false);
       return;
     }
 
@@ -963,19 +1096,24 @@
       const results = e.exam_results || [];
       const summary = e.result_summary || {};
       const awaiting = summary.awaiting_courses || [];
+      const cgpaLabel = e.cgpa != null ? `CGPA: ${e.cgpa}` : "CGPA: Not Synced Yet";
+      const creditsLabel =
+        summary.declared_credits != null
+          ? `Declared Credits: ${summary.declared_credits} / ${summary.registered_credits ?? "—"}`
+          : "Click '⚡ Sync Live from KLERP' to pull Semester Results";
       pane.innerHTML = `
         ${headerHtml}
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px">
-          <span class="erp-status-paid">CGPA: ${escapeHtml(String(e.cgpa || "8.5"))} · Declared Credits: ${escapeHtml(String(summary.declared_credits ?? 45))} / ${escapeHtml(String(summary.registered_credits ?? 82))}</span>
+          <span class="${e.cgpa != null ? "erp-status-paid" : "erp-status-pending"}">${escapeHtml(cgpaLabel)} · ${escapeHtml(creditsLabel)}</span>
           <button type="button" class="erp-pay-btn" id="btn-refresh-live-exams" style="background:#0f766e">↻ Refresh Synced Results</button>
         </div>
         ${
           results.length
             ? `
-          <h3 style="color:#0b3d6b;margin:0 0 10px">Sem End Exam Results (Synced from KLERP)</h3>
+          <h3 style="color:#0b3d6b;margin:0 0 10px">Sem End Exam Results — Roll No ${escapeHtml(e.external_id)}</h3>
           ${
             awaiting.length
-              ? `<p style="color:#6d28d9;font-size:12.5px;margin:0 0 10px"><strong>Result Not Yet Declared (${summary.awaiting_credits ?? 37} Credits):</strong> ${escapeHtml(awaiting.join(", "))}</p>`
+              ? `<p style="color:#6d28d9;font-size:12.5px;margin:0 0 10px"><strong>Result Not Yet Declared (${summary.awaiting_credits ?? awaiting.length} Credits):</strong> ${escapeHtml(awaiting.join(", "))}</p>`
               : ""
           }
           <div class="table-wrap" style="margin-bottom:22px">
@@ -1000,12 +1138,14 @@
             </table>
           </div>
         `
-            : ""
+            : `<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:16px;margin-bottom:18px;color:#334155;font-size:13.5px">
+                 No semester exam results have been pulled yet for Roll No <strong>${escapeHtml(e.external_id)}</strong>. Click <strong>⚡ Sync Live from KLERP</strong> above to fetch this roll number's real KLERP grades in real time.
+               </div>`
         }
         <div class="erp-hallticket-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
             <strong style="color:#0b3d6b;font-size:17px">OFFICIAL EXAMINATION HALL TICKET — A.Y. 2026-27</strong>
-            <span class="erp-status-paid">ELIGIBLE (NO DETENTION)</span>
+            <span class="erp-status-paid">ROLL NO: ${escapeHtml(e.external_id)}</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:13.5px">
             <div><strong>Candidate Name:</strong> ${escapeHtml(e.full_name)}</div>
@@ -1034,8 +1174,9 @@
           </table>
         </div>
       `;
+      bindPaneLiveSyncButtons(pane);
       const refEx = $("btn-refresh-live-exams");
-      if (refEx) refEx.onclick = () => openErpPortal(modId);
+      if (refEx) refEx.onclick = () => refreshActiveStudentViewsFromMongo(false);
       return;
     }
 
@@ -1062,6 +1203,7 @@
           </table>
         </div>
       `;
+      bindPaneLiveSyncButtons(pane);
       return;
     }
 
@@ -1072,22 +1214,30 @@
       pane.innerHTML = `
         ${headerHtml}
         <div class="erp-kpi-row">
-          <div class="erp-kpi"><span>Cumulative CGPA</span><strong style="color:#0e76bc">${escapeHtml(String(e.cgpa || 8.5))}</strong></div>
-          <div class="erp-kpi"><span>Registered Credits</span><strong>${escapeHtml(String(summary.registered_credits ?? 82))}</strong></div>
-          <div class="erp-kpi"><span>Obtained Credits</span><strong style="color:#16a34a">${escapeHtml(String(summary.obtained_credits ?? 45))}</strong></div>
-          <div class="erp-kpi"><span>Awaiting Result Credits</span><strong style="color:#d97706">${escapeHtml(String(summary.awaiting_credits ?? 37))}</strong></div>
+          <div class="erp-kpi"><span>Cumulative CGPA</span><strong style="color:#0e76bc">${e.cgpa != null ? escapeHtml(String(e.cgpa)) : "Sync KLERP"}</strong></div>
+          <div class="erp-kpi"><span>Registered Credits</span><strong>${summary.registered_credits != null ? escapeHtml(String(summary.registered_credits)) : "—"}</strong></div>
+          <div class="erp-kpi"><span>Obtained Credits</span><strong style="color:#16a34a">${summary.obtained_credits != null ? escapeHtml(String(summary.obtained_credits)) : "—"}</strong></div>
+          <div class="erp-kpi"><span>Awaiting Result Credits</span><strong style="color:#d97706">${summary.awaiting_credits != null ? escapeHtml(String(summary.awaiting_credits)) : "—"}</strong></div>
         </div>
-        <h3 style="color:#0b3d6b;margin:0 0 10px">Semester-Wise SGPA Summary</h3>
-        <table class="erp-table" style="margin-bottom:22px">
-          <thead><tr><th>Semester</th><th>SGPA</th><th>Credits Earned</th><th>Backlogs</th></tr></thead>
-          <tbody>
-            ${sems
-              .map(
-                (s) => `<tr><td><strong>${escapeHtml(s.semester)}</strong></td><td><strong>${s.sgpa}</strong></td><td>${s.credits}</td><td>${s.backlogs}</td></tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
+        ${
+          sems.length
+            ? `
+          <h3 style="color:#0b3d6b;margin:0 0 10px">Semester-Wise SGPA Summary — Roll No ${escapeHtml(e.external_id)}</h3>
+          <table class="erp-table" style="margin-bottom:22px">
+            <thead><tr><th>Semester</th><th>SGPA</th><th>Credits Earned</th><th>Backlogs</th></tr></thead>
+            <tbody>
+              ${sems
+                .map(
+                  (s) => `<tr><td><strong>${escapeHtml(s.semester)}</strong></td><td><strong>${s.sgpa}</strong></td><td>${s.credits}</td><td>${s.backlogs}</td></tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `
+            : `<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:16px;margin-bottom:18px;color:#334155;font-size:13.5px">
+                 No live CGPA / SGPA record synced yet for Roll No <strong>${escapeHtml(e.external_id)}</strong>. Click <strong>⚡ Sync Live from KLERP</strong> above to fetch this roll number's real CGPA &amp; course grades in real time!
+               </div>`
+        }
         ${
           results.length
             ? `
@@ -1108,6 +1258,7 @@
             : ""
         }
       `;
+      bindPaneLiveSyncButtons(pane);
       return;
     }
 
@@ -1117,7 +1268,7 @@
     pane.innerHTML = `
       ${headerHtml}
       <div class="erp-kpi-row">
-        <div class="erp-kpi"><span>Assigned Counsellor</span><strong style="font-size:15px">${escapeHtml(e.counsellor || "Dr. V. Anu Ragavi")}</strong></div>
+        <div class="erp-kpi"><span>Assigned Counsellor</span><strong style="font-size:15px">${escapeHtml(e.counsellor || "Academic Mentor")}</strong></div>
         <div class="erp-kpi"><span>Library Books Issued</span><strong>${(lib.currently_issued || []).length} / ${lib.borrow_limit || 4}</strong></div>
         <div class="erp-kpi"><span>Library Overdue Fine</span><strong style="color:#16a34a">${formatInr(lib.fine_due_inr || 0)}</strong></div>
         <div class="erp-kpi"><span>Hostel Wi-Fi Window</span><strong style="font-size:13px">${escapeHtml(hst.wifi_policy || "Active")}</strong></div>
@@ -1128,6 +1279,7 @@
         <button type="button" class="erp-pay-btn" style="background:#4338ca" id="erp-quick-ht">Download Hall Ticket →</button>
       </div>
     `;
+    bindPaneLiveSyncButtons(pane);
     const qf = $("erp-quick-fees");
     if (qf) qf.onclick = () => openErpPortal("fee_payments");
     const qa = $("erp-quick-att");
@@ -1566,8 +1718,101 @@
     // Login events
     $("btn-refresh-captcha").addEventListener("click", refreshChallenge);
     $("klerp-login-form").addEventListener("submit", submitLogin);
+    const bridgeLoginBtn = $("btn-klerp-bridge-login");
+    if (bridgeLoginBtn) {
+      bridgeLoginBtn.addEventListener("click", () => {
+        const typedRoll = ($("login-username") && $("login-username").value.trim()) || "";
+        if (isKlerpExtActive()) {
+          showToast("Checking active KLERP session & syncing roll number in real time…", "info");
+          window.postMessage(
+            {
+              type: "CAMPUS_AI_BRIDGE_LOGIN",
+              apiBase: window.location.origin,
+              tenantId: state.selectedTenantId || "klu",
+              preferredRollNo: typedRoll,
+            },
+            "*"
+          );
+        } else {
+          showToast(
+            "Sign in with any Roll No + Password above, then click '⚡ Sync Live ERP' (supports Extension, 1-Click Bookmarklet & Instant Paste)!",
+            "info"
+          );
+          if ($("login-username") && !typedRoll) $("login-username").focus();
+        }
+      });
+    }
 
     // Student dashboard & SSO ERP Portal events
+    const liveSyncBtn = $("btn-live-erp-sync");
+    if (liveSyncBtn) {
+      liveSyncBtn.addEventListener("click", () => openLiveSyncModal());
+    }
+    const closeSyncModalBtn = $("btn-close-live-sync-modal");
+    if (closeSyncModalBtn) {
+      closeSyncModalBtn.addEventListener("click", closeLiveSyncModal);
+    }
+    const modalExtSyncBtn = $("btn-modal-ext-sync");
+    if (modalExtSyncBtn) {
+      modalExtSyncBtn.addEventListener("click", () => {
+        if (isKlerpExtActive()) {
+          triggerLiveErpSyncForCurrentUser();
+        } else {
+          showToast(
+            "Extension not detected in this browser — use Option 2 (1-Click Bookmarklet) or Option 3 (Instant Paste) right below, or load extension/ in chrome://extensions!",
+            "info"
+          );
+        }
+      });
+    }
+    const modalSwitchKlerpBtn = $("btn-modal-switch-klerp");
+    if (modalSwitchKlerpBtn) {
+      modalSwitchKlerpBtn.addEventListener("click", () => {
+        const roll = (state.user && state.user.external_id) || "";
+        if (isKlerpExtActive()) {
+          showToast(`Opening fresh KLERP sign-in for Roll No ${roll}…`, "info");
+          window.postMessage({ type: "CAMPUS_AI_SWITCH_KLERP_ROLL", rollNo: roll }, "*");
+        } else {
+          window.open(
+            `https://newerp.kluniversity.in/index.php?r=site%2Flogin#campus_ai_roll=${encodeURIComponent(roll)}`,
+            "_blank",
+            "noopener,noreferrer"
+          );
+        }
+      });
+    }
+    const rawPasteBtn = $("btn-submit-raw-klerp-paste");
+    if (rawPasteBtn) {
+      rawPasteBtn.addEventListener("click", async () => {
+        const raw = ($("raw-klerp-paste-box") && $("raw-klerp-paste-box").value.trim()) || "";
+        if (!raw) {
+          showToast("Paste copied text from your KLERP Results, CGPA, Attendance, or Profile page first.", "error");
+          return;
+        }
+        rawPasteBtn.disabled = true;
+        rawPasteBtn.textContent = "Syncing…";
+        try {
+          const tid = state.selectedTenantId || (state.user && state.user.tenant_id) || "klu";
+          const res = await api(`/api/tenants/${encodeURIComponent(tid)}/erp/parse-sync`, {
+            method: "POST",
+            body: JSON.stringify({ raw_content: raw }),
+          });
+          $("raw-klerp-paste-box").value = "";
+          closeLiveSyncModal();
+          showToast(
+            `✓ Synced Roll ${res.roll_no} live data (${(res.synced_sections || []).join(", ")}) to MongoDB!`,
+            "success"
+          );
+          await refreshActiveStudentViewsFromMongo(true);
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          rawPasteBtn.disabled = false;
+          rawPasteBtn.textContent = "Parse & Update Live ERP Data →";
+        }
+      });
+    }
+
     $("stu-erp-link").addEventListener("click", () => openErpPortal("home"));
     $("btn-back-to-ai").addEventListener("click", () => {
       switchView("student");

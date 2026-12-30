@@ -303,6 +303,14 @@
             <div id="login-error-box" class="klerp-error hidden" role="alert"></div>
 
             <button type="submit" class="klerp-submit-btn" id="btn-login-submit">Login</button>
+            <button
+              type="button"
+              id="btn-klerp-bridge-login"
+              style="margin-top:10px;width:100%;padding:10px 14px;border-radius:6px;border:1.5px solid #0e76bc;background:#f0f9ff;color:#0b4f82;font-weight:700;font-size:13px;cursor:pointer"
+              title="Reads whichever roll number is currently logged into newerp.kluniversity.in and signs you in with 100% live ERP data"
+            >
+              ⚡ Login &amp; Sync Any Roll No from Active KLERP Tab
+            </button>
           </form>
         </div>
 
@@ -352,6 +360,15 @@
               <i class="status-dot green"></i> KB Synchronized
             </span>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button
+                type="button"
+                id="btn-live-erp-sync"
+                class="btn btn-primary btn-xs"
+                style="background:#0f766e;border-color:#0f766e"
+                title="Pull real-time Profile, CGPA, Results, Attendance, Timetable & Fees for this Roll Number from KLERP"
+              >
+                ⚡ Sync Live ERP
+              </button>
               <a
                 id="btn-goto-erp-fees"
                 href="https://newerp.kluniversity.in/index.php?r=feepayments%2Fstudentfeeorderdetailsinfo%2Fmy_fee_orders"
@@ -361,17 +378,7 @@
               >
                 Fee Payments (KLERP) ↗
               </a>
-              <a
-                id="stu-official-klerp-link"
-                href="https://newerp.kluniversity.in/index.php?r=site%2Findexindi"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-outline btn-xs"
-                title="Open official KL University ERP to keep your browser session active for one-click deep links"
-              >
-                Sync KLERP Login ↗
-              </a>
-              <button type="button" class="btn btn-ghost btn-xs" id="stu-erp-link">
+              <button type="button" class="btn btn-outline btn-xs" id="stu-erp-link">
                 Built-in ERP (SSO)
               </button>
             </div>
@@ -937,6 +944,91 @@
     </div>
   </section>
 
-  <script src="/static/app.js?v=3"></script>
+  <!-- ============== LIVE MULTI-ROLL-NUMBER KLERP SYNC MODAL ============== -->
+  <div
+    id="live-erp-sync-modal"
+    class="hidden"
+    style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px"
+  >
+    <div
+      style="background:#ffffff;color:#0f172a;max-width:680px;width:100%;border-radius:14px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.35);max-height:90vh;overflow-y:auto"
+    >
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+        <div>
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#0f766e;text-transform:uppercase">
+            REAL-TIME MULTI-ROLL-NUMBER ERP CONNECTOR
+          </span>
+          <h3 style="margin:4px 0 0;color:#0b3d6b;font-size:19px" id="live-sync-modal-title">
+            Sync Live KLERP Data for Your Roll Number
+          </h3>
+        </div>
+        <button
+          type="button"
+          id="btn-close-live-sync-modal"
+          style="border:none;background:#f1f5f9;color:#334155;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer"
+        >
+          ✕ Close
+        </button>
+      </div>
+
+      <div id="live-sync-status-banner" style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px">
+        Works for <strong>every KL University roll number</strong> on both Localhost and Vercel.
+      </div>
+
+      <div style="display:grid;gap:14px">
+        <!-- Method 1: 1-Click Automatic Extension / Switch Roll Number -->
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc">
+          <strong style="color:#0b3d6b;font-size:14px">Option 1 · 1-Click Browser Session Bridge (Auto-Sync All 7 Modules)</strong>
+          <p style="font-size:12.5px;color:#475569;margin:6px 0 10px">
+            Opens <code>newerp.kluniversity.in</code> for Roll No <strong id="modal-target-roll">—</strong>. Once you enter your KLERP CAPTCHA, Profile, CGPA, Results, Attendance, Timetable &amp; Fees sync automatically in real time.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btn-modal-ext-sync" class="erp-pay-btn" style="background:#0f766e">
+              ⚡ Auto-Sync Now from Active KLERP Tab
+            </button>
+            <button type="button" id="btn-modal-switch-klerp" class="erp-pay-btn" style="background:#0e76bc">
+              Switch / Sign In This Roll No on KLERP ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- Method 2: Zero-Extension 1-Click Bookmarklet (Works on Vercel in ANY Browser!) -->
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc">
+          <strong style="color:#0b3d6b;font-size:14px">Option 2 · Zero-Extension 1-Click Live Bookmarklet (Any Browser / Vercel)</strong>
+          <p style="font-size:12.5px;color:#475569;margin:6px 0 10px">
+            Drag the green button below to your browser's Bookmarks Bar once. Then open <code>newerp.kluniversity.in</code> (logged into <strong>any roll number</strong>) and click the bookmark to push 100% live ERP data straight into Campus AI!
+          </p>
+          <a
+            id="live-klerp-bookmarklet-link"
+            href="#"
+            style="display:inline-block;background:#0f766e;color:#ffffff;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 10px rgba(15,118,110,0.25)"
+          >
+            ⚡ Sync KLERP → Campus AI
+          </a>
+        </div>
+
+        <!-- Method 3: Instant Paste from Any KLERP Page -->
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc">
+          <strong style="color:#0b3d6b;font-size:14px">Option 3 · Instant Paste from Any KLERP Page (Results / CGPA / Attendance / Profile)</strong>
+          <p style="font-size:12.5px;color:#475569;margin:6px 0 8px">
+            On any KLERP page (e.g. <em>Sem End Results</em> or <em>Attendance Register</em>), press <code>Ctrl+A</code> then <code>Ctrl+C</code>, paste below, and click <strong>Update Live ERP Data</strong>:
+          </p>
+          <textarea
+            id="raw-klerp-paste-box"
+            rows="4"
+            placeholder="Paste copied KLERP Sem End Exam Result, Attendance Register, or Profile page text here…"
+            style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:monospace;background:#ffffff;color:#0f172a;box-sizing:border-box"
+          ></textarea>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end">
+            <button type="button" id="btn-submit-raw-klerp-paste" class="erp-pay-btn">
+              Parse &amp; Update Live ERP Data →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>

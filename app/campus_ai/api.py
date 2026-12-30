@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import logging
 import os
+import re
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,6 +25,7 @@ from .erp_portal import (
     detect_erp_navigation_request,
     get_erp_module_quick_links,
     get_erp_module_url,
+    parse_raw_klerp_content,
 )
 from .platform_db import verify_password, verify_sso_assertion
 from .rag import CampusAssistant
@@ -637,8 +639,32 @@ def tenant_login(tenant_id: str, req: LoginRequest, request: Request) -> dict:
         actor_role=user["role"],
     )
     # Simultaneously initialize/authenticate the student's ERP workspace in MongoDB (SSO)
+    erp_live_synced = False
     if user["role"] in {"student", "faculty"} and user["tenant_id"] != "platform":
         tm.erp_portal.get_or_create_student_erp(user["tenant_id"], profile)
+        live_payload = auth_result.get("live_erp_payload")
+        if isinstance(live_payload, dict) and live_payload:
+            try:
+                tm.erp_portal.sync_live_erp_data(
+                    tenant_id=user["tenant_id"],
+                    profile=profile,
+                    payload=live_payload,
+                )
+                erp_live_synced = True
+                refreshed = tm.db.get_user(user["tenant_id"], user["external_id"])
+                if refreshed:
+                    profile = {
+                        "external_id": refreshed["external_id"],
+                        "full_name": refreshed["full_name"],
+                        "email": refreshed["email"],
+                        "department": refreshed["department"],
+                        "academic_year": refreshed["academic_year"],
+                        "section": refreshed["section"],
+                        "role": refreshed["role"],
+                        "tenant_id": refreshed["tenant_id"],
+                    }
+            except ValueError:
+                pass
 
     return {
         "token": token,
@@ -646,6 +672,100 @@ def tenant_login(tenant_id: str, req: LoginRequest, request: Request) -> dict:
         "auth_source": auth_result["auth_source"],
         "erp_sso_active": True,
         "realtime_synced": True,
+        "erp_live_synced": erp_live_synced,
+    }
+
+
+class ERPBridgeLoginRequest(BaseModel):
+    roll_no: str = Field(min_length=4, max_length=40)
+    source_page: str = Field(default="klerp_bridge_login", max_length=120)
+    student_profile: dict[str, Any] | None = None
+    counsellor: str | None = None
+    cgpa: float | None = None
+    result_summary: dict[str, Any] | None = None
+    exam_results: list[dict[str, Any]] | None = None
+    sgpa_history: list[dict[str, Any]] | None = None
+    attendance: list[dict[str, Any]] | None = None
+    attendance_meta: dict[str, Any] | None = None
+    timetable: list[dict[str, Any]] | None = None
+    exams: list[dict[str, Any]] | None = None
+    library: dict[str, Any] | None = None
+    hostel: dict[str, Any] | None = None
+    fee_orders: list[dict[str, Any]] | None = None
+    fee_items: list[dict[str, Any]] | None = None
+
+
+@app.post("/api/auth/{tenant_id}/erp-bridge-login", tags=["auth"])
+def erp_bridge_login(tenant_id: str, req: ERPBridgeLoginRequest, request: Request) -> dict:
+    """Sign in ANY roll number directly from an active KLERP browser session & sync live ERP records."""
+    tm: TenantManager = request.app.state.tenant_manager
+    tenant = tm.db.get_tenant(tenant_id)
+    if not tenant or tenant["status"] != "active":
+        raise HTTPException(404, "Institution is not active or not registered")
+
+    try:
+        auth_res = tm.erp_auth.authenticate_from_live_erp_bridge(
+            tenant_id=tenant_id,
+            tenant_name=tenant.get("short_name") or tenant.get("name") or tenant_id,
+            roll_no=req.roll_no,
+            student_profile=req.student_profile,
+        )
+    except PermissionError as exc:
+        raise HTTPException(401, str(exc)) from exc
+
+    user = auth_res["user"]
+    profile = {
+        "external_id": user["external_id"],
+        "full_name": user["full_name"],
+        "email": user["email"],
+        "department": user["department"],
+        "academic_year": user["academic_year"],
+        "section": user["section"],
+        "role": user["role"],
+        "tenant_id": user["tenant_id"],
+    }
+    sync_payload = req.model_dump(exclude_none=True)
+    sync_payload["detected_roll_no"] = user["external_id"]
+    sync_out = tm.erp_portal.sync_live_erp_data(
+        tenant_id=tenant_id,
+        profile=profile,
+        payload=sync_payload,
+    )
+    # Re-read fresh user after live ERP profile enrichment
+    fresh_u = tm.db.get_user(tenant_id, user["external_id"]) or user
+    profile = {
+        "external_id": fresh_u["external_id"],
+        "full_name": fresh_u["full_name"],
+        "email": fresh_u["email"],
+        "department": fresh_u["department"],
+        "academic_year": fresh_u["academic_year"],
+        "section": fresh_u["section"],
+        "role": fresh_u["role"],
+        "tenant_id": fresh_u["tenant_id"],
+    }
+    token = tm.db.create_session(
+        user_id=fresh_u["id"],
+        tenant_id=tenant_id,
+        external_id=fresh_u["external_id"],
+        role=fresh_u["role"],
+        auth_method="klerp_live_browser_bridge",
+        profile=profile,
+    )
+    tm.db.log_event(
+        "erp_bridge_login_success",
+        f"Live KLERP bridge login & sync for {fresh_u['external_id']} ({', '.join(sync_out['synced_sections'])})",
+        tenant_id=tenant_id,
+        actor_id=fresh_u["external_id"],
+        actor_role=fresh_u["role"],
+    )
+    return {
+        "token": token,
+        "user": profile,
+        "auth_source": "klerp_live_browser_bridge",
+        "erp_sso_active": True,
+        "realtime_synced": True,
+        "synced_sections": sync_out["synced_sections"],
+        "erp": sync_out["erp"],
     }
 
 
@@ -713,13 +833,34 @@ def sso_callback(tenant_id: str, req: SSOCallbackRequest, request: Request) -> d
     return {"token": token, "user": profile}
 
 
+def _live_user_profile(tm: TenantManager, session: dict[str, Any]) -> dict[str, Any]:
+    """Always read the freshest user identity from MongoDB so live ERP sync updates appear immediately."""
+    base = dict(session.get("profile") or {})
+    tid = str(session.get("tenant_id") or base.get("tenant_id") or "")
+    eid = str(session.get("external_id") or base.get("external_id") or "")
+    if tid and eid:
+        u = tm.db.get_user(tid, eid)
+        if u:
+            return {
+                "external_id": u["external_id"],
+                "full_name": u["full_name"],
+                "email": u["email"],
+                "department": u["department"],
+                "academic_year": u["academic_year"],
+                "section": u["section"],
+                "role": u["role"],
+                "tenant_id": u["tenant_id"],
+            }
+    return base
+
+
 @app.get("/api/auth/me", tags=["auth"])
 def auth_me(request: Request, session: dict[str, Any] = Depends(require_session)) -> dict:
     tm: TenantManager = request.app.state.tenant_manager
     tenant = tm.db.get_tenant(session["tenant_id"]) if session["tenant_id"] != "platform" else None
     conn = tm.db.get_connector(session["tenant_id"]) if tenant else None
     return {
-        "user": session["profile"],
+        "user": _live_user_profile(tm, session),
         "auth_method": session["auth_method"],
         "university": _public_tenant_view(tenant, conn) if tenant else None,
     }
@@ -758,10 +899,34 @@ def tenant_dashboard(
         }
         for svc in STUDENT_SERVICES_CATALOG
     ]
+    live_profile = _live_user_profile(tm, session)
+    erp_rec = (
+        tm.erp_portal.get_or_create_student_erp(tenant_id, live_profile)
+        if live_profile.get("role") in {"student", "faculty"}
+        else None
+    )
+    erp_summary = None
+    if erp_rec:
+        att_rows = [a for a in (erp_rec.get("attendance") or []) if float(a.get("conducted") or 0) > 0]
+        avg_att = (
+            round(sum(float(a["pct"]) for a in att_rows) / len(att_rows), 1)
+            if att_rows
+            else None
+        )
+        erp_summary = {
+            "roll_no": erp_rec["external_id"],
+            "cgpa": erp_rec.get("cgpa"),
+            "sync_state": erp_rec.get("sync_state", "awaiting_live_erp_sync"),
+            "live_synced_at": erp_rec.get("live_synced_at"),
+            "pending_fee_inr": sum(int(i["due_inr"]) for i in (erp_rec.get("fee_items") or []) if i.get("status") == "PENDING"),
+            "avg_attendance_pct": avg_att,
+            "declared_courses_count": len(erp_rec.get("exam_results") or []),
+        }
     return {
         "welcome_banner": f"Welcome to {tenant['short_name']} Campus AI",
         "university": _public_tenant_view(tenant, conn),
-        "student": session["profile"],
+        "student": live_profile,
+        "erp_summary": erp_summary,
         "sync_health": {
             "status_indicator": conn.get("status_indicator", "GREEN"),
             "last_success_at": conn.get("last_success_at"),
@@ -790,9 +955,10 @@ def get_erp_portal_workspace(
     tenant = tm.db.get_tenant(tenant_id)
     if not tenant:
         raise HTTPException(404, "Institution not found")
+    live_profile = _live_user_profile(tm, session)
     erp_base = tenant.get("erp_url") or tenant.get("website") or ""
-    erp_data = tm.erp_portal.get_or_create_student_erp(tenant_id, session["profile"])
-    sso_token = tm.erp_portal.build_sso_handoff_token(tenant_id, session["profile"], module, tm.sso_secret)
+    erp_data = tm.erp_portal.get_or_create_student_erp(tenant_id, live_profile)
+    sso_token = tm.erp_portal.build_sso_handoff_token(tenant_id, live_profile, module, tm.sso_secret)
     modules_payload = [
         {
             **m,
@@ -837,7 +1003,9 @@ def pay_erp_fee(
 
 class ERPLiveSyncRequest(BaseModel):
     source_page: str = Field(default="klerp", max_length=120)
+    detected_roll_no: str | None = Field(default=None, max_length=40)
     student_profile: dict[str, Any] | None = None
+    counsellor: str | None = Field(default=None, max_length=160)
     cgpa: float | None = None
     result_summary: dict[str, Any] | None = None
     exam_results: list[dict[str, Any]] | None = None
@@ -845,8 +1013,15 @@ class ERPLiveSyncRequest(BaseModel):
     attendance: list[dict[str, Any]] | None = None
     attendance_meta: dict[str, Any] | None = None
     timetable: list[dict[str, Any]] | None = None
+    exams: list[dict[str, Any]] | None = None
     library: dict[str, Any] | None = None
+    hostel: dict[str, Any] | None = None
     fee_orders: list[dict[str, Any]] | None = None
+    fee_items: list[dict[str, Any]] | None = None
+
+
+class ERPRawParseSyncRequest(BaseModel):
+    raw_content: str = Field(min_length=10, max_length=500_000)
 
 
 @app.post("/api/tenants/{tenant_id}/erp/sync-live", tags=["erp-portal"])
@@ -856,14 +1031,84 @@ def sync_live_erp_data(
     request: Request,
     session: dict[str, Any] = Depends(require_session),
 ) -> dict:
-    """Persist live KLERP page data (Attendance, Exam Results, CGPA, Timetable, Fees) synced from the student's browser."""
+    """Persist live KLERP page data (Attendance, Exam Results, CGPA, Timetable, Fees, Profile) for the active roll number."""
     require_tenant_member(tenant_id, session)
     tm: TenantManager = request.app.state.tenant_manager
-    return tm.erp_portal.sync_live_erp_data(
-        tenant_id=tenant_id,
-        profile=session["profile"],
-        payload=body.model_dump(exclude_none=True),
-    )
+    live_profile = _live_user_profile(tm, session)
+    try:
+        out = tm.erp_portal.sync_live_erp_data(
+            tenant_id=tenant_id,
+            profile=live_profile,
+            payload=body.model_dump(exclude_none=True),
+        )
+        out["student"] = _live_user_profile(tm, session)
+        return out
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "roll_mismatch": True,
+                "expected_roll_no": live_profile["external_id"],
+                "detected_roll_no": body.detected_roll_no,
+                "message": str(exc),
+            },
+        ) from exc
+
+
+@app.post("/api/tenants/{tenant_id}/erp/parse-sync", tags=["erp-portal"])
+def parse_and_sync_raw_erp_page(
+    tenant_id: str,
+    body: ERPRawParseSyncRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Parse pasted KLERP page text/HTML (Results, CGPA, Attendance, Profile) and sync to MongoDB in real time."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    parsed = parse_raw_klerp_content(body.raw_content)
+    useful_keys = {"student_profile", "cgpa", "result_summary", "exam_results", "sgpa_history", "attendance"}
+    if not any(k in parsed for k in useful_keys):
+        raise HTTPException(
+            400,
+            "Could not detect KLERP grades, CGPA, attendance, or student profile fields in the pasted text. Copy the table/page from KLERP (Ctrl+A, Ctrl+C) and paste again.",
+        )
+    live_profile = _live_user_profile(tm, session)
+    try:
+        out = tm.erp_portal.sync_live_erp_data(
+            tenant_id=tenant_id,
+            profile=live_profile,
+            payload=parsed,
+        )
+        out["student"] = _live_user_profile(tm, session)
+        return out
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/tenants/{tenant_id}/erp/refresh", tags=["erp-portal"])
+def refresh_realtime_erp_state(
+    tenant_id: str,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Pull latest real-time ERP state (from authorized upstream API if configured + MongoDB live sync state)."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    live_profile = _live_user_profile(tm, session)
+    upstream = tm.erp_auth.fetch_realtime_student_data(tenant_id, live_profile["external_id"])
+    synced_sections: list[str] = []
+    if isinstance(upstream, dict) and upstream:
+        res = tm.erp_portal.sync_live_erp_data(tenant_id=tenant_id, profile=live_profile, payload=upstream)
+        synced_sections = res.get("synced_sections", [])
+        live_profile = _live_user_profile(tm, session)
+    erp_data = tm.erp_portal.get_or_create_student_erp(tenant_id, live_profile)
+    return {
+        "student": live_profile,
+        "erp": erp_data,
+        "live_synced_at": erp_data.get("live_synced_at"),
+        "sync_state": erp_data.get("sync_state", "awaiting_live_erp_sync"),
+        "upstream_synced_sections": synced_sections,
+    }
 
 
 @app.post("/api/tenants/{tenant_id}/chat", tags=["student-dashboard"])
@@ -894,34 +1139,78 @@ def tenant_chat(
     out["erp_quick_links"] = get_erp_module_quick_links(tenant_id, target_mod, erp_base)
     out["auto_redirect_erp"] = should_redirect
 
-    # If the authenticated student asks about their personal records or asks to open/redirect to ERP,
-    # enrich with their live MongoDB ERP workspace summary!
-    if out["provider"] == "guardrail" or should_redirect:
-        erp_rec = tm.erp_portal.get_or_create_student_erp(tenant_id, session["profile"])
-        if target_mod == "fee_payments":
+    # Detect personal ERP queries ("my cgpa", "my results", "my attendance", "my fees", "my profile", etc.)
+    # so EVERY logged-in roll number receives its own live ERP data from MongoDB!
+    live_profile = _live_user_profile(tm, session)
+    personal_q = bool(
+        re.search(
+            r"\b(my\s+(cgpa|sgpa|grades?|results?|marks|attendance|fees?|dues|balance|timetable|schedule|counsellor|mentor|profile|roll|details|hall\s*ticket)|am\s+i\s+eligible|who\s+am\s+i)\b",
+            req.question,
+            re.I,
+        )
+    )
+    if out["provider"] == "guardrail" or should_redirect or personal_q:
+        erp_rec = tm.erp_portal.get_or_create_student_erp(tenant_id, live_profile)
+        roll_id = live_profile["external_id"]
+        stu_label = f"{live_profile['full_name']} ({roll_id})"
+        sync_note = (
+            f"[Live KLERP synced at {erp_rec['live_synced_at']}]"
+            if erp_rec.get("live_synced_at")
+            else "[Click '⚡ Sync Live KLERP' in the top card to pull your latest real-time KLERP tables]"
+        )
+
+        if re.search(r"\b(who\s+am\s+i|my\s+(profile|roll|details))\b", req.question, re.I):
+            out["answer"] = (
+                f"Active ERP Profile: {stu_label} · {live_profile['department']} · "
+                f"{live_profile['academic_year']} · Section {live_profile['section']} · "
+                f"Counsellor: {erp_rec.get('counsellor', 'Assigned Mentor')}. {sync_note}"
+            )
+            out["grounded"] = True
+        elif target_mod == "fee_payments" or re.search(r"\bmy\s+(fees?|dues|balance)\b", req.question, re.I):
             pending_total = sum(int(i["due_inr"]) for i in erp_rec["fee_items"] if i["status"] == "PENDING")
+            paid_total = sum(int(i["paid_inr"]) for i in erp_rec["fee_items"])
             out["answer"] = (
-                f"Your ERP session is active ({session['external_id']}). "
-                f"Current compulsory pending fee balance: Rs {pending_total:,}. "
-                f"{'Redirecting you straight to ERP Fee Payments…' if should_redirect else 'Click below to open ERP Fee Payments directly.'}"
+                f"ERP Fee Ledger for {stu_label}: Total Paid = Rs {paid_total:,}, "
+                f"Compulsory Pending Balance = Rs {pending_total:,}. {sync_note} "
+                f"{'Redirecting you straight to ERP Fee Payments…' if should_redirect else 'Click below to open ERP Fee Payments.'}"
             )
             out["grounded"] = True
-        elif target_mod == "attendance":
-            avg_att = round(sum(float(a["pct"]) for a in erp_rec["attendance"]) / max(1, len(erp_rec["attendance"])), 1)
-            out["answer"] = (
-                f"Your ERP Attendance Register ({session['external_id']}) shows an average attendance of {avg_att}% "
-                f"across {len(erp_rec['attendance'])} courses (Eligible >= 75%). "
-                f"{'Redirecting you to Attendance register…' if should_redirect else 'Open Attendance register below for subject-wise details.'}"
-            )
+        elif target_mod == "attendance" or re.search(r"\b(my\s+attendance|am\s+i\s+eligible)\b", req.question, re.I):
+            att_valid = [a for a in erp_rec["attendance"] if float(a.get("conducted") or 0) > 0]
+            if att_valid:
+                avg_att = round(sum(float(a["pct"]) for a in att_valid) / len(att_valid), 1)
+                per_subj = ", ".join(f"{a['code']}: {a['pct']}%" for a in att_valid[:6])
+                out["answer"] = (
+                    f"ERP Attendance Register for {stu_label}: Average = {avg_att}% across {len(att_valid)} courses "
+                    f"({per_subj}). {sync_note}"
+                )
+            else:
+                out["answer"] = (
+                    f"No live subject attendance counts have been synced yet for {stu_label}. "
+                    f"Click '⚡ Sync Live KLERP' (or open Attendance Register in KLERP) to sync your live attendance percentages in real time!"
+                )
             out["grounded"] = True
-        elif target_mod == "cgpa":
-            out["answer"] = (
-                f"Your cumulative CGPA in ERP ({session['external_id']}) is {erp_rec['cgpa']} with 0 backlogs. "
-                f"{'Redirecting you to My CGPA…' if should_redirect else 'Open My CGPA below for semester-wise SGPA.'}"
-            )
+        elif target_mod in {"cgpa", "exams"} and (
+            out["provider"] == "guardrail"
+            or should_redirect
+            or re.search(r"\bmy\s+(cgpa|sgpa|grades?|results?|marks)\b", req.question, re.I)
+        ):
+            cgpa_val = erp_rec.get("cgpa")
+            res_rows = erp_rec.get("exam_results") or []
+            if cgpa_val is not None:
+                sgpa_txt = ", ".join(f"{s['semester']}: {s['sgpa']}" for s in (erp_rec.get("sgpa_history") or []))
+                out["answer"] = (
+                    f"ERP Academic Record for {stu_label}: Cumulative CGPA = {cgpa_val}"
+                    f"{f' ({sgpa_txt})' if sgpa_txt else ''}, with {len(res_rows)} declared courses. {sync_note}"
+                )
+            else:
+                out["answer"] = (
+                    f"CGPA & Semester Results for {stu_label} have not been pulled from KLERP yet. "
+                    f"Click '⚡ Sync Live KLERP' to fetch Roll No {roll_id}'s live CGPA and course grades in real time!"
+                )
             out["grounded"] = True
         elif should_redirect:
-            out["answer"] = f"{out['answer']}\n\nRedirecting your active SSO session to ERP → {erp_mod_label}…"
+            out["answer"] = f"{out['answer']}\n\nRedirecting your active SSO session ({stu_label}) to ERP → {erp_mod_label}…"
 
     tm.db.record_chat_exchange(
         tenant_id=tenant_id,
