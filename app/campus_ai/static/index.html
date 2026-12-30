@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CAMPUS AI — One Intelligent Platform. Every Campus. Every Service.</title>
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
 </head>
 <body>
   <!-- ======================== GLOBAL TOP NAVIGATION ======================== -->
@@ -381,8 +381,180 @@
               <button type="button" class="btn btn-outline btn-xs" id="stu-erp-link">
                 Built-in ERP (SSO)
               </button>
+              <button
+                type="button"
+                id="btn-toggle-ai-hub"
+                class="btn btn-primary btn-xs"
+                style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none"
+              >
+                ✨ AI Copilot Hub
+              </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- SUITE 4: SMART DAILY AI BRIEFING STRIP -->
+      <div class="ai-briefing-strip" id="ai-daily-briefing-bar">
+        <div class="ai-briefing-head">
+          <span>✨ SMART DAILY AI BRIEFING</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-open-ai-hub-banner">
+            Explore All 4 Student AI Copilots →
+          </button>
+        </div>
+        <div class="ai-briefing-grid" id="ai-briefing-cards">
+          <!-- Populated from dash.daily_briefing -->
+        </div>
+      </div>
+
+      <!-- SUITES 1, 2, 3 & 4: INTERACTIVE AI COPILOT HUB -->
+      <div class="card ai-copilot-hub hidden" id="ai-copilot-hub">
+        <div class="ai-hub-header">
+          <div>
+            <span class="section-kicker">PERSONALIZED AGENTIC &amp; PREDICTIVE INTELLIGENCE</span>
+            <h2 style="margin:2px 0 0;font-size:20px">✨ Campus AI Copilot Studio</h2>
+          </div>
+          <div class="ai-hub-tabs" role="tablist">
+            <button type="button" class="ai-tab active" data-ai-tab="predictions">📊 1. Attendance &amp; CGPA Predictor</button>
+            <button type="button" class="ai-tab" data-ai-tab="career">💼 2. Placements, Resume &amp; Interview</button>
+            <button type="button" class="ai-tab" data-ai-tab="multimodal">📄 3. PDF/Circular Quiz &amp; Flashcards</button>
+            <button type="button" class="ai-tab" data-ai-tab="agentic">🤖 4. Agentic ERP Workflows</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: PREDICTIVE ACADEMIC & DETENTION RISK AI -->
+        <div class="ai-tab-pane" id="ai-pane-predictions">
+          <div class="ai-controls-bar">
+            <label>
+              <span>Target Cumulative CGPA</span>
+              <input type="number" id="ai-target-cgpa" min="6.0" max="10.0" step="0.1" value="9.0" />
+            </label>
+            <label>
+              <span>Target Attendance %</span>
+              <select id="ai-target-att">
+                <option value="75">75% (Exam Eligibility Minimum)</option>
+                <option value="85">85% (3 / 5 Attendance Marks)</option>
+                <option value="90">90% (4 / 5 Attendance Marks)</option>
+                <option value="95">95% (5 / 5 Attendance Marks)</option>
+              </select>
+            </label>
+            <label>
+              <span>Upcoming Term Credits</span>
+              <input type="number" id="ai-upcoming-credits" min="4" max="45" step="0.5" value="20" />
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-run-predictions">
+              Recalculate Forecast
+            </button>
+          </div>
+          <div id="ai-predictions-output"></div>
+        </div>
+
+        <!-- TAB 2: PLACEMENT, ATS RESUME & MOCK INTERVIEW COPILOT -->
+        <div class="ai-tab-pane hidden" id="ai-pane-career">
+          <div id="ai-career-output"></div>
+          <div class="ai-subcard" style="margin-top:16px">
+            <div class="card-head-flex">
+              <h3 style="margin:0">🎤 Interactive AI Mock Interviewer &amp; Rubric Evaluator</h3>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <select id="ai-interview-track">
+                  <option value="sde">SDE / Full-Stack Engineering</option>
+                  <option value="ai_ml">AI / GenAI &amp; Data Engineering</option>
+                  <option value="cloud_devops">Cloud, DevOps &amp; Terraform</option>
+                  <option value="core_ece">Embedded, VLSI &amp; Core ECE</option>
+                  <option value="analyst">Product &amp; Business Analyst</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-next-interview-q">New Question ↻</button>
+              </div>
+            </div>
+            <div id="ai-interview-question-box" class="ai-question-banner" style="margin:10px 0">
+              Click "New Question ↻" to start a role-specific technical mock interview.
+            </div>
+            <textarea
+              id="ai-interview-answer"
+              rows="4"
+              placeholder="Type your interview answer here (cover architecture, complexity, edge cases, and trade-offs)…"
+            ></textarea>
+            <div style="margin-top:8px;display:flex;justify-content:flex-end">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-eval-interview">
+                Evaluate My Answer →
+              </button>
+            </div>
+            <div id="ai-interview-feedback" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: MULTIMODAL DOCUMENT / CIRCULAR AI -> FLASHCARDS & QUIZ -->
+        <div class="ai-tab-pane hidden" id="ai-pane-multimodal">
+          <div class="ai-subcard">
+            <div class="card-head-flex">
+              <h3 style="margin:0">📄 Smart Circular, Syllabus &amp; Lecture Notes Analyzer</h3>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-load-sample-circular">
+                Load Sample Exam &amp; Scholarship Circular
+              </button>
+            </div>
+            <p class="muted-note" style="margin:6px 0 10px">
+              Upload a PDF/TXT/MD circular or paste course notes—AI extracts deadlines, fee amounts &amp; course codes, builds revision flashcards, and generates a 5-question interactive MCQ quiz.
+            </p>
+            <div class="file-drop-row">
+              <input type="file" id="ai-doc-file" accept=".pdf,.txt,.md,.csv,.html" />
+              <input type="text" id="ai-doc-title" value="End-Sem Exam &amp; Scholarship Circular" placeholder="Pack title" />
+            </div>
+            <textarea
+              id="ai-doc-text"
+              rows="4"
+              placeholder="Paste any university circular, syllabus unit, or lecture notes here (or select a PDF/TXT file above)…"
+            ></textarea>
+            <div style="margin-top:8px;display:flex;justify-content:flex-end">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-build-study-pack">
+                ✨ Generate Summary, Flashcards &amp; Quiz
+              </button>
+            </div>
+          </div>
+          <div id="ai-studypack-output" style="margin-top:14px"></div>
+        </div>
+
+        <!-- TAB 4: AGENTIC ERP WORKFLOWS -->
+        <div class="ai-tab-pane hidden" id="ai-pane-agentic">
+          <div class="admin-two-col">
+            <div class="ai-subcard">
+              <h3 style="margin-top:0">📝 Auto-Draft &amp; Submit Counsellor Representation</h3>
+              <p class="muted-note">
+                Pre-fills your Roll No, Branch, Section, Assigned Counsellor, and any low-attendance courses into an official representation stored in MongoDB.
+              </p>
+              <input
+                type="text"
+                id="ai-letter-reason"
+                placeholder="Reason (e.g., Medical fever from 12 Dec to 15 Dec / Hackathon participation)"
+                style="margin-bottom:10px"
+              />
+              <button type="button" class="btn btn-primary btn-sm" id="btn-agentic-letter">
+                Generate &amp; Submit Counsellor Letter →
+              </button>
+            </div>
+            <div class="ai-subcard">
+              <h3 style="margin-top:0">🎫 Raise Agentic Campus / ERP Support Ticket</h3>
+              <p class="muted-note">
+                Routes your issue automatically to Hostel, Fee Accounts, Exam Section, or Campus IT Helpdesk with live tracking ID.
+              </p>
+              <select id="ai-ticket-category" style="margin-bottom:8px">
+                <option value="Hostel &amp; Wi-Fi">Hostel &amp; Wi-Fi</option>
+                <option value="Fee &amp; Receipt Reconciliation">Fee &amp; Receipt Reconciliation</option>
+                <option value="Exam Section &amp; Hallticket">Exam Section &amp; Hallticket</option>
+                <option value="Library &amp; Digital Access">Library &amp; Digital Access</option>
+                <option value="Campus IT / ERP Portal">Campus IT / ERP Portal</option>
+              </select>
+              <input
+                type="text"
+                id="ai-ticket-desc"
+                placeholder="Describe issue (e.g., Wi-Fi router down in Nilagiri Block 3rd floor)"
+                style="margin-bottom:10px"
+              />
+              <button type="button" class="btn btn-primary btn-sm" id="btn-agentic-ticket">
+                Create Tracked Support Ticket →
+              </button>
+            </div>
+          </div>
+          <div id="ai-agentic-output" style="margin-top:14px"></div>
         </div>
       </div>
 
@@ -428,13 +600,34 @@
           <div class="chat-messages" id="student-messages" aria-live="polite"></div>
 
           <form class="chat-composer" id="student-chat-form">
+            <select id="chat-lang-select" class="chat-lang-select" aria-label="Response Language" title="Multilingual AI Response (English / Telugu / Hindi)">
+              <option value="en">EN · English</option>
+              <option value="te">TE · తెలుగు</option>
+              <option value="hi">HI · हिन्दी</option>
+            </select>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm"
+              id="btn-voice-mic"
+              title="Speak your question (Voice-to-Text in English, Telugu or Hindi)"
+            >
+              🎙️
+            </button>
             <input
               type="text"
               id="student-chat-input"
               maxlength="1000"
               autocomplete="off"
-              placeholder="Ask about fees, scholarships, attendance, hall tickets, hostels, placements…"
+              placeholder="Ask fees, safe skips, target 9.0 CGPA, draft leave letter, or speak…"
             />
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              id="btn-voice-tts-toggle"
+              title="Toggle automatic voice read-aloud of AI answers"
+            >
+              🔈
+            </button>
             <button type="submit" class="btn btn-primary" id="btn-student-send">Ask AI</button>
           </form>
         </div>
@@ -792,6 +985,20 @@
         </div>
       </div>
 
+      <!-- SUITE 5: ADMIN AI ANALYTICS, KNOWLEDGE-GAP DETECTOR & SENTIMENT MONITOR -->
+      <div class="card" id="panel-admin-ai-intelligence">
+        <div class="card-head-flex">
+          <div>
+            <span class="section-kicker">SUITE 5 · AI ADMIN INTELLIGENCE</span>
+            <h3 style="margin:2px 0 0">🧠 Knowledge-Gap Detector, Auto-FAQ Publisher &amp; Sentiment Monitor</h3>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-refresh-admin-ai">↻ Refresh AI Insights</button>
+        </div>
+        <div id="admin-ai-intelligence-body" style="margin-top:12px">
+          <p class="muted-note">Analyzing student query telemetry and active support tickets…</p>
+        </div>
+      </div>
+
       <!-- Synchronization History Table -->
       <div class="card" id="panel-sync-history">
         <h3>Synchronization History</h3>
@@ -1029,6 +1236,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

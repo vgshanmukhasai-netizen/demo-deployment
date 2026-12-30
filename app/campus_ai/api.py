@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import __version__
+from .ai_intelligence import localize_answer
 from .config import get_settings
 from .erp_portal import (
     ERP_MODULES_SPEC,
@@ -49,6 +50,7 @@ class Turn(BaseModel):
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     history: list[Turn] = Field(default_factory=list, max_length=20)
+    language: str = Field(default="en", pattern="^(en|te|hi)$")
 
 
 class IntentRequest(BaseModel):
@@ -922,11 +924,17 @@ def tenant_dashboard(
             "avg_attendance_pct": avg_att,
             "declared_courses_count": len(erp_rec.get("exam_results") or []),
         }
+    daily_briefing = (
+        tm.ai.build_daily_briefing(tenant_id, live_profile)
+        if live_profile.get("role") in {"student", "faculty"}
+        else None
+    )
     return {
         "welcome_banner": f"Welcome to {tenant['short_name']} Campus AI",
         "university": _public_tenant_view(tenant, conn),
         "student": live_profile,
         "erp_summary": erp_summary,
+        "daily_briefing": daily_briefing,
         "sync_health": {
             "status_indicator": conn.get("status_indicator", "GREEN"),
             "last_success_at": conn.get("last_success_at"),
@@ -1139,9 +1147,26 @@ def tenant_chat(
     out["erp_quick_links"] = get_erp_module_quick_links(tenant_id, target_mod, erp_base)
     out["auto_redirect_erp"] = should_redirect
 
-    # Detect personal ERP queries ("my cgpa", "my results", "my attendance", "my fees", "my profile", etc.)
-    # so EVERY logged-in roll number receives its own live ERP data from MongoDB!
+    # Detect predictive / career / agentic AI skills OR personal ERP queries
     live_profile = _live_user_profile(tm, session)
+    agentic_hit = tm.ai.try_handle_agentic_or_predictive_chat(tenant_id, live_profile, req.question)
+    if agentic_hit is not None:
+        out["answer"] = agentic_hit["answer"]
+        out["grounded"] = True
+        out["ai_skill"] = agentic_hit["ai_skill"]
+        if agentic_hit.get("erp_module"):
+            target_mod = agentic_hit["erp_module"]
+            erp_mod_label = next((m["label"] for m in ERP_MODULES_SPEC if m["id"] == target_mod), erp_mod_label)
+            out["erp_redirect_module"] = target_mod
+            out["erp_redirect_label"] = erp_mod_label
+            out["erp_direct_url"] = get_erp_module_url(tenant_id, target_mod, erp_base)
+            out["erp_quick_links"] = get_erp_module_quick_links(tenant_id, target_mod, erp_base)
+        if agentic_hit.get("agentic_ticket"):
+            out["agentic_ticket"] = agentic_hit["agentic_ticket"]
+        if agentic_hit.get("agentic_fee_proposal"):
+            out["agentic_fee_proposal"] = agentic_hit["agentic_fee_proposal"]
+            out["auto_redirect_erp"] = False
+
     personal_q = bool(
         re.search(
             r"\b(my\s+(cgpa|sgpa|grades?|results?|marks|attendance|fees?|dues|balance|timetable|schedule|counsellor|mentor|profile|roll|details|hall\s*ticket)|am\s+i\s+eligible|who\s+am\s+i)\b",
@@ -1149,7 +1174,7 @@ def tenant_chat(
             re.I,
         )
     )
-    if out["provider"] == "guardrail" or should_redirect or personal_q:
+    if agentic_hit is None and (out["provider"] == "guardrail" or should_redirect or personal_q):
         erp_rec = tm.erp_portal.get_or_create_student_erp(tenant_id, live_profile)
         roll_id = live_profile["external_id"]
         stu_label = f"{live_profile['full_name']} ({roll_id})"
@@ -1212,6 +1237,15 @@ def tenant_chat(
         elif should_redirect:
             out["answer"] = f"{out['answer']}\n\nRedirecting your active SSO session ({stu_label}) to ERP → {erp_mod_label}…"
 
+    out["language"] = req.language
+    if req.language in {"te", "hi"}:
+        out["answer"] = localize_answer(
+            out["answer"],
+            req.language,
+            intent=out.get("intent", ""),
+            roll_no=live_profile.get("external_id", ""),
+        )
+
     tm.db.record_chat_exchange(
         tenant_id=tenant_id,
         user_external_id=session["external_id"],
@@ -1219,6 +1253,228 @@ def tenant_chat(
         response=out,
     )
     return out
+
+
+# --------------------------------------------------------------------------- #
+# AI Copilot Hub APIs — Suites 1, 2, 3 & 4 (Predictive, Career, Multimodal, Agentic)
+# --------------------------------------------------------------------------- #
+class MockInterviewAnswerRequest(BaseModel):
+    qid: str = Field(min_length=2, max_length=60)
+    answer_text: str = Field(min_length=5, max_length=4000)
+
+
+class StudyPackBuildRequest(BaseModel):
+    title: str = Field(default="Campus Circular / Study Notes", max_length=160)
+    filename: str = Field(default="", max_length=160)
+    raw_text: str = Field(default="", max_length=400_000)
+    base64_data: str = Field(default="", max_length=2_000_000)
+
+
+class AgenticActionRequest(BaseModel):
+    action_type: str = Field(pattern="^(draft_counsellor_letter|raise_support_ticket)$")
+    category: str = Field(default="Academic / Counselling", max_length=100)
+    reason: str = Field(default="", max_length=1000)
+
+
+class AdminPublishFAQRequest(BaseModel):
+    question: str = Field(min_length=5, max_length=400)
+    answer: str = Field(min_length=10, max_length=3000)
+    category: str = Field(default="academics", max_length=80)
+
+
+@app.get("/api/tenants/{tenant_id}/ai/predictions", tags=["ai-copilot"])
+def get_ai_academic_predictions(
+    tenant_id: str,
+    request: Request,
+    target_cgpa: float = 9.0,
+    target_attendance_pct: float = 75.0,
+    upcoming_credits: float | None = None,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Suite 1: Subject-wise Attendance Safe-Skip/Eligibility Calculator & Target CGPA Predictor."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.analyze_academic_predictions(
+        tenant_id,
+        _live_user_profile(tm, session),
+        target_cgpa=target_cgpa,
+        target_attendance_pct=target_attendance_pct,
+        upcoming_credits=upcoming_credits,
+    )
+
+
+@app.get("/api/tenants/{tenant_id}/ai/career", tags=["ai-copilot"])
+def get_ai_career_copilot(
+    tenant_id: str,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Suite 2: Live Transcript-to-Career Matcher, Placement Tier & Auto-Built ATS Resume."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.analyze_career_and_placements(tenant_id, _live_user_profile(tm, session))
+
+
+@app.get("/api/tenants/{tenant_id}/ai/mock-interview/question", tags=["ai-copilot"])
+def get_ai_mock_interview_question(
+    tenant_id: str,
+    request: Request,
+    track_id: str = "sde",
+    index: int = 0,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.get_mock_interview_question(track_id=track_id, index=index)
+
+
+@app.post("/api/tenants/{tenant_id}/ai/mock-interview/evaluate", tags=["ai-copilot"])
+def evaluate_ai_mock_interview(
+    tenant_id: str,
+    body: MockInterviewAnswerRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.evaluate_mock_interview(
+        tenant_id=tenant_id,
+        profile=_live_user_profile(tm, session),
+        qid=body.qid,
+        answer_text=body.answer_text,
+    )
+
+
+@app.post("/api/tenants/{tenant_id}/ai/study-pack", tags=["ai-copilot"])
+def create_ai_study_pack(
+    tenant_id: str,
+    body: StudyPackBuildRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Suite 3: Parse PDF/Text Circular, Syllabus or Notes into Summary, Deadlines, Flashcards & MCQ Quiz."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    try:
+        return tm.ai.build_study_pack_from_document(
+            tenant_id=tenant_id,
+            profile=_live_user_profile(tm, session),
+            title=body.title,
+            filename=body.filename,
+            raw_text=body.raw_text,
+            base64_data=body.base64_data,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/api/tenants/{tenant_id}/ai/study-packs", tags=["ai-copilot"])
+def list_ai_study_packs(
+    tenant_id: str,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return {"packs": tm.ai.list_study_packs(tenant_id, session["external_id"])}
+
+
+@app.get("/api/tenants/{tenant_id}/ai/briefing", tags=["ai-copilot"])
+def get_ai_daily_briefing(
+    tenant_id: str,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Suite 4: Smart Daily AI Briefing + Recent Agentic ERP Tickets."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.build_daily_briefing(tenant_id, _live_user_profile(tm, session))
+
+
+@app.post("/api/tenants/{tenant_id}/ai/agentic-action", tags=["ai-copilot"])
+def trigger_ai_agentic_action(
+    tenant_id: str,
+    body: AgenticActionRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """Suite 4: Execute Agentic ERP Workflow (Counsellor Letter Drafter / Support Ticket Creator)."""
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    try:
+        return tm.ai.execute_agentic_action(
+            tenant_id=tenant_id,
+            profile=_live_user_profile(tm, session),
+            action_type=body.action_type,
+            category=body.category,
+            reason=body.reason,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/api/tenants/{tenant_id}/ai/tickets", tags=["ai-copilot"])
+def list_ai_agentic_tickets(
+    tenant_id: str,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    require_tenant_member(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return {"tickets": tm.ai.list_student_tickets(tenant_id, session["external_id"])}
+
+
+# --------------------------------------------------------------------------- #
+# Suite 5: Admin AI Analytics, Knowledge-Gap Detector & 1-Click FAQ Publisher
+# --------------------------------------------------------------------------- #
+@app.get("/api/admin/tenants/{tenant_id}/ai/intelligence", tags=["ai-admin-intelligence"])
+def get_tenant_admin_ai_intelligence(
+    tenant_id: str,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    require_tenant_admin(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.analyze_admin_intelligence(tenant_id=tenant_id)
+
+
+@app.post("/api/admin/tenants/{tenant_id}/ai/publish-faq", tags=["ai-admin-intelligence"])
+async def admin_publish_gap_faq(
+    tenant_id: str,
+    body: AdminPublishFAQRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+) -> dict:
+    """1-Click Auto-Draft & Live Knowledge Base Publisher for detected student knowledge gaps."""
+    require_tenant_admin(tenant_id, session)
+    tm: TenantManager = request.app.state.tenant_manager
+    assistant = tm.get_assistant(tenant_id)
+    doc_hash = hashlib.sha1(body.question.strip().lower().encode("utf-8")).hexdigest()[:10].upper()
+    csv_payload = (
+        "doc_id,category,question,answer,source_id,_deleted\n"
+        f'AI-FAQ-{doc_hash},{body.category},"{body.question.replace(chr(34), chr(39))}","{body.answer.replace(chr(34), chr(39))}",AI-GAP-RESOLVER,false\n'
+    )
+    records = extract_records_from_bytes("ai_gap_faq.csv", csv_payload.encode("utf-8"), origin_prefix="ai_gap_faq")
+    result = await asyncio.to_thread(
+        tm.sync.run_sync,
+        tenant_id=tenant_id,
+        assistant=assistant,
+        trigger_type="ai_faq_publish",
+        uploaded_records=records,
+        snapshot_mode=False,
+        actor_id=session["external_id"],
+        actor_role=session["role"],
+    )
+    return {"status": "PUBLISHED", "doc_id": f"AI-FAQ-{doc_hash}", "sync_result": result}
+
+
+@app.get("/api/superadmin/ai/intelligence", tags=["ai-admin-intelligence"])
+def get_superadmin_ai_intelligence(
+    request: Request,
+    session: dict[str, Any] = Depends(require_super_admin),
+) -> dict:
+    tm: TenantManager = request.app.state.tenant_manager
+    return tm.ai.analyze_admin_intelligence(tenant_id=None)
 
 
 @app.get("/api/tenants/{tenant_id}/chat/history", tags=["student-dashboard"])
@@ -1648,6 +1904,11 @@ def superadmin_browse_collection(
     allowed = {
         "tenants",
         "users",
+        "erp_student_records",
+        "erp_fee_transactions",
+        "erp_support_tickets",
+        "ai_study_packs",
+        "ai_mock_interviews",
         "erp_connectors",
         "kb_documents",
         "sync_runs",

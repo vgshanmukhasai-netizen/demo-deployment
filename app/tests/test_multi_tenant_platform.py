@@ -318,6 +318,93 @@ def run_all_platform_checks() -> dict:
             assert bridge_r3["user"]["full_name"] == "Priya Nair"
             assert bridge_r3["erp"]["cgpa"] == 9.15
             results["multi_roll_number_realtime_erp_sync"] = "PASS"
+
+            # 4d. AI Suites 1–4 Verification (Predictive Academic Risk, Career/Resume/Interview, Multimodal Quiz/Voice, Agentic ERP)
+            # Suite 1: Predictive Attendance Safe-Skips & Target CGPA Planner
+            st, pred_r2 = _http_json(
+                base,
+                "GET",
+                "/api/tenants/klu/ai/predictions?target_cgpa=9.5&target_attendance_pct=75&upcoming_credits=22",
+                token=r2_token,
+            )
+            assert st == 200, pred_r2
+            assert pred_r2["attendance_prediction"]["has_live_counts"] is True
+            assert pred_r2["attendance_prediction"]["subjects"][0]["safe_skips_above_75"] > 0
+            assert pred_r2["cgpa_prediction"]["current_cgpa"] == 9.42
+            assert pred_r2["cgpa_prediction"]["required_sgpa"] > 0
+
+            # Suite 2: Career Placement Matcher, ATS Resume & Mock Interview Evaluator
+            st, car_r2 = _http_json(base, "GET", "/api/tenants/klu/ai/career", token=r2_token)
+            assert st == 200, car_r2
+            assert "Super Dream" in car_r2["placement_tier"]
+            assert "ROHAN VERMA" in car_r2["ats_resume_markdown"]
+            st, iv_q = _http_json(base, "GET", "/api/tenants/klu/ai/mock-interview/question?track_id=sde&index=0", token=r2_token)
+            assert st == 200 and iv_q["qid"] == "sde-1"
+            st, iv_eval = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/ai/mock-interview/evaluate",
+                {
+                    "qid": "sde-1",
+                    "answer_text": "First, enforce an idempotency key with a unique index in the database transaction, use Redis cache for fast lookups, and handle webhook retry safely.",
+                },
+                token=r2_token,
+            )
+            assert st == 200 and iv_eval["score"] >= 50
+
+            # Suite 3: Multimodal Circular / Notes Study Pack (Summary, Deadlines, Flashcards, 5-MCQ Quiz) + Telugu/Hindi Chat
+            st, pack_res = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/ai/study-pack",
+                {
+                    "title": "Odd Sem Exam Circular",
+                    "raw_text": (
+                        "KL University Exam Circular dated 12 December 2026. "
+                        "Students enrolled in 25SC2107E must maintain 75% attendance eligibility. "
+                        "End-Semester Exam Fee of Rs. 2,500 must be paid before 18 December 2026. "
+                        "Merit Scholarship retention requires 8.0 CGPA with zero backlogs."
+                    ),
+                },
+                token=r2_token,
+            )
+            assert st == 200, pack_res
+            assert len(pack_res["flashcards"]) >= 2 and len(pack_res["quiz"]) >= 2
+            assert "25SC2107E" in pack_res["extracted_highlights"]["course_codes"]
+
+            st, te_chat = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/chat",
+                {"question": "how many classes can i skip in attendance?", "language": "te"},
+                token=r2_token,
+            )
+            assert st == 200 and "తెలుగు" in te_chat["answer"] and te_chat["ai_skill"] == "predictive_attendance"
+
+            # Suite 4: Daily AI Briefing + Agentic Counsellor Letter, Support Ticket & Chat Fee Proposal
+            st, brief_r2 = _http_json(base, "GET", "/api/tenants/klu/ai/briefing", token=r2_token)
+            assert st == 200 and len(brief_r2["bullets"]) == 3
+
+            st, agent_chat_letter = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/chat",
+                {"question": "Draft a medical leave condonation letter to my counsellor"},
+                token=r2_token,
+            )
+            assert st == 200 and agent_chat_letter["ai_skill"] == "agentic_counsellor_letter"
+            assert agent_chat_letter["agentic_ticket"]["ticket_id"].startswith("TKT-")
+
+            st, agent_fee_prop = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/chat",
+                {"question": "pay my exam fee"},
+                token=r2_token,
+            )
+            assert st == 200 and agent_fee_prop["ai_skill"] == "agentic_fee_proposal"
+            assert agent_fee_prop["agentic_fee_proposal"]["due_inr"] == 2500
+            results["ai_suites_1_to_4_predictive_career_multimodal_agentic"] = "PASS"
             results["student_dashboard_and_rag"] = "PASS"
             results["sso_erp_portal_redirect_and_fee_payment"] = "PASS"
 
@@ -611,6 +698,46 @@ def run_all_platform_checks() -> dict:
             )
             assert st == 200 and "30 May 2026" in still_works["answer"]
             results["erp_sync_add_modify_delete_webhook_db_resilience"] = "PASS"
+
+            # 9f. Suite 5: Admin AI Intelligence, Knowledge-Gap Detector & 1-Click Live Vector KB FAQ Publisher
+            # Ask an out-of-kb question so the Knowledge-Gap Detector captures it
+            st, ungrounded_q = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/chat",
+                {"question": "What is the Quantum Drone Racing Lab registration code?"},
+                token=klu_student_token,
+            )
+            assert st == 200
+            st, admin_ai = _http_json(base, "GET", "/api/admin/tenants/klu/ai/intelligence", token=klu_admin_token)
+            assert st == 200, admin_ai
+            assert admin_ai["total_analyzed_queries"] >= 5
+            assert len(admin_ai["agentic_support_tickets"]) >= 1
+
+            # Publish a verified FAQ directly from Admin AI Gap Resolver into the live VectorStore!
+            st, pub_faq = _http_json(
+                base,
+                "POST",
+                "/api/admin/tenants/klu/ai/publish-faq",
+                {
+                    "question": "What is the Quantum Drone Racing Lab registration code?",
+                    "answer": "The Quantum Drone Racing Lab uses elective registration code 26AE4999E in the KLERP Academic Registration portal (Room R-510).",
+                    "category": "academics",
+                },
+                token=klu_admin_token,
+            )
+            assert st == 200 and pub_faq["status"] == "PUBLISHED"
+
+            # Student asks the exact question again -> now answered immediately with 26AE4999E!
+            st, resolved_q = _http_json(
+                base,
+                "POST",
+                "/api/tenants/klu/chat",
+                {"question": "What is the Quantum Drone Racing Lab registration code?"},
+                token=klu_student_token,
+            )
+            assert st == 200 and "26AE4999E" in resolved_q["answer"]
+            results["ai_suite_5_admin_knowledge_gap_and_sentiment"] = "PASS"
 
             # 10. MongoDB Persistence, Collection Retrieval & Zero-Data-Loss Cold Restart Proof!
             st, db_status = _http_json(base, "GET", "/api/superadmin/database/status", token=sa_token)

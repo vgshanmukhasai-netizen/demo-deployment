@@ -17,6 +17,12 @@
     activeErpModule: "fee_payments",
     syncAdminTenantId: "klu",
     saLogFilter: "",
+    chatLanguage: "en",
+    autoSpeakTts: false,
+    activeAiTab: "predictions",
+    currentInterviewQid: "sde-1",
+    interviewIndex: 0,
+    latestAtsResume: "",
   };
 
   const $ = (id) => document.getElementById(id);
@@ -562,6 +568,7 @@
 
       renderStudentServices(dash.services);
       selectStudentService(dash.services[0], false);
+      renderDailyBriefing(dash.daily_briefing);
 
       // Populate isolated chat history
       const msgBox = $("student-messages");
@@ -749,6 +756,45 @@
     ssoBtn.addEventListener("click", () => openErpPortal(ssoMod));
     linksRow.appendChild(ssoBtn);
 
+    // Speak-aloud button (Multilingual TTS: EN / TE / HI)
+    const speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "erp-action-pill";
+    speakBtn.style.cursor = "pointer";
+    speakBtn.textContent = "🔊 Listen";
+    speakBtn.addEventListener("click", () => speakTextAloud(data.answer, data.language || state.chatLanguage));
+    linksRow.appendChild(speakBtn);
+
+    // Agentic 1-Click Fee Payment Confirmation Card inside Chat!
+    if (data.agentic_fee_proposal && data.agentic_fee_proposal.item_id) {
+      const feeProp = data.agentic_fee_proposal;
+      const payNowChatBtn = document.createElement("button");
+      payNowChatBtn.type = "button";
+      payNowChatBtn.className = "erp-action-pill primary";
+      payNowChatBtn.style.cursor = "pointer";
+      payNowChatBtn.style.background = "#0f766e";
+      payNowChatBtn.textContent = `✓ Confirm & Pay ${formatInr(feeProp.due_inr)} Now`;
+      payNowChatBtn.addEventListener("click", async () => {
+        payNowChatBtn.disabled = true;
+        payNowChatBtn.textContent = "Processing UPI Payment…";
+        try {
+          const tid = state.selectedTenantId || state.user.tenant_id;
+          const res = await api(`/api/tenants/${encodeURIComponent(tid)}/erp/pay-fee`, {
+            method: "POST",
+            body: JSON.stringify({ item_id: feeProp.item_id, payment_method: "AI Agentic UPI Express" }),
+          });
+          payNowChatBtn.textContent = `✓ Paid (${res.receipt.receipt_no})`;
+          showToast(`Payment completed! Receipt ${res.receipt.receipt_no} saved in MongoDB.`, "success");
+          await refreshActiveStudentViewsFromMongo(true);
+        } catch (err) {
+          payNowChatBtn.disabled = false;
+          payNowChatBtn.textContent = `Confirm & Pay ${formatInr(feeProp.due_inr)} Now`;
+          showToast(err.message, "error");
+        }
+      });
+      linksRow.appendChild(payNowChatBtn);
+    }
+
     if (data.erp_links && data.erp_links.length) {
       data.erp_links.forEach((lk) => {
         if (data.erp_direct_url && lk.url === data.erp_direct_url) return;
@@ -810,11 +856,20 @@
 
     try {
       const tid = state.selectedTenantId || state.user.tenant_id;
+      const langSel = $("chat-lang-select");
+      state.chatLanguage = (langSel && langSel.value) || state.chatLanguage || "en";
       const resp = await api(`/api/tenants/${encodeURIComponent(tid)}/chat`, {
         method: "POST",
-        body: JSON.stringify({ question: q, history: state.chatHistory.slice(-8) }),
+        body: JSON.stringify({
+          question: q,
+          history: state.chatHistory.slice(-8),
+          language: state.chatLanguage,
+        }),
       });
       appendBotBubble(resp);
+      if (state.autoSpeakTts) {
+        speakTextAloud(resp.answer, resp.language || state.chatLanguage);
+      }
       state.chatHistory.push({ role: "user", content: q }, { role: "assistant", content: resp.answer });
 
       // Automatic SSO redirect into ERP module when requested!
@@ -1454,6 +1509,7 @@
       `;
       tbody.appendChild(tr);
     });
+    await refreshAdminAiIntelligence(state.syncAdminTenantId || "klu");
   }
 
   async function runSyncAction(rebuild = false) {
@@ -1822,6 +1878,7 @@
       e.preventDefault();
       sendStudentQuestion($("student-chat-input").value);
     });
+    bindAiCopilotAndVoiceEvents();
     $("btn-clear-chat").addEventListener("click", async () => {
       const tid = state.selectedTenantId;
       await api(`/api/tenants/${encodeURIComponent(tid)}/chat/history`, { method: "DELETE" });
@@ -1985,6 +2042,656 @@
         showToast(err.message, "error");
       }
     });
+  }
+
+  // ======================== AI COPILOT STUDIO, VOICE & ADMIN INTELLIGENCE (SUITES 1–5) ========================
+  function speakTextAloud(text, langCode = "en") {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(String(text).replace(/[#*`_~]/g, "").slice(0, 700));
+    utt.lang = langCode === "te" ? "te-IN" : langCode === "hi" ? "hi-IN" : "en-IN";
+    window.speechSynthesis.speak(utt);
+  }
+
+  function startVoiceInput() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast("Voice recognition requires Chrome or Edge browser.", "error");
+      return;
+    }
+    const micBtn = $("btn-voice-mic");
+    const langSel = $("chat-lang-select");
+    const lc = (langSel && langSel.value) || "en";
+    const rec = new SR();
+    rec.lang = lc === "te" ? "te-IN" : lc === "hi" ? "hi-IN" : "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (micBtn) micBtn.classList.add("mic-listening");
+    showToast(`Listening (${rec.lang})… Speak your campus question now.`, "info");
+    rec.onresult = (ev) => {
+      const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+      if (transcript) {
+        $("student-chat-input").value = transcript;
+        sendStudentQuestion(transcript);
+      }
+    };
+    rec.onerror = () => showToast("Could not capture microphone audio.", "error");
+    rec.onend = () => {
+      if (micBtn) micBtn.classList.remove("mic-listening");
+    };
+    rec.start();
+  }
+
+  function renderDailyBriefing(briefing) {
+    const box = $("ai-briefing-cards");
+    if (!box) return;
+    if (!briefing || !briefing.bullets) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = briefing.bullets
+      .map(
+        (b) => `
+      <div class="ai-briefing-item">
+        <strong>${escapeHtml(b.title)}</strong>
+        <small>${escapeHtml(b.detail)}</small>
+      </div>`
+      )
+      .join("");
+  }
+
+  async function toggleAiCopilotHub(forceOpen = null) {
+    const hub = $("ai-copilot-hub");
+    if (!hub) return;
+    const willShow = forceOpen !== null ? forceOpen : hub.classList.contains("hidden");
+    hub.classList.toggle("hidden", !willShow);
+    if (willShow) {
+      await switchAiTab(state.activeAiTab || "predictions");
+      hub.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  async function switchAiTab(tabName) {
+    state.activeAiTab = tabName;
+    document.querySelectorAll("[data-ai-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.aiTab === tabName);
+    });
+    ["predictions", "career", "multimodal", "agentic"].forEach((t) => {
+      const pane = $(`ai-pane-${t}`);
+      if (pane) pane.classList.toggle("hidden", t !== tabName);
+    });
+    if (tabName === "predictions") await loadAiPredictions();
+    if (tabName === "career") await loadAiCareerCopilot();
+    if (tabName === "multimodal") await loadSavedStudyPacks();
+    if (tabName === "agentic") await loadAgenticTickets();
+  }
+
+  async function loadAiPredictions() {
+    const out = $("ai-predictions-output");
+    if (!out || !state.user) return;
+    const tid = state.selectedTenantId || state.user.tenant_id;
+    const tgtCgpa = Number(($("ai-target-cgpa") && $("ai-target-cgpa").value) || 9.0);
+    const tgtAtt = Number(($("ai-target-att") && $("ai-target-att").value) || 75);
+    const upCr = Number(($("ai-upcoming-credits") && $("ai-upcoming-credits").value) || 20);
+    try {
+      const data = await api(
+        `/api/tenants/${encodeURIComponent(tid)}/ai/predictions?target_cgpa=${tgtCgpa}&target_attendance_pct=${tgtAtt}&upcoming_credits=${upCr}`
+      );
+      const cp = data.cgpa_prediction;
+      const ap = data.attendance_prediction;
+      out.innerHTML = `
+        <div class="ai-subcard" style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <strong style="color:#a5b4fc;font-size:14.5px">🎯 Target CGPA "What-If" Forecast — Roll No ${escapeHtml(data.roll_no)}</strong>
+            <span class="badge ${cp.feasible_in_one_term ? "badge-green" : "badge-amber"}">${escapeHtml(cp.merit_scholarship_status)}</span>
+          </div>
+          <p style="margin:4px 0 8px;font-size:13.5px;color:#e2e8f0">
+            Current CGPA: <strong>${cp.current_cgpa != null ? cp.current_cgpa : "Unsynced"}</strong> (${cp.earned_credits} earned credits) →
+            Required SGPA over next <strong>${cp.upcoming_credits} credits</strong> for <strong>${cp.target_cgpa} CGPA</strong>:
+            <strong style="color:${cp.feasible_in_one_term ? "#34d399" : "#fbbf24"};font-size:16px">${cp.required_sgpa}</strong>
+            ${cp.feasible_in_one_term ? "(Achievable next term!)" : `(Max reachable in 1 term: ${cp.max_possible_cgpa_next_term})`}
+          </p>
+          <p class="muted-note" style="margin:0">${escapeHtml(cp.recommended_grade_mix)}</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Attended</th>
+                <th>Current %</th>
+                <th>Risk Status</th>
+                <th>Safe Skips (>=${ap.target_pct}%)</th>
+                <th>Classes Needed (>=${ap.target_pct}%)</th>
+                <th>AI Advice</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(ap.subjects || [])
+                .map((s) => {
+                  const cls =
+                    s.risk_level === "SAFE"
+                      ? "badge-green"
+                      : s.risk_level === "WARNING_BORDERLINE"
+                      ? "badge-amber"
+                      : "badge-red";
+                  return `
+                  <tr>
+                    <td><code>${escapeHtml(s.code)}</code><br/><small>${escapeHtml(s.course)}</small></td>
+                    <td>${s.conducted > 0 ? `${s.attended} / ${s.conducted}` : "—"}</td>
+                    <td><strong>${s.conducted > 0 ? `${s.current_pct}%` : "Unsynced"}</strong></td>
+                    <td><span class="badge ${cls}">${escapeHtml(s.risk_level.replace(/_/g, " "))}</span></td>
+                    <td><strong>${s.conducted > 0 ? s.safe_skips_above_target : "—"}</strong></td>
+                    <td><strong>${s.conducted > 0 ? s.classes_needed_for_target : "—"}</strong></td>
+                    <td><small>${escapeHtml(s.ai_recommendation)}</small></td>
+                  </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch (err) {
+      out.innerHTML = `<p class="muted-note">Prediction error: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  async function loadAiCareerCopilot() {
+    const out = $("ai-career-output");
+    if (!out || !state.user) return;
+    const tid = state.selectedTenantId || state.user.tenant_id;
+    try {
+      const data = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/career`);
+      state.latestAtsResume = data.ats_resume_markdown || "";
+      out.innerHTML = `
+        <div class="ai-subcard" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <span class="badge badge-green">${escapeHtml(data.placement_tier)}</span>
+              <h3 style="margin:6px 0 2px">${escapeHtml(data.full_name)} (${escapeHtml(data.roll_no)}) · CGPA: ${data.cgpa != null ? data.cgpa : "Sync KLERP"}</h3>
+              <small class="muted-note">Top Graded Courses: ${escapeHtml((data.top_academic_strengths || []).join(" · ") || "Sync KLERP results to populate")}</small>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-download-ats-resume">
+              ⬇ Download ATS Resume (.md)
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Career Role Track</th><th>AI Fit Score</th><th>CGPA Cutoff</th><th>Matched Courses</th><th>Skill Gaps to Close</th></tr>
+            </thead>
+            <tbody>
+              ${(data.recommended_tracks || [])
+                .map(
+                  (t) => `
+                <tr>
+                  <td><strong>${escapeHtml(t.title)}</strong></td>
+                  <td><span class="badge ${t.fit_score >= 75 ? "badge-green" : "badge-amber"}">${t.fit_score}% Fit</span></td>
+                  <td>${t.min_cgpa}+ (${t.meets_cgpa_cutoff ? "✓ Eligible" : "Boost CGPA"})</td>
+                  <td><small>${escapeHtml((t.evidence_courses || []).join(", ") || "Core curriculum")}</small></td>
+                  <td><small>${escapeHtml((t.skill_gaps_to_close || []).join(" · "))}</small></td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const dlBtn = $("btn-download-ats-resume");
+      if (dlBtn) {
+        dlBtn.onclick = () => {
+          const blob = new Blob([state.latestAtsResume], { type: "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ATS_Resume_${data.roll_no}.md`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ATS Resume for Roll No ${data.roll_no}!`, "success");
+        };
+      }
+      await loadNextInterviewQuestion();
+    } catch (err) {
+      out.innerHTML = `<p class="muted-note">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  async function loadNextInterviewQuestion() {
+    if (!state.user) return;
+    const tid = state.selectedTenantId || state.user.tenant_id;
+    const track = ($("ai-interview-track") && $("ai-interview-track").value) || "sde";
+    const q = await api(
+      `/api/tenants/${encodeURIComponent(tid)}/ai/mock-interview/question?track_id=${encodeURIComponent(track)}&index=${state.interviewIndex}`
+    );
+    state.interviewIndex += 1;
+    state.currentInterviewQid = q.qid;
+    if ($("ai-interview-question-box")) {
+      $("ai-interview-question-box").textContent = `Q (${q.qid.toUpperCase()}): ${q.question}`;
+    }
+    if ($("ai-interview-feedback")) $("ai-interview-feedback").innerHTML = "";
+  }
+
+  async function submitInterviewEvaluation() {
+    const ans = ($("ai-interview-answer") && $("ai-interview-answer").value.trim()) || "";
+    if (ans.length < 10) {
+      showToast("Write at least a 1–2 sentence technical answer first.", "error");
+      return;
+    }
+    const tid = state.selectedTenantId || state.user.tenant_id;
+    const btn = $("btn-eval-interview");
+    btn.disabled = true;
+    try {
+      const res = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/mock-interview/evaluate`, {
+        method: "POST",
+        body: JSON.stringify({ qid: state.currentInterviewQid, answer_text: ans }),
+      });
+      $("ai-interview-feedback").innerHTML = `
+        <div class="ai-subcard" style="border-color:#6366f1">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <strong>Score: ${res.score} / 100</strong>
+            <span class="badge ${res.score >= 75 ? "badge-green" : "badge-amber"}">${escapeHtml(res.verdict)}</span>
+          </div>
+          <p style="font-size:12.5px;margin:4px 0;color:#bbf7d0">✓ Covered concepts: ${escapeHtml((res.matched_concepts || []).join(", ") || "Basic overview")}</p>
+          <p style="font-size:12.5px;margin:4px 0;color:#fde68a">⚡ Add next time: ${escapeHtml((res.missing_concepts || []).join(", ") || "None — comprehensive!")}</p>
+          <p style="font-size:12.5px;margin:6px 0 0;color:#cbd5e1"><strong>Reference Answer:</strong> ${escapeHtml(res.model_answer)}</p>
+        </div>
+      `;
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderStudyPackCard(pack) {
+    const out = $("ai-studypack-output");
+    if (!out || !pack) return;
+    const h = pack.extracted_highlights || {};
+    out.innerHTML = `
+      <div class="ai-subcard">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">📚 ${escapeHtml(pack.title)} (<code>${escapeHtml(pack.pack_id)}</code>)</h3>
+          <span class="badge badge-blue">${pack.flashcards.length} Flashcards · ${pack.quiz.length} Quiz MCQs</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          ${(h.deadlines_and_dates || []).map((d) => `<span class="badge badge-amber">📅 ${escapeHtml(d)}</span>`).join("")}
+          ${(h.fee_amounts || []).map((a) => `<span class="badge badge-green">💰 ${escapeHtml(a)}</span>`).join("")}
+          ${(h.course_codes || []).map((c) => `<span class="badge badge-blue">📘 ${escapeHtml(c)}</span>`).join("")}
+        </div>
+        <h4 style="margin:8px 0 6px;color:#cbd5e1">Executive Summary</h4>
+        <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;color:#e2e8f0">
+          ${(pack.executive_summary || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ul>
+
+        <h4 style="margin:8px 0 6px;color:#cbd5e1">Revision Flashcards</h4>
+        <div class="ai-flashcards-grid">
+          ${(pack.flashcards || [])
+            .map(
+              (f) => `
+            <div class="ai-flashcard">
+              <strong>${escapeHtml(f.front)}</strong>
+              <p>${escapeHtml(f.back)}</p>
+            </div>`
+            )
+            .join("")}
+        </div>
+
+        <h4 style="margin:8px 0 6px;color:#cbd5e1">Interactive 5-Question Practice Quiz (Click an option to check)</h4>
+        <div>
+          ${(pack.quiz || [])
+            .map(
+              (q, qi) => `
+            <div style="margin-bottom:12px;padding:10px;border-radius:10px;background:rgba(15,23,42,0.55)" data-quiz-block="${qi}" data-correct="${q.correct_index}">
+              <strong style="font-size:13px;color:#f8fafc">Q${q.q_no}. ${escapeHtml(q.question)}</strong>
+              <div style="margin-top:6px">
+                ${(q.options || [])
+                  .map(
+                    (opt, oi) =>
+                      `<button type="button" class="ai-quiz-opt" data-opt-idx="${oi}">${escapeHtml(opt)}</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+    out.querySelectorAll("[data-quiz-block]").forEach((blk) => {
+      const corr = Number(blk.dataset.correct);
+      blk.querySelectorAll(".ai-quiz-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = Number(btn.dataset.optIdx);
+          blk.querySelectorAll(".ai-quiz-opt").forEach((b, idx) => {
+            b.classList.toggle("correct", idx === corr);
+            if (idx === chosen && chosen !== corr) b.classList.add("wrong");
+          });
+        });
+      });
+    });
+  }
+
+  async function loadSavedStudyPacks() {
+    if (!state.user) return;
+    const tid = state.selectedTenantId || state.user.tenant_id;
+    const res = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/study-packs`);
+    if (res.packs && res.packs.length) {
+      renderStudyPackCard(res.packs[0]);
+    }
+  }
+
+  async function loadAgenticTickets(latestLetter = "") {
+    const out = $("ai-agentic-output");
+    if (!out || !state.user) return;
+    const tid = state.selectedTenantId || state.user.tenant_id;
+    const res = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/tickets`);
+    const tickets = res.tickets || [];
+    out.innerHTML = `
+      ${
+        latestLetter
+          ? `<div class="ai-subcard" style="margin-bottom:12px;border-color:#22c55e">
+               <strong style="color:#86efac">✓ Auto-Drafted Counsellor Representation Submitted to MongoDB:</strong>
+               <pre style="white-space:pre-wrap;font-size:12.5px;color:#e2e8f0;margin:8px 0 0">${escapeHtml(latestLetter)}</pre>
+             </div>`
+          : ""
+      }
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Ticket ID</th><th>Category</th><th>Routed To</th><th>Summary</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody>
+            ${
+              tickets.length
+                ? tickets
+                    .map(
+                      (t) => `
+                  <tr>
+                    <td><code>${escapeHtml(t.ticket_id)}</code></td>
+                    <td>${escapeHtml(t.category)}</td>
+                    <td>${escapeHtml(t.assigned_to)}</td>
+                    <td>${escapeHtml(t.summary)}</td>
+                    <td><span class="badge badge-green">${escapeHtml(t.status)}</span></td>
+                    <td>${escapeHtml(formatUtc(t.created_at))}</td>
+                  </tr>`
+                    )
+                    .join("")
+                : `<tr><td colspan="6" class="muted-note">No agentic letters or support tickets submitted yet for this roll number.</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function refreshAdminAiIntelligence(tid) {
+    const box = $("admin-ai-intelligence-body");
+    if (!box) return;
+    try {
+      const data = await api(`/api/admin/tenants/${encodeURIComponent(tid)}/ai/intelligence`);
+      const sb = data.sentiment_breakdown || {};
+      const gaps = data.knowledge_gaps || [];
+      const tkts = data.agentic_support_tickets || [];
+      box.innerHTML = `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="badge ${data.anomaly_status === "NORMAL" ? "badge-green" : "badge-red"}">
+            Anomaly Status: ${escapeHtml(data.anomaly_status)} (Grievance Ratio: ${data.grievance_spike_pct}%)
+          </span>
+          <span class="badge badge-blue">Analyzed Queries: ${data.total_analyzed_queries}</span>
+          <span class="badge badge-amber">Detected Knowledge Gaps: ${data.knowledge_gaps_detected}</span>
+          <span class="badge badge-green">Positive/Info: ${(sb.positive || 0) + (sb.informational || 0)}</span>
+          <span class="badge badge-red">Urgent Grievances: ${sb.urgent_grievance || 0}</span>
+          <span class="badge badge-blue">Student Agentic Tickets: ${tkts.length}</span>
+        </div>
+        ${
+          gaps.length
+            ? `
+          <h4 style="margin:6px 0 8px">Unanswered / Low-Confidence Student Queries — 1-Click Auto-Publish FAQ</h4>
+          <div class="table-wrap" style="margin-bottom:14px">
+            <table class="data-table">
+              <thead><tr><th>Student Question</th><th>Count</th><th>Draft Verified Answer (Editable)</th><th>Action</th></tr></thead>
+              <tbody>
+                ${gaps
+                  .map(
+                    (g, gi) => `
+                  <tr>
+                    <td><strong>${escapeHtml(g.sample_question)}</strong><br/><small class="muted-note">Category: ${escapeHtml(g.suggested_category)}</small></td>
+                    <td>${g.occurrences}×</td>
+                    <td><input type="text" id="gap-ans-${gi}" value="${escapeHtml(g.draft_answer)}" style="width:100%" /></td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-xs"
+                        data-pub-gap="${gi}"
+                        data-gap-q="${escapeHtml(g.sample_question)}"
+                        data-gap-cat="${escapeHtml(g.suggested_category)}"
+                      >
+                        ✨ Publish to Vector KB
+                      </button>
+                    </td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`
+            : `<p class="muted-note" style="margin:6px 0 12px">✓ Zero unanswered knowledge gaps detected in recent chat telemetry.</p>`
+        }
+        ${
+          tkts.length
+            ? `
+          <h4 style="margin:8px 0">Recent Agentic Student Requests &amp; Support Tickets (${tkts.length})</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Ticket</th><th>Roll No</th><th>Category</th><th>Summary</th><th>Assigned To</th><th>Status</th></tr></thead>
+              <tbody>
+                ${tkts
+                  .slice(0, 6)
+                  .map(
+                    (t) => `
+                  <tr>
+                    <td><code>${escapeHtml(t.ticket_id)}</code></td>
+                    <td><strong>${escapeHtml(t.external_id)}</strong> (${escapeHtml(t.student_name)})</td>
+                    <td>${escapeHtml(t.category)}</td>
+                    <td>${escapeHtml(t.summary)}</td>
+                    <td>${escapeHtml(t.assigned_to)}</td>
+                    <td><span class="badge badge-amber">${escapeHtml(t.status)}</span></td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`
+            : ""
+        }
+      `;
+      box.querySelectorAll("[data-pub-gap]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const gi = btn.dataset.pubGap;
+          const q = btn.dataset.gapQ;
+          const cat = btn.dataset.gapCat || "academics";
+          const ans = ($(`gap-ans-${gi}`) && $(`gap-ans-${gi}`).value.trim()) || "";
+          btn.disabled = true;
+          btn.textContent = "Indexing…";
+          try {
+            const res = await api(`/api/admin/tenants/${encodeURIComponent(tid)}/ai/publish-faq`, {
+              method: "POST",
+              body: JSON.stringify({ question: q, answer: ans, category: cat }),
+            });
+            showToast(`✓ Indexed ${res.doc_id} into live Vector Knowledge Base!`, "success");
+            await refreshSyncDashboardData();
+          } catch (err) {
+            showToast(err.message, "error");
+            btn.disabled = false;
+            btn.textContent = "✨ Publish to Vector KB";
+          }
+        });
+      });
+    } catch (err) {
+      box.innerHTML = `<p class="muted-note">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  function bindAiCopilotAndVoiceEvents() {
+    const toggleHubBtn = $("btn-toggle-ai-hub");
+    if (toggleHubBtn) toggleHubBtn.addEventListener("click", () => toggleAiCopilotHub());
+    const bannerHubBtn = $("btn-open-ai-hub-banner");
+    if (bannerHubBtn) bannerHubBtn.addEventListener("click", () => toggleAiCopilotHub(true));
+
+    document.querySelectorAll("[data-ai-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchAiTab(btn.dataset.aiTab));
+    });
+
+    const predBtn = $("btn-run-predictions");
+    if (predBtn) predBtn.addEventListener("click", loadAiPredictions);
+
+    const nextIvBtn = $("btn-next-interview-q");
+    if (nextIvBtn) nextIvBtn.addEventListener("click", loadNextInterviewQuestion);
+    const ivTrackSel = $("ai-interview-track");
+    if (ivTrackSel) ivTrackSel.addEventListener("change", loadNextInterviewQuestion);
+    const evalIvBtn = $("btn-eval-interview");
+    if (evalIvBtn) evalIvBtn.addEventListener("click", submitInterviewEvaluation);
+
+    // Multimodal PDF / Circular upload & sample loader
+    const sampleCircBtn = $("btn-load-sample-circular");
+    if (sampleCircBtn) {
+      sampleCircBtn.addEventListener("click", () => {
+        $("ai-doc-title").value = "End-Sem Exam & Merit Scholarship Circular 2026-27";
+        $("ai-doc-text").value = [
+          "KL University Office of the Controller of Examinations — Official Circular dated 10 December 2026.",
+          "All B.Tech students registered in 25SC2107E and 24CS2101R must maintain a minimum 75% attendance eligibility to download End-Semester Halltickets.",
+          "The End-Semester Examination Fee of Rs. 2,500 must be paid through the KLERP Fee Payments portal on or before 18 December 2026 without late fine.",
+          "Merit Scholarship renewal requires maintaining a cumulative CGPA of 8.0 or above with zero active backlogs across Odd and Even semesters.",
+          "Students with documented medical hospitalization between 5% and 10% shortage may submit a condonation representation to their assigned Faculty Counsellor before 15 December 2026.",
+        ].join("\n");
+      });
+    }
+
+    let pendingBase64Doc = "";
+    let pendingDocFilename = "";
+    const docFileInp = $("ai-doc-file");
+    if (docFileInp) {
+      docFileInp.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        pendingDocFilename = file.name;
+        $("ai-doc-title").value = file.name.replace(/\.[^.]+$/, "");
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingBase64Doc = String(reader.result || "");
+          showToast(`Loaded '${file.name}' — click Generate Summary, Flashcards & Quiz!`, "info");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const buildPackBtn = $("btn-build-study-pack");
+    if (buildPackBtn) {
+      buildPackBtn.addEventListener("click", async () => {
+        const tid = state.selectedTenantId || state.user.tenant_id;
+        const title = ($("ai-doc-title") && $("ai-doc-title").value.trim()) || "Campus Study Pack";
+        const rawText = ($("ai-doc-text") && $("ai-doc-text").value.trim()) || "";
+        if (!rawText && !pendingBase64Doc) {
+          showToast("Upload a PDF/TXT file or paste circular/notes text first (or click Load Sample).", "error");
+          return;
+        }
+        buildPackBtn.disabled = true;
+        buildPackBtn.textContent = "Analyzing Document…";
+        try {
+          const pack = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/study-pack`, {
+            method: "POST",
+            body: JSON.stringify({
+              title,
+              filename: pendingDocFilename,
+              raw_text: rawText,
+              base64_data: rawText ? "" : pendingBase64Doc,
+            }),
+          });
+          pendingBase64Doc = "";
+          renderStudyPackCard(pack);
+          showToast(`Generated ${pack.flashcards.length} flashcards & ${pack.quiz.length}-question quiz!`, "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          buildPackBtn.disabled = false;
+          buildPackBtn.textContent = "✨ Generate Summary, Flashcards & Quiz";
+        }
+      });
+    }
+
+    // Agentic workflows
+    const letterBtn = $("btn-agentic-letter");
+    if (letterBtn) {
+      letterBtn.addEventListener("click", async () => {
+        const tid = state.selectedTenantId || state.user.tenant_id;
+        const reason = ($("ai-letter-reason") && $("ai-letter-reason").value.trim()) || "";
+        letterBtn.disabled = true;
+        try {
+          const res = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/agentic-action`, {
+            method: "POST",
+            body: JSON.stringify({ action_type: "draft_counsellor_letter", reason }),
+          });
+          if ($("ai-letter-reason")) $("ai-letter-reason").value = "";
+          showToast(`✓ Submitted representation ${res.ticket.ticket_id} to ${res.ticket.assigned_to}!`, "success");
+          await loadAgenticTickets(res.letter);
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          letterBtn.disabled = false;
+        }
+      });
+    }
+
+    const tktBtn = $("btn-agentic-ticket");
+    if (tktBtn) {
+      tktBtn.addEventListener("click", async () => {
+        const tid = state.selectedTenantId || state.user.tenant_id;
+        const category = ($("ai-ticket-category") && $("ai-ticket-category").value) || "Campus IT / ERP Portal";
+        const reason = ($("ai-ticket-desc") && $("ai-ticket-desc").value.trim()) || "";
+        tktBtn.disabled = true;
+        try {
+          const res = await api(`/api/tenants/${encodeURIComponent(tid)}/ai/agentic-action`, {
+            method: "POST",
+            body: JSON.stringify({ action_type: "raise_support_ticket", category, reason }),
+          });
+          if ($("ai-ticket-desc")) $("ai-ticket-desc").value = "";
+          showToast(`✓ Support ticket ${res.ticket.ticket_id} created!`, "success");
+          await loadAgenticTickets();
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          tktBtn.disabled = false;
+        }
+      });
+    }
+
+    // Voice & Multilingual controls
+    const micBtn = $("btn-voice-mic");
+    if (micBtn) micBtn.addEventListener("click", startVoiceInput);
+    const ttsBtn = $("btn-voice-tts-toggle");
+    if (ttsBtn) {
+      ttsBtn.addEventListener("click", () => {
+        state.autoSpeakTts = !state.autoSpeakTts;
+        ttsBtn.textContent = state.autoSpeakTts ? "🔊" : "🔈";
+        if (!state.autoSpeakTts && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        showToast(
+          state.autoSpeakTts ? "Auto voice read-aloud enabled (EN/TE/HI)." : "Auto voice read-aloud muted.",
+          "info"
+        );
+      });
+    }
+    const langSel = $("chat-lang-select");
+    if (langSel) {
+      langSel.addEventListener("change", (e) => {
+        state.chatLanguage = e.target.value;
+        showToast(`AI response language set to ${e.target.options[e.target.selectedIndex].text}`, "info");
+      });
+    }
+
+    const adminAiRefresh = $("btn-refresh-admin-ai");
+    if (adminAiRefresh) {
+      adminAiRefresh.addEventListener("click", () => refreshAdminAiIntelligence(state.syncAdminTenantId || "klu"));
+    }
   }
 
   // ======================== BOOTSTRAP ========================

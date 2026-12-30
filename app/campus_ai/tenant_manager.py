@@ -19,6 +19,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from .ai_intelligence import CampusAIIntelligenceService
 from .config import Settings, get_settings
 from .embeddings import make_embedder
 from .erp_portal import ERPPortalService
@@ -64,6 +65,7 @@ class TenantManager:
         self.db = MongoBackedPlatformDB(wal_db_path=resolved_wal)
         self.erp_auth = ERPRealtimeAuthService(self.db)
         self.erp_portal = ERPPortalService(self.db)
+        self.ai = CampusAIIntelligenceService(self.db, self.erp_portal)
         self.sync = ERPSyncService(self.db)  # type: ignore[arg-type]
         self._assistants: dict[str, CampusAssistant] = {}
         self._lock = threading.RLock()
