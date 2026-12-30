@@ -56,7 +56,7 @@ class IntentRequest(BaseModel):
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=1, max_length=256)
-    challenge_id: str = Field(default="", max_length=120)
+    challenge_id: str = Field(default="", max_length=512)
     verification_code: str = Field(default="", max_length=32)
     auth_channel: str = Field(default="authorized_directory", max_length=40)
 
@@ -255,28 +255,48 @@ STUDENT_SERVICES_CATALOG: list[dict[str, Any]] = [
 # --------------------------------------------------------------------------- #
 # Lifespan & Helpers
 # --------------------------------------------------------------------------- #
+import threading
+
+_INIT_LOCK = threading.Lock()
+
+
+def _ensure_app_initialized(target_app: FastAPI) -> TenantManager:
+    tm = getattr(target_app.state, "tenant_manager", None)
+    if tm is not None:
+        return tm
+    with _INIT_LOCK:
+        tm = getattr(target_app.state, "tenant_manager", None)
+        if tm is not None:
+            return tm
+        t0 = time.perf_counter()
+        settings = get_settings()
+        tm = TenantManager(settings)
+        klu_assistant = tm.get_assistant("klu")
+        target_app.state.settings = settings
+        target_app.state.tenant_manager = tm
+        # Keep app.state.assistant pointing to KL University for backward compatibility
+        target_app.state.assistant = klu_assistant
+        target_app.state.started = time.time()
+        log.info(
+            "Campus AI Multi-University Platform ready in %.2fs (tenants=%d, klu_docs=%d)",
+            time.perf_counter() - t0,
+            len(tm.db.list_tenants()),
+            len(klu_assistant.store.documents),
+        )
+        return tm
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    t0 = time.perf_counter()
-    settings = get_settings()
-    tm = TenantManager(settings)
-    klu_assistant = tm.get_assistant("klu")
-    app.state.settings = settings
-    app.state.tenant_manager = tm
-    # Keep app.state.assistant pointing to KL University for backward compatibility
-    app.state.assistant = klu_assistant
-    app.state.started = time.time()
-    await tm.start_scheduler(poll_seconds=30)
-    log.info(
-        "Campus AI Multi-University Platform ready in %.2fs (tenants=%d, klu_docs=%d)",
-        time.perf_counter() - t0,
-        len(tm.db.list_tenants()),
-        len(klu_assistant.store.documents),
-    )
+    tm = _ensure_app_initialized(app)
+    is_serverless = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+    if not is_serverless:
+        await tm.start_scheduler(poll_seconds=30)
     try:
         yield
     finally:
-        await tm.stop_scheduler()
+        if not is_serverless:
+            await tm.stop_scheduler()
 
 
 app = FastAPI(
@@ -295,6 +315,7 @@ app.add_middleware(
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    _ensure_app_initialized(request.app)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"

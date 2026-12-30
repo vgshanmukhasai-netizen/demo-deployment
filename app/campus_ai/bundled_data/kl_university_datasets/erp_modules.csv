@@ -1,0 +1,25 @@
+﻿module,description,evidence,confidence
+Home,"Landing page with dashboard cards: Journals & Conferences, Awards & Recognitions, Workshops/Seminars & Guest Lectures, Projects & Consultancy",visible,high
+Academic Registration,Register for courses each semester/trimester; add/drop/alter within the notified window,visible; purpose inferred from calendar,medium
+Attendance register,View your subject-wise attendance,visible; purpose inferred from menu name,medium
+Career Choice,Choose your career path (placements/CRT vs higher studies etc.),visible; purpose inferred from calendar,medium
+Courses,Course details and registered courses,visible; purpose inferred,medium
+Counselling Diary,Counselling sessions and reports with your counsellor,visible; purpose inferred from calendar,medium
+Clubs/Activities,Join and track club and activity participation,visible; purpose inferred,medium
+Exam Section,"Exam notifications, exam fee, results and related services",visible; purpose inferred,medium
+Feedback,Submit course/faculty feedback during feedback weeks,visible; purpose inferred from calendar,medium
+Fee Payments,"Pay tuition, hostel and other fees online; hostel fee must be paid through ERP",visible,high
+Hostel Management,"Hostel registration, room and fee details",visible,medium
+Hallticket,Download exam hall tickets once you are not detained and have paid exam fee,visible; purpose inferred from calendar,medium
+Infrastructure Related,Raise or track infrastructure/maintenance requests,visible; purpose inferred,low
+Library,"Library account: issued books, dues and renewals",visible; purpose inferred,medium
+My CGPA,View your semester and cumulative grade points,visible; purpose inferred,medium
+Profile,Update personal profile (student profile updates are audited each semester),visible; purpose inferred from calendar,medium
+Psychometric Tests,Take assigned psychometric / aptitude assessments,visible; purpose inferred,low
+Quizzes,Take online quizzes assigned by faculty,visible; purpose inferred,low
+Registrar Office,"Certificates and registrar-office services (e.g. bonafide, transcripts)",visible; purpose inferred,low
+My Transportation,View or pay for your college bus route,visible; purpose inferred,medium
+Marketing Support,Menu item visible in the sidebar; purpose unclear,visible; purpose unknown,low
+Time Tables,View your class timetable,visible; purpose inferred,medium
+"(truncated item after Courses, ends with 'RT')",Menu label is cut off in the screenshot - fill in manually,unreadable,low
+(truncated item 'odue'),Probably 'No Dues' or similar; confirm manually,unreadable,low

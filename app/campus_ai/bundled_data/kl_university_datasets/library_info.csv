@@ -1,0 +1,22 @@
+﻿topic,detail,source_id,confidence
+timings_mon_sat,Monday to Saturday 7:00 AM to 12:00 midnight,S05,high
+timings_sun_holidays,Sunday and holidays 7:00 AM to 7:00 PM,S05,high
+who_can_borrow,"All enrolled students, research scholars, faculty, KLEF officers and admin staff",S06,high
+borrow_limit_ug,Undergraduate students: 4 books; books are normally issued for a fortnight (14 days),S07,high
+borrow_limit_pg,Postgraduate students: 8 books for 14 days,S05,high
+borrow_limit_research_scholar,Research scholars: 8 books for 90 days,S05,high
+borrow_limit_faculty,Faculty: 10 books for one semester; non-teaching staff: 4 books for one semester,S05,high
+renewal,One-time renewal for UG and PG students if the book is not on hold,S06,high
+inter_library_loan,Inter-Library Loan (ILL) available; request by email to the library,S06,high
+digital_library,Digital library with about 130 computer terminals,S05,high
+e_resources,"About 23 databases, 15 lakh+ e-books, tens of thousands of e-journals (IEEE, ASCE, ASME, Springer, EBSCO, J-Gate, ProQuest, SCC Online, MathSciNet etc.)",S05,high
+remote_access,Remote access: KLU library webpage > E-Resources On-Campus/Off-Campus > sign up as a new user; a mobile app is also available,S06,high
+institutional_repository,"Institutional repository (DSpace) with previous question papers, e-books, project reports, theses and video lectures; accessible only inside the campus",S06,high
+plagiarism_tools,Turnitin and Drillbit plagiarism-checking software,S05,high
+memberships,"DELNET, INFLIBNET, NDL (National Digital Library), e-ShodhSindhu, Shodhganga, British Council Library, NPTEL access",S05,high
+printing,Printing and photocopying available at nominal charge in the reprography section,S06,medium
+collection_size,About 1.94 lakh print books (Library Manual 2023); numbers differ slightly across documents,S05,medium
+accessibility,JAWS screen-reader software for visually impaired users,S05,high
+law_library_circulation,College of Law library circulation 9:00 AM to 6:00 PM,S05,medium
+librarian,Dr. R. K. Kishore Patnala is the Librarian (as of 2026),S05,medium
+erp_menu,The ERP side menu has a Library module (check borrowed books and dues),S28,medium

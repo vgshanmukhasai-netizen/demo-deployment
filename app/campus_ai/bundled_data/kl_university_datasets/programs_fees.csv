@@ -1,0 +1,65 @@
+﻿campus,level,program,duration,admission_fee_one_time_inr,fee_per_term_inr,first_term_total_inr_computed,fee_pattern,academic_year,source_id,note
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech CSE,4 Yrs,16000,147500,163500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech AI & Data Science,4 Yrs,16000,140000,156000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech CS & Information Technology,4 Yrs,16000,137500,153500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech ECE,4 Yrs,16000,127500,143500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech Mechanical,4 Yrs,16000,117500,133500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech Civil,4 Yrs,16000,115000,131000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech EEE,4 Yrs,16000,117500,133500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech Internet of Things,4 Yrs,16000,127500,143500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech Bio Technology,4 Yrs,16000,127500,143500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech CSE with AI & ML (Full Stack),4 Yrs,16000,105000,121000,trimester (3 terms/yr),2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering,B.Tech ECE with VLSI (Chip Manufacturing),4 Yrs,16000,90000,106000,trimester (3 terms/yr),2026-27,S01,
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech CSE (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,145000,161000,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech AI & Data Science (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,137500,153500,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech CS & IT (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,137500,153500,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech ECE (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,127500,143500,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech Internet of Things (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,127500,143500,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech Mechanical (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,117500,133500,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech EEE (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,117500,133500,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),UG Engineering (Lateral Entry),B.Tech Civil (Lateral Entry),3 Yrs (fee page prints 4 Yrs),16000,115000,131000,semester,2026-27,S01,Lateral entry joins 3rd semester; official admissions page says 3 years
+Vijayawada (Vaddeswaram),Management (KL Business School),BBA Multi-Specialization (Finance/Marketing/HRM/Digital Marketing/LSCM/IT/AI),3 Yrs,16000,107500,123500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Management (KL Business School),BBA Global Finance (CMA/ACCA),3 Yrs,16000,117500,133500,semester,2026-27,S01,"ACCA/CMA fee Rs 17,500 per semester extra"
+Vijayawada (Vaddeswaram),Management (KL Business School),BBA Business Analytics / Fintech,3 Yrs,16000,117500,133500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Management (KL Business School),MBA (Marketing/HR/Finance/Digital Marketing/Business Analytics),2 Yrs,16000,162500,178500,semester,2026-27,S01,"Global certification fee mandatory, notified by circular"
+Vijayawada (Vaddeswaram),Management (KL Business School),MBA Fintech,2 Yrs,16000,275000,291000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Management (KL Business School),MBA Global Program,2 Yrs,16000,300000,316000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Science,B.Sc (Hons) Agriculture,4 Yrs,16000,117500,133500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Science,BCA,3 Yrs,16000,107500,123500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Science,B.Sc Food Technology,3 Yrs,16000,85000,101000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Science,B.Sc Animation & Gaming,3 Yrs,16000,80000,96000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Pharmacy,B.Pharmacy,4 Yrs,16000,117500,133500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Pharmacy,Pharm.D,6 Yrs,16000,155000,171000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Pharmacy,M.Pharmacy,2 Yrs,16000,110000,126000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Law,BBA-LLB,5 Yrs,16000,87500,103500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Arts,BA Economics with IAS exam orientation,3 Yrs,16000,85000,101000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),Commerce,B.Com (Hons) with ACCA/CMA/EA,3 Yrs,16000,80000,96000,semester,2026-27,S01,"Plus Rs 17,500 per semester for ACCA/CMA/EA"
+Vijayawada (Vaddeswaram),PG,M.Tech CSE (AI&DS / Cyber Security / Digital Forensic),2 Yrs,16000,80000,96000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),PG,M.Tech Civil (Construction Technology & Management),2 Yrs,16000,72500,88500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),PG,M.Tech ECE (VLSI / IoT),2 Yrs,16000,70000,86000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),PG,M.Tech EEE / M.Tech ME (Thermal),2 Yrs,16000,62500,78500,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),PG,MCA,2 Yrs,16000,125000,141000,semester,2026-27,S01,
+Vijayawada (Vaddeswaram),PG,M.Sc Chemistry,2 Yrs,16000,45000,61000,semester,2026-27,S01,
+Hyderabad - Aziz Nagar,UG,B.Tech CSE,4 Yrs,16000,110000,126000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Aziz Nagar,UG,B.Tech AI & Data Science,4 Yrs,16000,110000,126000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Aziz Nagar,UG,B.Tech ECE,4 Yrs,16000,95000,111000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Aziz Nagar,UG,BCA,3 Yrs,16000,110000,126000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Aziz Nagar,UG,B.Tech CSE (Lateral Entry),3 Yrs,16000,100000,116000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Aziz Nagar,UG,B.Tech AI & DS (Lateral Entry),3 Yrs,16000,97000,113000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Aziz Nagar,UG,B.Tech ECE (Lateral Entry),3 Yrs,16000,90400,106400,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech CSE,4 Yrs,16000,110000,126000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech AI & Data Science,4 Yrs,16000,110000,126000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech CS & IT,4 Yrs,16000,100000,116000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech ECE,4 Yrs,16000,95000,111000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech CSE (Lateral Entry),3 Yrs,16000,100000,116000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech AI & DS (Lateral Entry),3 Yrs,16000,100000,116000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech ECE (Lateral Entry),3 Yrs,16000,90000,106000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - Bowrampet,UG,B.Tech CS & IT (Lateral Entry),3 Yrs,16000,95000,111000,trimester (3 terms/yr),2026-27,S01,
+Hyderabad - KLH Global Business School,Management,BBA (Marketing/HR/Finance/Digital Marketing/Business Analytics),3 Yrs,16000,125000,141000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,BBA Global Finance (CMA/ACCA),3 Yrs,16000,135000,151000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,BBA Fintech/LSCM/Business Analytics,3 Yrs,16000,135000,151000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,B.Com (Hons) ACCA/CMA/EA,3 Yrs,16000,105000,121000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,B.Sc Animation & Gaming,3 Yrs,16000,105000,121000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,MBA (Marketing/HR/Finance/Digital Marketing/Business Analytics),2 Yrs,16000,225000,241000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,MBA Fintech,2 Yrs,16000,325000,341000,semester,2026-27,S01,
+Hyderabad - KLH Global Business School,Management,MBA Global Program,2 Yrs,16000,300000,316000,semester,2026-27,S01,

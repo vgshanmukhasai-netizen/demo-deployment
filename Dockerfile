@@ -5,7 +5,7 @@
 FROM python:3.12-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /srv
-COPY app/requirements.txt .
+COPY app/requirements-aws.txt ./requirements.txt
 RUN pip install --prefix=/install -r requirements.txt && \
     python -c "import urllib.request; urllib.request.urlretrieve('https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem', '/srv/global-bundle.pem')"
 

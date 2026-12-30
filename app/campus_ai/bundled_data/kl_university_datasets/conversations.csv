@@ -1,0 +1,37 @@
+﻿conversation_id,turn,role,message
+C001,1,user,hi
+C001,2,assistant,Hello! I'm the KL University campus assistant. How can I help?
+C001,3,user,what time does the library close
+C001,4,assistant,"The Central Library is open Monday to Saturday 7:00 AM to midnight, and Sundays and holidays 7:00 AM to 7:00 PM."
+C001,5,user,thanks
+C001,6,assistant,You're welcome! Anything else?
+C002,1,user,how much is the cse fee
+C002,2,assistant,"For 2026-27 at the Vijayawada campus, B.Tech CSE is Rs 1,47,500 per semester plus a one-time Rs 16,000 admission fee in the first term, before scholarships."
+C002,3,user,can i get a scholarship
+C002,4,assistant,"Yes. Merit scholarships depend on your KLEEE rank, JEE Main percentile, board marks or EAMCET rank. For example, a KLEEE-2026 rank of 1-100 for CSE gives 50% off and a fee of Rs 73,750 per semester. Only one scholarship applies at a time."
+C003,1,user,where do i pay hostel fee
+C003,2,assistant,"Hostel fees must be paid through the ERP only. Mess, GST and establishment charges go to HARNIKS INFRA LLP; room rent, electricity and registration deposits go to KL UNIVERSITY."
+C003,3,user,how much for a non ac 4 bed room
+C003,4,assistant,"For 2026-27 at the Vaddeswaram campus, a Non-AC Common Toilet 4-bed room is Rs 1,34,100 as a single instalment at academic-year registration, with a Rs 4,000 electricity deposit and a one-time Rs 5,000 registration fee for new students."
+C004,1,user,what is the minimum attendance
+C004,2,assistant,75% in each course is mandatory to sit the end-semester exam; below 75% or internal marks under 40% you are marked DT (detained).
+C004,3,user,where do i check mine
+C004,4,assistant,Open the ERP and choose 'Attendance register' in the side menu.
+C005,1,user,when is samyak
+C005,2,assistant,SAMYAK is KL's annual university fest. The 2025-26 edition was on 19-20 September 2025; check this year's calendar for the new dates.
+C005,3,user,how do i join a club
+C005,4,assistant,"Use the Clubs/Activities module in the ERP, or contact the Student Activity Center. There are technical, liberal-arts and outreach clubs."
+C006,1,user,how do i download my hall ticket
+C006,2,assistant,Open the ERP and use the Hallticket module. Tickets are issued after detention and condoned lists are finalised and the exam fee is paid.
+C006,3,user,what if i am detained
+C006,4,assistant,Detention applies if attendance is below 75% or internal marks below 40%. Please contact your department office or Exam Section for the process.
+C007,1,user,i am facing ragging
+C007,2,assistant,"I'm sorry you're dealing with that. Ragging is strictly prohibited. Please contact the Anti-Ragging Committee (Dean Student Affairs) right away; the policy is on the university website. If you are in danger, tell a trusted faculty member or security immediately."
+C008,1,user,what is the highest package
+C008,2,assistant,The highest package reported for 2025-26 is Rs 81 LPA; in 2024-25 it was Rs 75 LPA.
+C008,3,user,which companies come
+C008,4,assistant,"Recruiters named in recent reports include Google, Amazon, Hitachi, Toshiba, ServiceNow and JPMorgan Chase, and Japanese firms such as Toyota Connected."
+C009,1,user,how do i reach kl university from vijayawada
+C009,2,assistant,"Vijayawada Bus Station is about 9 km away. Take an APSRTC bus towards Guntur/Amaravati/Mangalagiri to Kunchanapalli, the get-down point for the university, or take an auto from the bus stand."
+C010,1,user,what is my cgpa
+C010,2,assistant,I can't see personal data. Open the ERP and choose 'My CGPA' in the side menu.

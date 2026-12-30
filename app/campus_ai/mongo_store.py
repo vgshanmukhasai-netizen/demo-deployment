@@ -35,8 +35,11 @@ from pymongo.errors import PyMongoError
 from .platform_db import (
     SCHEDULE_SECONDS,
     PlatformDB,
+    create_sso_assertion,
+    default_credential,
     sha256_hex,
     utc_iso,
+    verify_sso_assertion,
 )
 
 log = logging.getLogger(__name__)
@@ -84,11 +87,19 @@ class MongoBackedPlatformDB:
         self._challenges = self.wal._challenges
         self.snapshot_file = wal_db_path.parent / "mongodb_durable_snapshot.json"
 
+        default_mongo_uri = (
+            "mongomock://serverless"
+            if (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+            else "mongodb://127.0.0.1:27017"
+        )
         self.mongodb_uri = (
             mongodb_uri
             if mongodb_uri is not None
-            else os.environ.get("MONGODB_URI", "mongodb://127.0.0.1:27017")
+            else os.environ.get("MONGODB_URI", default_mongo_uri)
         ).strip()
+        self._session_secret = default_credential(
+            "CAMPUS_AI_SSO_SECRET", "campus-ai-local-sso-dev-secret-change-me"
+        )
         self.db_name = (
             db_name if db_name is not None else os.environ.get("MONGODB_DB_NAME", "campus_ai")
         ).strip() or "campus_ai"
@@ -527,9 +538,21 @@ class MongoBackedPlatformDB:
         profile: dict[str, Any],
         ttl_seconds: int = 8 * 3600,
     ) -> str:
-        raw_token = secrets.token_urlsafe(32)
-        thash = sha256_hex(raw_token)
         exp = time.time() + ttl_seconds
+        raw_token = create_sso_assertion(
+            {
+                "jti": secrets.token_hex(8),
+                "user_id": user_id,
+                "tenant_id": tenant_id,
+                "external_id": external_id,
+                "role": role,
+                "auth_method": auth_method,
+                "profile": profile,
+                "exp": exp,
+            },
+            self._session_secret,
+        )
+        thash = sha256_hex(raw_token)
         exp_dt = dt.datetime.fromtimestamp(exp, tz=dt.timezone.utc)
         doc = {
             "token_hash": thash,
@@ -553,18 +576,54 @@ class MongoBackedPlatformDB:
         thash = sha256_hex(raw_token)
         with self._lock:
             doc = self._db.sessions.find_one({"token_hash": thash})
-            if not doc:
-                return None
-            if float(doc["expires_at"]) < time.time():
-                self._db.sessions.delete_one({"token_hash": thash})
-                return None
-            return _strip_mongo_id(doc)
+            if doc:
+                if doc.get("revoked"):
+                    return None
+                if float(doc["expires_at"]) < time.time():
+                    self._db.sessions.delete_one({"token_hash": thash})
+                    return None
+                return _strip_mongo_id(doc)
+
+            # Multi-instance serverless fallback when embedded engine is active
+            if not self.live_mongodb_connected:
+                claims = verify_sso_assertion(raw_token, self._session_secret)
+                if claims and "tenant_id" in claims and "external_id" in claims and "role" in claims:
+                    exp = float(claims.get("exp", 0))
+                    if exp >= time.time():
+                        rehydrated = {
+                            "token_hash": thash,
+                            "user_id": int(claims.get("user_id", 1)),
+                            "tenant_id": str(claims["tenant_id"]),
+                            "external_id": str(claims["external_id"]),
+                            "role": str(claims["role"]),
+                            "auth_method": str(claims.get("auth_method", "sso_token")),
+                            "profile": dict(claims.get("prof") or claims.get("profile") or {}),
+                            "expires_at": exp,
+                            "expires_at_dt": dt.datetime.fromtimestamp(exp, tz=dt.timezone.utc),
+                            "created_at": utc_iso(),
+                        }
+                        self._db.sessions.update_one({"token_hash": thash}, {"$set": rehydrated}, upsert=True)
+                        return _strip_mongo_id(rehydrated)
+            return None
 
     def delete_session(self, raw_token: str) -> None:
         if not raw_token:
             return
+        thash = sha256_hex(raw_token)
+        exp = time.time() + 8 * 3600
         with self._lock:
-            self._db.sessions.delete_one({"token_hash": sha256_hex(raw_token)})
+            self._db.sessions.update_one(
+                {"token_hash": thash},
+                {
+                    "$set": {
+                        "token_hash": thash,
+                        "revoked": True,
+                        "expires_at": exp,
+                        "expires_at_dt": dt.datetime.fromtimestamp(exp, tz=dt.timezone.utc),
+                    }
+                },
+                upsert=True,
+            )
 
     # -------------------------------------------------------- ERP connectors
     def ensure_connector(self, tenant_id: str, erp_name: str, schedule_interval: str = "6h") -> None:

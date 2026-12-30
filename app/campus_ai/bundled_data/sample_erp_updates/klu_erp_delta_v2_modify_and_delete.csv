@@ -1,0 +1,4 @@
+doc_id,category,question,answer,source_id,_deleted
+ERP-SYNC-2026-01,exams,When is the 2026 Summer Supplementary Exam registration?,"UPDATED CIRCULAR: The 2026 Summer Supplementary Exam registration deadline has been extended to 30 May 2026 without late fee in the ERP Exam Section module.",S04,false
+ERP-SYNC-2026-02,placements,When is the GenAI & Cloud Engineering Campus Hiring Drive?,"The GenAI & Cloud Engineering Campus Hiring Drive is scheduled for 10-12 August 2026. Eligible students must opt in via ERP Career Choice.",S13,false
+ERP-SYNC-2026-03,hostel,What are the updated study-hour timings in campus hostels?,"Outdated notice removed.",S02,true

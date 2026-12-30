@@ -1,0 +1,16 @@
+[project]
+name = "campus-ai"
+version = "2.0.0"
+description = "CAMPUS AI - Multi-University AI ERP Assistant Platform"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn==0.34.0",
+    "pydantic==2.10.4",
+    "numpy==2.2.1",
+    "pymongo[srv]==4.10.1",
+    "mongomock==4.3.0",
+]
+
+[tool.vercel]
+entrypoint = "campus_ai.api:app"

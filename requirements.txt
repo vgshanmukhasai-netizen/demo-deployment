@@ -1,0 +1,6 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+numpy==2.2.1
+pymongo[srv]==4.10.1
+mongomock==4.3.0

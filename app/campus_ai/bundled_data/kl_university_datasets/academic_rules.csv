@@ -1,0 +1,18 @@
+﻿topic,rule,source_id,confidence
+attendance,Minimum 75% attendance in theory and practical classes is mandatory to be eligible for the end-semester examination,S10,high
+attendance,Students short of internal marks (below 40%) or attendance (below 75%) are marked DT (Detained),S09,high
+attendance_marks,"For most programmes, attendance marks: 85-88% = 1, 89-91% = 2, 92-94% = 3, 95-97% = 4, 98-100% = 5; below 85% earns 0 marks even with condonation",S08,high
+attendance_marks,"For BBA-LLB and LLB: 70-80% = 1, 81-85% = 2, 86-90% = 3, 91-95% = 4, 96-100% = 5; below 70% earns 0",S08,high
+result_codes,DT = detained; NA = student eligible but did not apply for semester-end exams; NR = not registered for that course,S09,high
+system,"KL operates a semester pattern with two semesters per academic year plus an optional summer semester; some programmes (1st-year UG engineering, AI&ML, VLSI, Hyderabad campuses, many PG/MHS) run a trimester pattern",S10,medium
+governance,The Academic Council is the highest academic body and approves academic regulations and calendars,S10,high
+exam_cycle,"Typical odd-semester cycle (2025-26): Sem-In-1 theory exams early September, In-Sem 2 theory exams mid-November, lab internal exams in October, end-semester exams after hall tickets are issued",S04,high
+exam_fee,End-semester exam fee must be paid before the notified last date (1 Nov in 2025-26) to avoid a late-payment penalty,S04,medium
+hall_ticket,Detention and condoned-student lists are finalised and end-semester hall tickets issued around mid-November (13 Nov 2025 in 2025-26); hall tickets are in the ERP Hallticket module,S04,medium
+registration,Academic registration for each semester is done online (ERP Academic Registration); add/drop/alter registration closes about three weeks after classes begin,S04,high
+immersive_learning,Social Immersive Learning proofs must be uploaded in the ERP before the notified last date,S04,high
+counselling,Each student is allocated a counsellor; counselling reports are kept in the ERP Counselling Diary; extra counselling for slow learners and backlog students,S04,high
+feedback,Students give preliminary and closure feedback on academic quality and teaching-learning process each semester (ERP Feedback module),S04,high
+scholarship_retention,Merit scholarships continue from 2nd year only without backlogs and with the minimum CGPA stated for the programme,S01,high
+laptop,Students are expected to have a laptop meeting the university's specification,S01,high
+calendars,Official 2026-27 academic calendar PDFs are listed at kluniversity.in/site/acadcal.htm for each year and programme,S03,high

@@ -1,0 +1,13 @@
+﻿topic,detail,source_id,confidence
+hostels,"Vaddeswaram campus hostels, Lotus Hostel and Nilagiri Hostel are listed on the 2026-27 fee page",S02,high
+payment,"All hostel fees must be paid through the ERP (Hostel Management / Fee Payments); mess, GST and establishment charges are paid to HARNIKS INFRA LLP; room rent, electricity, registration and caution deposits are paid to KL UNIVERSITY",S02,high
+application,Hostel application forms are available at the Help Desk or can be downloaded from kluniversity.in (separate Boys and Girls forms),S02,high
+allotment,Rooms are allotted on a first-come-first-served basis and subject to availability,S02,high
+electricity,Electricity is charged extra via prepaid meters and adjusted against the electricity deposit,S02,high
+instalments,"Fee can be paid as a single instalment at academic-year registration, or as per-semester / per-trisemester instalments",S02,high
+room_types,"Non-AC and AC rooms with common or attached toilets in 1-, 2-, 3- and 4-bed options; AC Deluxe, Super Deluxe and (Lotus) Premium/Grand/Suite/Executive categories",S02,high
+wifi_timings,Hostel Wi-Fi: full day on Sundays and holidays; other days 4:00-8:00 AM and 2:00 PM to midnight (International Relations hostel page),S23,medium
+amenities,"R.O. purified water, indoor games such as chess and table tennis, television in the mess at fixed timings",S23,medium
+damages,Students bear the cost of repair or replacement for hostel property they damage or lose,S23,medium
+rules,Hostel rules and regulations PDF: https://www.kluniversity.in/pdfs/hrules.pdf; the university may amend rules without prior notice,S19,medium
+erp_module,ERP side menu has a Hostel Management module,S28,medium

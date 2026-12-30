@@ -1,0 +1,3223 @@
+﻿text,intent
+i want to know sports events at kl university,events_clubs
+"hey, women helpline",grievance_support
+could you help me with how many books can i borrow please,library
+kluniversity: grievance form,grievance_support
+quick question: hostel room types please,hostel
+could you help me with hostel rules,hostel
+could you help me with fee payment last date?,fees
+could you help me with upcoming events,events_clubs
+i want to know about kl university?,about_university
+kluniversity: nss ncc please,events_clubs
+admission fee amount at kl university,fees
+kluniversity: nearest airport?,transport
+i want to know how to pay fees?,fees
+"hey, semester fee?",fees
+highest package?,placements
+mba fees,fees
+admissions phone number at kl university,contact
+could you help me with i want to file a complaint?,grievance_support
+could you help me with how to reach campus at kl university,transport
+i want to know library timings?,library
+kluniversity: download hall ticket from erp at kl university,erp_help
+"hey, bus pass fee?",transport
+could you help me with samyak fest at kl university,events_clubs
+quick question: what is trimester at kl university,academics_rules
+"hey, view timetable erp",erp_help
+"hey, mental health support at kl university",grievance_support
+i want to know grievance form,grievance_support
+quick question: how to keep scholarship?,scholarships
+quick question: hostel rules please,hostel
+could you help me with fee for ece?,fees
+kluniversity: attendance marks please,academics_rules
+can you tell me mess fee?,hostel
+"hey, fee for ece at kl university",fees
+could you help me with renew library book please,library
+i want to know hackathon details at kl university,events_clubs
+"hey, exam fee last date",exams
+"hey, semester fee please",fees
+can you tell me electricity charges in hostel please,hostel
+quick question: how many books can i borrow at kl university,library
+i want to know nearest airport at kl university,transport
+can you tell me e-resources access please,library
+quick question: in sem exam dates please,exams
+can you tell me hostel fee,hostel
+quick question: fee structure 2026-27,fees
+"hey, who handles discipline",grievance_support
+please academic calendar at kl university,academic_calendar
+i want to know admission fee amount at kl university,fees
+"hey, lotus hostel fee please",hostel
+i want to know view timetable erp please,erp_help
+kluniversity: backlog rules,academics_rules
+quick question: exam fee last date,exams
+"hey, how to apply for hostel?",hostel
+could you help me with hostel rules at kl university,hostel
+"hey, kleee rank scholarship?",scholarships
+kluniversity: average package?,placements
+can you tell me sports events please,events_clubs
+i want to know report an issue,grievance_support
+could you help me with academic calendar,academic_calendar
+fee for ece?,fees
+kluniversity: hostel rules at kl university,hostel
+klee exam dates,admissions
+kluniversity: nearest railway station at kl university,transport
+can you tell me fee payment last date at kl university,fees
+erp counselling diary,erp_help
+kluniversity: upcoming events?,events_clubs
+could you help me with admission process,admissions
+sports scholarship?,scholarships
+quick question: download hall ticket from erp please,erp_help
+"hey, results date please",exams
+quick question: contact the university at kl university,contact
+please how many campuses,about_university
+"hey, contact the university please",contact
+can you tell me how to reach campus,transport
+please grading system,academics_rules
+can you tell me admission process please,admissions
+quick question: documents for admission please,admissions
+i want to know which companies visit,placements
+please bus routes?,transport
+thanks a lot,goodbye
+please minimum attendance,academics_rules
+i want to know check cgpa in erp,erp_help
+"hey, placement training",placements
+i want to know nirf rank,about_university
+could you help me with backlog rules?,academics_rules
+please library fine at kl university,library
+quick question: sports events at kl university,events_clubs
+fee payment last date?,fees
+could you help me with ragging complaint at kl university,grievance_support
+could you help me with average package,placements
+please where is my attendance in erp please,erp_help
+i want to know campus size please,about_university
+i want to know previous question papers at kl university,library
+"hey, eligibility for admission please",admissions
+can you tell me upcoming events please,events_clubs
+please fee for ece,fees
+kluniversity: erp login problem?,erp_help
+please women helpline please,grievance_support
+i want to know how to reach campus,transport
+"hey, admission fee amount at kl university",fees
+please college bus?,transport
+could you help me with campus size please,about_university
+quick question: hostel room types at kl university,hostel
+please placement statistics please,placements
+can you tell me when are the exams,exams
+i want to know women helpline,grievance_support
+quick question: grading system at kl university,academics_rules
+i want to know check cgpa in erp?,erp_help
+please kleee rank scholarship?,scholarships
+kluniversity: documents for admission please,admissions
+quick question: semester pattern,academics_rules
+i want to know pay fee in erp,erp_help
+kluniversity: erp login problem at kl university,erp_help
+could you help me with what is DT detained please,academics_rules
+quick question: hostel fee?,hostel
+kluniversity: revaluation,exams
+i want to know how many books can i borrow please,library
+kluniversity: mental health support?,grievance_support
+when do classes start,academic_calendar
+please fee payment last date please,fees
+i want to know electricity charges in hostel,hostel
+academic calendar,academic_calendar
+international placements at kl university,placements
+kluniversity: renew library book please,library
+can you tell me which companies visit please,placements
+i want to know backlog rules please,academics_rules
+"hey, hostel room types?",hostel
+quick question: hostel wifi timings at kl university,hostel
+can you tell me library timings?,library
+how to apply for btech,admissions
+thank you that is all,goodbye
+please exam timetable,exams
+i want to know admission fee amount?,fees
+please sports scholarship,scholarships
+kluniversity: about kl university please,about_university
+can you tell me fee payment last date?,fees
+quick question: in sem exam dates,exams
+could you help me with in sem exam dates?,exams
+can you tell me how to pay fees please,fees
+"hey, fee payment last date please",fees
+quick question: apply for mba?,admissions
+could you help me with how to use erp at kl university,erp_help
+can you tell me bus pass fee at kl university,transport
+quick question: campus address at kl university,contact
+please contact the university?,contact
+kluniversity: admission process at kl university,admissions
+bus pass fee?,transport
+placement training please,placements
+i want to know backlog rules at kl university,academics_rules
+quick question: admission process,admissions
+i want to know sc st scholarship,scholarships
+kluniversity: sports scholarship,scholarships
+can you tell me fee payment last date please,fees
+i want to know i want to file a complaint?,grievance_support
+can you tell me view timetable erp please,erp_help
+can you tell me application fee,admissions
+could you help me with renew library book?,library
+i want to know admissions phone number,contact
+kluniversity: how many campuses please,about_university
+could you help me with international placements at kl university,placements
+please how to keep scholarship?,scholarships
+i want to know bus routes please,transport
+quick question: what is trimester,academics_rules
+can you tell me grievance form at kl university,grievance_support
+i want to know attendance marks?,academics_rules
+can you tell me admissions email?,contact
+could you help me with lotus hostel fee?,hostel
+kluniversity: lotus hostel fee please,hostel
+i want to know digital library remote access?,library
+i want to know how to pay fees,fees
+kluniversity: holidays list please,academic_calendar
+"hey, tuition fee for cse at kl university",fees
+about kl university,about_university
+could you help me with i want to file a complaint at kl university,grievance_support
+could you help me with international placements please,placements
+could you help me with women helpline at kl university,grievance_support
+kluniversity: sports scholarship please,scholarships
+can you tell me how to keep scholarship at kl university,scholarships
+library timings please,library
+view timetable erp please,erp_help
+could you help me with report an issue,grievance_support
+"hey, apply for mba",admissions
+"hey, in sem exam dates please",exams
+i want to know electricity charges in hostel please,hostel
+please apply for mba please,admissions
+quick question: semester pattern at kl university,academics_rules
+"hey, international placements?",placements
+thanks goodbye,goodbye
+i want to know admission process,admissions
+average package,placements
+grievance form,grievance_support
+could you help me with mba fees please,fees
+hackathon details at kl university,events_clubs
+quick question: how many campuses,about_university
+"hey, check cgpa in erp",erp_help
+kluniversity: tuition fee for cse,fees
+"hey, how to apply for btech please",admissions
+"hey, add drop last date?",academic_calendar
+please hostel room types,hostel
+i want to know exam timetable at kl university,exams
+i want to know mba fees,fees
+please which companies visit?,placements
+can you tell me previous question papers,library
+kluniversity: admissions phone number at kl university,contact
+can you tell me hostel wifi timings,hostel
+please hall ticket download,exams
+quick question: hall ticket download,exams
+please previous question papers?,library
+can you tell me how to keep scholarship?,scholarships
+please nss ncc at kl university,events_clubs
+"hey, admissions email please",contact
+mess fee,hostel
+apply for mba please,admissions
+can you tell me hostel room types please,hostel
+quick question: average package please,placements
+kluniversity: placement training,placements
+quick question: sc st scholarship at kl university,scholarships
+can you tell me highest package please,placements
+sc st scholarship at kl university,scholarships
+quick question: about kl university at kl university,about_university
+mental health support,grievance_support
+"hey, departments list",about_university
+apply for mba?,admissions
+could you help me with grading system?,academics_rules
+admissions phone number please,contact
+can you tell me nirf rank,about_university
+could you help me with nss ncc?,events_clubs
+can you tell me naac accreditation at kl university,about_university
+please download hall ticket from erp at kl university,erp_help
+kluniversity: holidays list at kl university,academic_calendar
+"hey, pay fee in erp at kl university",erp_help
+quick question: e-resources access please,library
+could you help me with women helpline,grievance_support
+"hey, exam fee last date please",exams
+"hey, klee exam dates please",admissions
+can you tell me eligibility for admission?,admissions
+can you tell me scholarship details?,scholarships
+i want to know tuition fee for cse,fees
+"hey, check cgpa in erp please",erp_help
+kluniversity: campus size please,about_university
+kluniversity: eligibility for admission,admissions
+please semester pattern at kl university,academics_rules
+quick question: samyak fest?,events_clubs
+i want to know how to join a club?,events_clubs
+samyak fest?,events_clubs
+kluniversity: tuition fee for cse?,fees
+"hey, how to pay fees?",fees
+quick question: placement training?,placements
+can you tell me attendance marks?,academics_rules
+"hey, check cgpa in erp at kl university",erp_help
+report an issue?,grievance_support
+quick question: how to use erp at kl university,erp_help
+could you help me with exam timetable,exams
+kluniversity: ragging complaint please,grievance_support
+kluniversity: hostel wifi timings,hostel
+quick question: add drop last date please,academic_calendar
+"hey, sports scholarship at kl university",scholarships
+i want to know fee structure 2026-27 please,fees
+digital library remote access?,library
+could you help me with departments list at kl university,about_university
+"hey, where is my attendance in erp",erp_help
+"hey, college bus at kl university",transport
+i want to know electricity charges in hostel at kl university,hostel
+please digital library remote access at kl university,library
+good evening,greeting
+kluniversity: highest package,placements
+can you tell me lotus hostel fee?,hostel
+please lateral entry details?,admissions
+please sc st scholarship,scholarships
+i want to know lotus hostel fee at kl university,hostel
+can you tell me college bus,transport
+i want to know mba fees please,fees
+quick question: how to apply for hostel please,hostel
+quick question: view timetable erp please,erp_help
+kluniversity: how to keep scholarship please,scholarships
+i want to know library timings at kl university,library
+i want to know lateral entry details please,admissions
+i want to know nearest airport please,transport
+please bus routes please,transport
+could you help me with semester pattern,academics_rules
+hostel wifi timings please,hostel
+quick question: women helpline,grievance_support
+"hey, how to join a club at kl university",events_clubs
+quick question: bus pass fee,transport
+kluniversity: placement training please,placements
+could you help me with cgpa needed for scholarship at kl university,scholarships
+please sc st scholarship?,scholarships
+i want to know how to use erp at kl university,erp_help
+"hey, how to apply for btech at kl university",admissions
+"hey, results date at kl university",exams
+please ragging complaint,grievance_support
+can you tell me fee structure 2026-27 at kl university,fees
+quick question: departments list?,about_university
+can you tell me how to join a club please,events_clubs
+klee exam dates please,admissions
+erp counselling diary please,erp_help
+documents for admission at kl university,admissions
+"hey, revaluation?",exams
+please erp login problem at kl university,erp_help
+please check cgpa in erp?,erp_help
+can you tell me check cgpa in erp,erp_help
+quick question: sports scholarship at kl university,scholarships
+report an issue at kl university,grievance_support
+quick question: grievance form at kl university,grievance_support
+please placement training,placements
+can you tell me digital library remote access,library
+exam timetable,exams
+kluniversity: about kl university,about_university
+please when do classes start?,academic_calendar
+please add drop last date?,academic_calendar
+can you tell me women helpline at kl university,grievance_support
+i want to know how to use erp,erp_help
+"hey, mental health support please",grievance_support
+i want to know academic calendar?,academic_calendar
+"hey, how many books can i borrow",library
+"hey, sports scholarship?",scholarships
+which companies visit?,placements
+quick question: upcoming events,events_clubs
+quick question: hostel fee,hostel
+"hey, hostel fee please",hostel
+could you help me with electricity charges in hostel please,hostel
+"hey, when do classes start please",academic_calendar
+i want to know registration dates?,academic_calendar
+"hey, about kl university at kl university",about_university
+what is DT detained?,academics_rules
+quick question: how to apply for hostel?,hostel
+please hostel rules,hostel
+please academic calendar?,academic_calendar
+could you help me with registration dates,academic_calendar
+kluniversity: hostel wifi timings?,hostel
+please when do classes start,academic_calendar
+"hey, e-resources access",library
+kluniversity: grading system please,academics_rules
+"hey, scholarship details at kl university",scholarships
+hey there?,greeting
+"hey, nearest airport please",transport
+upcoming events please,events_clubs
+please fee payment last date at kl university,fees
+could you help me with how to apply for hostel,hostel
+placement training?,placements
+quick question: how to use erp please,erp_help
+please academic calendar,academic_calendar
+grading system at kl university,academics_rules
+previous question papers,library
+admission process at kl university,admissions
+please admission fee amount please,fees
+please klee exam dates please,admissions
+please scholarship details please,scholarships
+bus routes,transport
+"hey, how to apply for hostel at kl university",hostel
+kluniversity: ragging complaint?,grievance_support
+kluniversity: hall ticket download?,exams
+please electricity charges in hostel,hostel
+can you tell me how many campuses?,about_university
+can you tell me revaluation?,exams
+can you tell me hostel room types?,hostel
+quick question: hall ticket download?,exams
+please i want to file a complaint?,grievance_support
+quick question: placement statistics,placements
+quick question: hostel rules at kl university,hostel
+please admission fee amount?,fees
+can you tell me mba fees please,fees
+"hey, departments list please",about_university
+kluniversity: erp counselling diary?,erp_help
+"hey, academic calendar at kl university",academic_calendar
+could you help me with documents for admission,admissions
+"hey, exam timetable",exams
+kluniversity: grievance form at kl university,grievance_support
+please mental health support please,grievance_support
+could you help me with kleee rank scholarship please,scholarships
+can you tell me who handles discipline please,grievance_support
+"hey, what is DT detained at kl university",academics_rules
+kluniversity: nss ncc at kl university,events_clubs
+can you tell me cgpa needed for scholarship?,scholarships
+kluniversity: grading system at kl university,academics_rules
+"hey, samyak fest",events_clubs
+could you help me with mess fee please,hostel
+download hall ticket from erp at kl university,erp_help
+quick question: how to join a club,events_clubs
+"hey, hostel rules?",hostel
+could you help me with admission fee amount?,fees
+"hey, fee structure 2026-27 please",fees
+can you tell me semester pattern at kl university,academics_rules
+departments list at kl university,about_university
+kluniversity: exam fee last date please,exams
+can you tell me exam fee last date at kl university,exams
+naac accreditation please,about_university
+please klee exam dates,admissions
+"hey, hostel wifi timings",hostel
+pay fee in erp,erp_help
+can you tell me which courses are offered please,admissions
+please sports events,events_clubs
+i want to know what is trimester,academics_rules
+can you tell me library fine,library
+could you help me with admissions phone number at kl university,contact
+can you tell me erp login problem at kl university,erp_help
+can you tell me naac accreditation?,about_university
+hostel room types,hostel
+could you help me with nirf rank at kl university,about_university
+quick question: admissions phone number please,contact
+can you tell me attendance marks at kl university,academics_rules
+could you help me with eligibility for admission please,admissions
+"hey, e-resources access at kl university",library
+can you tell me sc st scholarship at kl university,scholarships
+holidays list at kl university,academic_calendar
+"hey, hostel wifi timings at kl university",hostel
+quick question: ragging complaint?,grievance_support
+kluniversity: erp counselling diary,erp_help
+kluniversity: how to keep scholarship,scholarships
+can you tell me scholarship details,scholarships
+how to keep scholarship please,scholarships
+can you tell me fee structure 2026-27,fees
+kluniversity: college bus?,transport
+i want to know campus address at kl university,contact
+grading system please,academics_rules
+quick question: digital library remote access at kl university,library
+i want to know what is DT detained?,academics_rules
+could you help me with women helpline?,grievance_support
+"hey, fee structure 2026-27",fees
+quick question: bus routes,transport
+please bus routes,transport
+can you tell me highest package?,placements
+kluniversity: exam fee last date?,exams
+i want to know hostel wifi timings,hostel
+can you tell me hostel wifi timings?,hostel
+could you help me with grievance form,grievance_support
+could you help me with admissions phone number,contact
+quick question: holidays list please,academic_calendar
+"hey, semester pattern",academics_rules
+quick question: pay fee in erp?,erp_help
+please attendance marks at kl university,academics_rules
+please revaluation,exams
+i want to know report an issue?,grievance_support
+i want to know how to apply for btech please,admissions
+kluniversity: in sem exam dates at kl university,exams
+when are the exams,exams
+quick question: sc st scholarship,scholarships
+can you tell me pay fee in erp?,erp_help
+could you help me with grading system at kl university,academics_rules
+could you help me with nirf rank?,about_university
+can you tell me which courses are offered at kl university,admissions
+quick question: departments list please,about_university
+i want to know how to reach campus?,transport
+quick question: academic calendar at kl university,academic_calendar
+quick question: hostel fee at kl university,hostel
+placement training at kl university,placements
+please grievance form?,grievance_support
+quick question: check cgpa in erp?,erp_help
+can you tell me where is my attendance in erp?,erp_help
+i want to know lateral entry details?,admissions
+please nss ncc,events_clubs
+i want to know how to pay fees at kl university,fees
+quick question: klee exam dates?,admissions
+could you help me with hostel rules?,hostel
+can you tell me e-resources access at kl university,library
+could you help me with i want to file a complaint please,grievance_support
+campus address please,contact
+please exam timetable please,exams
+where is my attendance in erp?,erp_help
+i want to know placement training please,placements
+i want to know how to keep scholarship please,scholarships
+please erp counselling diary,erp_help
+can you tell me fee for ece?,fees
+"hey, which courses are offered please",admissions
+hall ticket download at kl university,exams
+quick question: lotus hostel fee,hostel
+kluniversity: nearest railway station,transport
+could you help me with erp counselling diary,erp_help
+quick question: average package?,placements
+can you tell me admissions email please,contact
+i want to know admissions email at kl university,contact
+can you tell me tuition fee for cse please,fees
+cgpa needed for scholarship?,scholarships
+quick question: admissions email?,contact
+kluniversity: attendance marks at kl university,academics_rules
+please pay fee in erp please,erp_help
+women helpline at kl university,grievance_support
+could you help me with bus routes,transport
+kluniversity: library timings at kl university,library
+please fee for ece please,fees
+i want to know hall ticket download,exams
+sc st scholarship,scholarships
+"hey, nirf rank at kl university",about_university
+please admissions phone number at kl university,contact
+can you tell me average package please,placements
+"hey, fee payment last date",fees
+"hey, how to reach campus?",transport
+"hey, erp login problem please",erp_help
+could you help me with holidays list,academic_calendar
+add drop last date?,academic_calendar
+kluniversity: in sem exam dates,exams
+i want to know fee for ece?,fees
+please average package at kl university,placements
+college bus,transport
+what is DT detained please,academics_rules
+can you tell me in sem exam dates,exams
+please bus pass fee at kl university,transport
+quick question: erp counselling diary at kl university,erp_help
+can you tell me grading system,academics_rules
+"hey, cgpa needed for scholarship",scholarships
+kluniversity: bus routes?,transport
+please nearest railway station at kl university,transport
+please upcoming events,events_clubs
+can you tell me contact the university please,contact
+who handles discipline?,grievance_support
+kluniversity: admission process please,admissions
+could you help me with e-resources access at kl university,library
+can you tell me admission fee amount at kl university,fees
+please exam timetable at kl university,exams
+can you tell me add drop last date please,academic_calendar
+can you tell me e-resources access,library
+could you help me with how many books can i borrow?,library
+could you help me with eligibility for admission at kl university,admissions
+please nss ncc?,events_clubs
+semester pattern,academics_rules
+can you tell me semester pattern,academics_rules
+quick question: mess fee?,hostel
+where is my attendance in erp please,erp_help
+sports events,events_clubs
+minimum attendance please,academics_rules
+kluniversity: in sem exam dates please,exams
+could you help me with which courses are offered,admissions
+can you tell me what is trimester at kl university,academics_rules
+minimum attendance at kl university,academics_rules
+"hey, minimum attendance please",academics_rules
+can you tell me highest package,placements
+please sports events?,events_clubs
+"hey, fee structure 2026-27 at kl university",fees
+could you help me with kleee rank scholarship?,scholarships
+please tuition fee for cse at kl university,fees
+"hey, campus address please",contact
+hostel fee at kl university,hostel
+can you tell me exam timetable please,exams
+please where is my attendance in erp at kl university,erp_help
+could you help me with which courses are offered please,admissions
+could you help me with how to keep scholarship at kl university,scholarships
+i want to know lotus hostel fee please,hostel
+quick question: who handles discipline,grievance_support
+nearest airport?,transport
+"hey, fee for ece please",fees
+kluniversity: view timetable erp?,erp_help
+tuition fee for cse?,fees
+kluniversity: upcoming events at kl university,events_clubs
+please view timetable erp please,erp_help
+can you tell me results date,exams
+add drop last date at kl university,academic_calendar
+i want to know view timetable erp at kl university,erp_help
+women helpline,grievance_support
+quick question: digital library remote access,library
+quick question: when are the exams?,exams
+could you help me with admission fee amount at kl university,fees
+quick question: admission process?,admissions
+please admissions phone number please,contact
+please which companies visit,placements
+quick question: mental health support,grievance_support
+could you help me with library timings please,library
+can you tell me hostel fee please,hostel
+can you tell me semester pattern?,academics_rules
+can you tell me naac accreditation,about_university
+can you tell me samyak fest at kl university,events_clubs
+"hey, academic calendar?",academic_calendar
+please mental health support?,grievance_support
+please women helpline,grievance_support
+quick question: application fee,admissions
+"hey, contact the university at kl university",contact
+hostel fee?,hostel
+i want to know cgpa needed for scholarship at kl university,scholarships
+can you tell me who handles discipline?,grievance_support
+could you help me with nearest airport please,transport
+kluniversity: when do classes start,academic_calendar
+i want to know library fine?,library
+please exam fee last date please,exams
+i want to know view timetable erp,erp_help
+kluniversity: nearest railway station please,transport
+kluniversity: eligibility for admission?,admissions
+please placement training at kl university,placements
+library fine at kl university,library
+quick question: how many books can i borrow,library
+"hey, international placements at kl university",placements
+i want to know women helpline at kl university,grievance_support
+kluniversity: hostel fee?,hostel
+"hey, i want to file a complaint at kl university",grievance_support
+could you help me with application fee please,admissions
+quick question: how to apply for btech please,admissions
+can you tell me college bus?,transport
+kluniversity: admissions phone number please,contact
+can you tell me grievance form please,grievance_support
+quick question: erp login problem,erp_help
+fee structure 2026-27,fees
+please how to apply for btech,admissions
+can you tell me bus pass fee,transport
+i want to know how to keep scholarship,scholarships
+hostel fee please,hostel
+i want to know results date at kl university,exams
+could you help me with pay fee in erp please,erp_help
+kluniversity: nirf rank?,about_university
+quick question: backlog rules?,academics_rules
+kluniversity: how to apply for hostel?,hostel
+good morning?,greeting
+quick question: fee for ece?,fees
+can you tell me library timings at kl university,library
+quick question: cgpa needed for scholarship please,scholarships
+semester pattern at kl university,academics_rules
+quick question: college bus at kl university,transport
+application fee at kl university,admissions
+could you help me with campus size at kl university,about_university
+could you help me with how to apply for btech please,admissions
+kluniversity: departments list please,about_university
+which companies visit at kl university,placements
+could you help me with how to reach campus?,transport
+can you tell me documents for admission?,admissions
+i want to know holidays list,academic_calendar
+quick question: grading system,academics_rules
+"hey, report an issue please",grievance_support
+semester fee please,fees
+can you tell me sports scholarship please,scholarships
+can you tell me erp counselling diary?,erp_help
+"hey, application fee at kl university",admissions
+please semester fee please,fees
+can you tell me departments list at kl university,about_university
+quick question: results date at kl university,exams
+"hey, library timings please",library
+quick question: women helpline at kl university,grievance_support
+please admission process please,admissions
+i want to know digital library remote access at kl university,library
+i want to know i want to file a complaint at kl university,grievance_support
+please average package,placements
+quick question: attendance marks at kl university,academics_rules
+women helpline please,grievance_support
+i want to know how many books can i borrow?,library
+can you tell me holidays list,academic_calendar
+good evening?,greeting
+"hey, average package?",placements
+could you help me with nirf rank please,about_university
+could you help me with which companies visit,placements
+can you tell me how to apply for btech please,admissions
+kluniversity: placement statistics,placements
+please report an issue please,grievance_support
+please how many books can i borrow at kl university,library
+can you tell me mba fees at kl university,fees
+i want to file a complaint,grievance_support
+i want to know fee payment last date at kl university,fees
+registration dates?,academic_calendar
+could you help me with scholarship details,scholarships
+how many books can i borrow?,library
+kluniversity: minimum attendance?,academics_rules
+sc st scholarship please,scholarships
+can you tell me campus size at kl university,about_university
+quick question: exam timetable,exams
+minimum attendance?,academics_rules
+upcoming events at kl university,events_clubs
+kluniversity: hostel room types please,hostel
+mba fees?,fees
+please backlog rules?,academics_rules
+how many campuses,about_university
+"hey, international placements",placements
+i want to know scholarship details,scholarships
+quick question: campus size please,about_university
+"hey, upcoming events?",events_clubs
+admissions phone number,contact
+could you help me with where is my attendance in erp?,erp_help
+can you tell me report an issue at kl university,grievance_support
+quick question: i want to file a complaint please,grievance_support
+quick question: hostel fee please,hostel
+quick question: ragging complaint at kl university,grievance_support
+i want to know erp counselling diary?,erp_help
+quick question: how to reach campus please,transport
+"hey, nearest airport",transport
+can you tell me how to join a club at kl university,events_clubs
+erp counselling diary?,erp_help
+could you help me with view timetable erp please,erp_help
+i want to know results date please,exams
+about kl university?,about_university
+can you tell me admission process?,admissions
+nss ncc?,events_clubs
+quick question: how to apply for btech,admissions
+"hey, revaluation please",exams
+quick question: apply for mba at kl university,admissions
+quick question: erp counselling diary,erp_help
+please electricity charges in hostel?,hostel
+please which companies visit at kl university,placements
+could you help me with nearest airport,transport
+download hall ticket from erp?,erp_help
+can you tell me holidays list at kl university,academic_calendar
+could you help me with lateral entry details at kl university,admissions
+quick question: what is trimester please,academics_rules
+could you help me with how to apply for hostel at kl university,hostel
+kluniversity: mess fee,hostel
+please registration dates,academic_calendar
+campus address,contact
+which companies visit,placements
+hackathon details?,events_clubs
+"hey, naac accreditation at kl university",about_university
+quick question: electricity charges in hostel at kl university,hostel
+nearest airport please,transport
+can you tell me semester fee please,fees
+i want to know sports scholarship?,scholarships
+can you tell me hostel fee at kl university,hostel
+renew library book at kl university,library
+could you help me with grading system please,academics_rules
+could you help me with how to apply for btech at kl university,admissions
+please renew library book,library
+"hey, when do classes start at kl university",academic_calendar
+i want to know exam fee last date?,exams
+quick question: ragging complaint please,grievance_support
+college bus at kl university,transport
+can you tell me erp counselling diary,erp_help
+i want to know samyak fest,events_clubs
+can you tell me add drop last date,academic_calendar
+quick question: e-resources access at kl university,library
+can you tell me download hall ticket from erp at kl university,erp_help
+could you help me with hostel room types please,hostel
+quick question: campus address please,contact
+holidays list?,academic_calendar
+"hey, hackathon details",events_clubs
+could you help me with lateral entry details,admissions
+"hey, minimum attendance?",academics_rules
+e-resources access please,library
+application fee please,admissions
+could you help me with mental health support?,grievance_support
+admission process,admissions
+i want to know admission process?,admissions
+kleee rank scholarship,scholarships
+i want to know nearest railway station?,transport
+please scholarship details?,scholarships
+quick question: exam timetable?,exams
+quick question: admissions email please,contact
+i want to know nirf rank?,about_university
+"hey, what is trimester?",academics_rules
+i want to know sc st scholarship please,scholarships
+i want to know bus pass fee,transport
+can you tell me nss ncc?,events_clubs
+"hey, which courses are offered at kl university",admissions
+"hey, exam timetable at kl university",exams
+quick question: admission fee amount please,fees
+nearest airport,transport
+semester fee,fees
+can you tell me check cgpa in erp at kl university,erp_help
+quick question: tuition fee for cse at kl university,fees
+i want to know fee structure 2026-27,fees
+kluniversity: attendance marks,academics_rules
+i want to know nearest airport,transport
+could you help me with grievance form?,grievance_support
+"hey, highest package at kl university",placements
+admission fee amount,fees
+"hey, where is my attendance in erp please",erp_help
+could you help me with how to join a club?,events_clubs
+i want to know hackathon details?,events_clubs
+kluniversity: nearest railway station?,transport
+could you help me with sports events at kl university,events_clubs
+could you help me with women helpline please,grievance_support
+hostel rules please,hostel
+i want to know eligibility for admission at kl university,admissions
+please bus pass fee?,transport
+kluniversity: results date,exams
+"hey, library fine?",library
+i want to know highest package please,placements
+please hostel fee?,hostel
+can you tell me who handles discipline at kl university,grievance_support
+can you tell me holidays list?,academic_calendar
+i want to know mess fee,hostel
+can you tell me upcoming events at kl university,events_clubs
+kluniversity: scholarship details please,scholarships
+"hey, how to use erp at kl university",erp_help
+how to reach campus at kl university,transport
+can you tell me hostel room types at kl university,hostel
+kluniversity: how to reach campus,transport
+could you help me with how many campuses at kl university,about_university
+please revaluation?,exams
+i want to know electricity charges in hostel?,hostel
+i want to know semester fee,fees
+i want to file a complaint please,grievance_support
+can you tell me klee exam dates at kl university,admissions
+hello assistant,greeting
+could you help me with erp counselling diary?,erp_help
+quick question: academic calendar,academic_calendar
+kluniversity: average package,placements
+how to keep scholarship,scholarships
+could you help me with library fine please,library
+"hey, what is trimester at kl university",academics_rules
+i want to know documents for admission,admissions
+renew library book please,library
+can you tell me campus size,about_university
+"hey, library timings?",library
+i want to know klee exam dates,admissions
+quick question: campus size at kl university,about_university
+"hey, how to reach campus",transport
+"hey, when do classes start",academic_calendar
+i want to know semester pattern?,academics_rules
+can you tell me results date at kl university,exams
+kluniversity: library timings,library
+can you tell me how to reach campus please,transport
+i want to know exam timetable,exams
+kluniversity: mess fee please,hostel
+i want to know application fee,admissions
+can you tell me grading system please,academics_rules
+"hey, placement training please",placements
+please how to reach campus at kl university,transport
+results date at kl university,exams
+which courses are offered please,admissions
+kluniversity: lateral entry details at kl university,admissions
+kluniversity: library fine?,library
+please campus address at kl university,contact
+quick question: average package at kl university,placements
+i want to know documents for admission please,admissions
+"hey, highest package?",placements
+exam timetable at kl university,exams
+i want to know add drop last date,academic_calendar
+can you tell me ragging complaint,grievance_support
+i want to know semester pattern at kl university,academics_rules
+quick question: nearest railway station please,transport
+please placement training please,placements
+quick question: erp login problem at kl university,erp_help
+"hey, grievance form?",grievance_support
+"hey, i want to file a complaint please",grievance_support
+kluniversity: klee exam dates,admissions
+i want to know nss ncc?,events_clubs
+quick question: which companies visit at kl university,placements
+could you help me with erp login problem,erp_help
+quick question: campus address?,contact
+please fee structure 2026-27?,fees
+"hey, holidays list?",academic_calendar
+i want to know ragging complaint please,grievance_support
+can you tell me exam fee last date?,exams
+samyak fest at kl university,events_clubs
+kluniversity: how to join a club at kl university,events_clubs
+please eligibility for admission?,admissions
+kluniversity: renew library book,library
+kluniversity: hackathon details?,events_clubs
+can you tell me in sem exam dates?,exams
+"hey, sc st scholarship",scholarships
+"hey, i want to file a complaint",grievance_support
+could you help me with lateral entry details please,admissions
+please library timings,library
+kluniversity: who handles discipline?,grievance_support
+"hey, erp counselling diary please",erp_help
+hostel room types please,hostel
+could you help me with how to pay fees please,fees
+i want to know fee for ece,fees
+please average package please,placements
+i want to know college bus?,transport
+can you tell me mess fee at kl university,hostel
+kluniversity: results date?,exams
+kluniversity: grievance form please,grievance_support
+kluniversity: naac accreditation at kl university,about_university
+erp login problem,erp_help
+can you tell me admissions phone number,contact
+"hey, who handles discipline?",grievance_support
+please mba fees?,fees
+please kleee rank scholarship please,scholarships
+"hey, admission process at kl university",admissions
+could you help me with in sem exam dates,exams
+application fee?,admissions
+kluniversity: which courses are offered at kl university,admissions
+kluniversity: which companies visit,placements
+please exam fee last date?,exams
+can you tell me view timetable erp,erp_help
+i want to know samyak fest?,events_clubs
+quick question: klee exam dates,admissions
+kluniversity: pay fee in erp?,erp_help
+"hey, bus pass fee",transport
+please campus address?,contact
+attendance marks at kl university,academics_rules
+please add drop last date please,academic_calendar
+please cgpa needed for scholarship?,scholarships
+naac accreditation at kl university,about_university
+can you tell me renew library book,library
+could you help me with sports scholarship at kl university,scholarships
+fee structure 2026-27?,fees
+could you help me with scholarship details at kl university,scholarships
+please exam fee last date,exams
+i want to know admissions email?,contact
+could you help me with registration dates?,academic_calendar
+please hall ticket download at kl university,exams
+i want to know fee payment last date,fees
+"hey, hostel rules please",hostel
+quick question: naac accreditation at kl university,about_university
+i want to know placement statistics?,placements
+exam fee last date at kl university,exams
+kluniversity: application fee at kl university,admissions
+"hey, previous question papers please",library
+can you tell me which companies visit at kl university,placements
+could you help me with digital library remote access please,library
+quick question: view timetable erp at kl university,erp_help
+kluniversity: how to reach campus at kl university,transport
+i want to know academic calendar,academic_calendar
+"hey, upcoming events at kl university",events_clubs
+quick question: e-resources access,library
+klee exam dates at kl university,admissions
+can you tell me fee structure 2026-27 please,fees
+kluniversity: hostel wifi timings please,hostel
+"hey, how many books can i borrow please",library
+"hey, placement training at kl university",placements
+fee structure 2026-27 please,fees
+what is trimester please,academics_rules
+quick question: campus size,about_university
+"hey, campus size at kl university",about_university
+"hey, cgpa needed for scholarship please",scholarships
+please what is trimester please,academics_rules
+"hey, what is trimester please",academics_rules
+kluniversity: campus address?,contact
+hostel wifi timings at kl university,hostel
+i want to know eligibility for admission,admissions
+i want to know hostel fee?,hostel
+kluniversity: women helpline please,grievance_support
+can you tell me about kl university,about_university
+quick question: how to join a club at kl university,events_clubs
+please holidays list please,academic_calendar
+could you help me with average package at kl university,placements
+i want to know hostel fee please,hostel
+quick question: eligibility for admission please,admissions
+i want to know add drop last date at kl university,academic_calendar
+"hey, hackathon details please",events_clubs
+when are the exams at kl university,exams
+could you help me with samyak fest please,events_clubs
+please international placements?,placements
+i want to know ragging complaint?,grievance_support
+can you tell me fee for ece at kl university,fees
+please holidays list,academic_calendar
+quick question: kleee rank scholarship please,scholarships
+please tuition fee for cse please,fees
+please naac accreditation at kl university,about_university
+could you help me with placement statistics,placements
+"hey, minimum attendance at kl university",academics_rules
+kluniversity: admissions phone number,contact
+bus routes at kl university,transport
+"hey, hostel room types",hostel
+could you help me with departments list please,about_university
+"hey, ragging complaint please",grievance_support
+could you help me with nearest railway station,transport
+"hey, documents for admission please",admissions
+lotus hostel fee please,hostel
+quick question: previous question papers please,library
+i want to know which companies visit at kl university,placements
+kluniversity: lotus hostel fee?,hostel
+i want to know registration dates please,academic_calendar
+quick question: registration dates please,academic_calendar
+could you help me with cgpa needed for scholarship?,scholarships
+please cgpa needed for scholarship at kl university,scholarships
+please mba fees please,fees
+bus routes?,transport
+"hey, sports events",events_clubs
+i want to know admission fee amount please,fees
+could you help me with fee for ece at kl university,fees
+"hey, library fine",library
+please highest package at kl university,placements
+hostel wifi timings,hostel
+how to apply for btech please,admissions
+lateral entry details please,admissions
+kluniversity: fee for ece?,fees
+i want to know how to join a club please,events_clubs
+please documents for admission please,admissions
+quick question: mental health support at kl university,grievance_support
+revaluation please,exams
+could you help me with college bus,transport
+could you help me with fee structure 2026-27 at kl university,fees
+quick question: download hall ticket from erp?,erp_help
+can you tell me hostel rules at kl university,hostel
+"hey, eligibility for admission?",admissions
+how to reach campus please,transport
+i want to know contact the university?,contact
+quick question: check cgpa in erp please,erp_help
+contact the university,contact
+please how to keep scholarship please,scholarships
+quick question: erp login problem?,erp_help
+quick question: how to reach campus?,transport
+please erp counselling diary?,erp_help
+hostel rules,hostel
+i want to know what is trimester please,academics_rules
+mess fee at kl university,hostel
+can you tell me campus address please,contact
+quick question: backlog rules please,academics_rules
+i want to know campus address?,contact
+"hey, sports events at kl university",events_clubs
+kluniversity: ragging complaint,grievance_support
+quick question: scholarship details at kl university,scholarships
+quick question: which companies visit please,placements
+quick question: electricity charges in hostel?,hostel
+quick question: highest package,placements
+"hey, ragging complaint?",grievance_support
+eligibility for admission please,admissions
+i want to know revaluation,exams
+"hey, admission process please",admissions
+kluniversity: library timings please,library
+i want to know renew library book at kl university,library
+bye,goodbye
+kluniversity: how to keep scholarship?,scholarships
+i want to know eligibility for admission please,admissions
+can you tell me revaluation at kl university,exams
+could you help me with how to keep scholarship,scholarships
+naac accreditation,about_university
+could you help me with naac accreditation at kl university,about_university
+i want to know mess fee at kl university,hostel
+add drop last date please,academic_calendar
+i want to know admission process please,admissions
+mess fee?,hostel
+please results date?,exams
+quick question: how to pay fees please,fees
+i want to know how to join a club at kl university,events_clubs
+i want to know fee for ece please,fees
+quick question: how to pay fees,fees
+quick question: scholarship details?,scholarships
+lotus hostel fee?,hostel
+could you help me with how to use erp?,erp_help
+can you tell me academic calendar at kl university,academic_calendar
+kluniversity: hostel room types?,hostel
+could you help me with sports scholarship please,scholarships
+quick question: lotus hostel fee at kl university,hostel
+eligibility for admission?,admissions
+kluniversity: how many books can i borrow at kl university,library
+please lotus hostel fee?,hostel
+i want to know apply for mba,admissions
+"hey, grading system at kl university",academics_rules
+can you tell me holidays list please,academic_calendar
+"hey, semester pattern at kl university",academics_rules
+"hey, admissions email at kl university",contact
+could you help me with about kl university please,about_university
+quick question: apply for mba,admissions
+"hey, kleee rank scholarship please",scholarships
+"hey, backlog rules?",academics_rules
+kluniversity: report an issue?,grievance_support
+kluniversity: sc st scholarship?,scholarships
+could you help me with exam timetable at kl university,exams
+"hey, upcoming events please",events_clubs
+please hostel wifi timings at kl university,hostel
+quick question: nearest airport please,transport
+quick question: digital library remote access?,library
+kluniversity: mess fee?,hostel
+i want to know mental health support,grievance_support
+"hey, documents for admission?",admissions
+quick question: revaluation,exams
+kluniversity: e-resources access,library
+in sem exam dates at kl university,exams
+international placements,placements
+kluniversity: mba fees,fees
+"hey, eligibility for admission at kl university",admissions
+backlog rules at kl university,academics_rules
+departments list,about_university
+kluniversity: sports events?,events_clubs
+could you help me with lateral entry details?,admissions
+could you help me with nss ncc at kl university,events_clubs
+kluniversity: check cgpa in erp?,erp_help
+quick question: library fine at kl university,library
+kluniversity: renew library book at kl university,library
+pay fee in erp at kl university,erp_help
+i want to know campus size,about_university
+can you tell me tuition fee for cse?,fees
+kluniversity: mess fee at kl university,hostel
+can you tell me how to pay fees at kl university,fees
+"hey, fee structure 2026-27?",fees
+can you tell me what is DT detained please,academics_rules
+i want to know hostel rules please,hostel
+can you tell me what is trimester?,academics_rules
+i want to know ragging complaint,grievance_support
+kluniversity: fee for ece please,fees
+quick question: exam fee last date?,exams
+please campus address please,contact
+can you tell me check cgpa in erp please,erp_help
+i want to know library fine please,library
+how to join a club?,events_clubs
+i want to know revaluation?,exams
+i want to know exam fee last date,exams
+"hey, exam fee last date?",exams
+i want to know placement statistics please,placements
+"hey, college bus",transport
+"hey, nearest railway station please",transport
+please what is DT detained?,academics_rules
+"hey, how many campuses at kl university",about_university
+quick question: lotus hostel fee please,hostel
+please in sem exam dates please,exams
+admission process?,admissions
+quick question: how to join a club please,events_clubs
+renew library book,library
+kluniversity: what is trimester at kl university,academics_rules
+please ragging complaint at kl university,grievance_support
+quick question: grading system please,academics_rules
+please erp login problem,erp_help
+quick question: sports scholarship,scholarships
+could you help me with scholarship details?,scholarships
+kluniversity: average package at kl university,placements
+could you help me with admission process?,admissions
+i want to know grading system at kl university,academics_rules
+"hey, erp login problem?",erp_help
+admissions email please,contact
+quick question: fee structure 2026-27 please,fees
+"hey, samyak fest at kl university",events_clubs
+can you tell me what is DT detained,academics_rules
+admissions email at kl university,contact
+hall ticket download,exams
+quick question: in sem exam dates?,exams
+"hey, view timetable erp please",erp_help
+nearest railway station?,transport
+kluniversity: admission fee amount,fees
+could you help me with mental health support at kl university,grievance_support
+semester fee?,fees
+please hostel wifi timings,hostel
+please holidays list?,academic_calendar
+please sports events at kl university,events_clubs
+quick question: apply for mba please,admissions
+can you tell me placement training please,placements
+i want to know admissions phone number?,contact
+eligibility for admission at kl university,admissions
+could you help me with application fee at kl university,admissions
+could you help me with erp login problem at kl university,erp_help
+kluniversity: lateral entry details?,admissions
+could you help me with digital library remote access at kl university,library
+"hey, in sem exam dates at kl university",exams
+can you tell me when are the exams please,exams
+can you tell me bus routes,transport
+i want to know who handles discipline,grievance_support
+could you help me with library fine at kl university,library
+"hey, nearest railway station at kl university",transport
+kluniversity: attendance marks?,academics_rules
+"hey, admissions phone number?",contact
+kluniversity: registration dates at kl university,academic_calendar
+quick question: results date,exams
+can you tell me international placements,placements
+i want to know lotus hostel fee?,hostel
+kluniversity: cgpa needed for scholarship,scholarships
+can you tell me registration dates?,academic_calendar
+add drop last date,academic_calendar
+can you tell me download hall ticket from erp please,erp_help
+quick question: i want to file a complaint,grievance_support
+i want to know mental health support please,grievance_support
+i want to know international placements at kl university,placements
+quick question: previous question papers?,library
+can you tell me attendance marks please,academics_rules
+i want to know nss ncc please,events_clubs
+could you help me with naac accreditation?,about_university
+"hey, kleee rank scholarship",scholarships
+"hey, mba fees please",fees
+can you tell me e-resources access?,library
+please digital library remote access?,library
+i want to know about kl university please,about_university
+please sc st scholarship please,scholarships
+i want to know pay fee in erp at kl university,erp_help
+i want to know registration dates,academic_calendar
+can you tell me kleee rank scholarship,scholarships
+could you help me with check cgpa in erp?,erp_help
+"hey, pay fee in erp please",erp_help
+kluniversity: departments list,about_university
+quick question: how to use erp,erp_help
+"hey, how to reach campus at kl university",transport
+digital library remote access,library
+"hey, apply for mba?",admissions
+could you help me with apply for mba,admissions
+quick question: application fee?,admissions
+can you tell me highest package at kl university,placements
+can you tell me placement training,placements
+kluniversity: semester fee,fees
+quick question: upcoming events?,events_clubs
+quick question: admission fee amount,fees
+please electricity charges in hostel at kl university,hostel
+"hey, scholarship details please",scholarships
+please revaluation at kl university,exams
+please where is my attendance in erp?,erp_help
+please nirf rank at kl university,about_university
+please college bus at kl university,transport
+can you tell me who handles discipline,grievance_support
+could you help me with e-resources access?,library
+e-resources access,library
+please eligibility for admission,admissions
+i want to know grievance form please,grievance_support
+i want to know how to apply for hostel?,hostel
+can you tell me pay fee in erp,erp_help
+quick question: how many books can i borrow?,library
+please samyak fest,events_clubs
+kluniversity: hostel fee,hostel
+could you help me with how to join a club at kl university,events_clubs
+please library timings at kl university,library
+"hey, what is DT detained",academics_rules
+please which companies visit please,placements
+i want to know sports scholarship,scholarships
+"hey, nearest railway station",transport
+quick question: exam fee last date please,exams
+quick question: contact the university please,contact
+kluniversity: check cgpa in erp,erp_help
+can you tell me mess fee,hostel
+quick question: lotus hostel fee?,hostel
+can you tell me in sem exam dates please,exams
+hostel wifi timings?,hostel
+please how to join a club please,events_clubs
+please registration dates?,academic_calendar
+i want to know application fee at kl university,admissions
+quick question: semester pattern please,academics_rules
+please results date at kl university,exams
+sc st scholarship?,scholarships
+i want to know download hall ticket from erp at kl university,erp_help
+application fee,admissions
+kluniversity: semester fee please,fees
+quick question: international placements,placements
+could you help me with erp login problem?,erp_help
+kluniversity: how many campuses at kl university,about_university
+quick question: admissions email at kl university,contact
+can you tell me how to apply for hostel please,hostel
+please admission fee amount,fees
+i want to know admission fee amount,fees
+can you tell me how to apply for hostel?,hostel
+could you help me with when do classes start?,academic_calendar
+i want to know campus size?,about_university
+can you tell me how to keep scholarship please,scholarships
+"hey, nirf rank",about_university
+how many campuses at kl university,about_university
+quick question: hackathon details,events_clubs
+can you tell me renew library book at kl university,library
+could you help me with how to apply for btech?,admissions
+please apply for mba,admissions
+could you help me with apply for mba at kl university,admissions
+"hey, tuition fee for cse",fees
+kluniversity: how to use erp?,erp_help
+"hey, college bus?",transport
+please renew library book please,library
+kluniversity: how to apply for btech,admissions
+could you help me with international placements?,placements
+kluniversity: who handles discipline,grievance_support
+"hey, admissions email?",contact
+could you help me with view timetable erp?,erp_help
+can you tell me naac accreditation please,about_university
+can you tell me admission process,admissions
+"hey, admissions email",contact
+"hey, digital library remote access at kl university",library
+exam timetable please,exams
+can you tell me hostel room types,hostel
+could you help me with highest package at kl university,placements
+please application fee,admissions
+i want to know which courses are offered at kl university,admissions
+can you tell me campus size?,about_university
+what is DT detained at kl university,academics_rules
+i want to know fee for ece at kl university,fees
+i want to know highest package?,placements
+i want to know hostel rules at kl university,hostel
+please samyak fest at kl university,events_clubs
+could you help me with application fee,admissions
+could you help me with about kl university?,about_university
+i want to know fee structure 2026-27?,fees
+"hey, fee payment last date at kl university",fees
+could you help me with nearest airport at kl university,transport
+please add drop last date,academic_calendar
+could you help me with what is DT detained?,academics_rules
+which courses are offered?,admissions
+quick question: how to keep scholarship at kl university,scholarships
+i want to know where is my attendance in erp at kl university,erp_help
+please erp login problem please,erp_help
+could you help me with how to pay fees,fees
+can you tell me minimum attendance,academics_rules
+can you tell me minimum attendance?,academics_rules
+please ragging complaint please,grievance_support
+can you tell me mental health support please,grievance_support
+quick question: eligibility for admission?,admissions
+quick question: results date?,exams
+please fee structure 2026-27 please,fees
+quick question: what is DT detained,academics_rules
+can you tell me hackathon details please,events_clubs
+could you help me with klee exam dates?,admissions
+could you help me with campus address please,contact
+quick question: women helpline please,grievance_support
+please pay fee in erp at kl university,erp_help
+i want to know placement training?,placements
+quick question: how many campuses?,about_university
+"hey, backlog rules please",academics_rules
+mental health support at kl university,grievance_support
+please backlog rules at kl university,academics_rules
+quick question: what is trimester?,academics_rules
+how to reach campus?,transport
+"hey, hall ticket download at kl university",exams
+i want to know view timetable erp?,erp_help
+kluniversity: scholarship details?,scholarships
+i want to know which companies visit please,placements
+kluniversity: which companies visit please,placements
+could you help me with backlog rules please,academics_rules
+cgpa needed for scholarship at kl university,scholarships
+could you help me with check cgpa in erp please,erp_help
+can you tell me sc st scholarship,scholarships
+"hey, nearest railway station?",transport
+quick question: mess fee,hostel
+please i want to file a complaint at kl university,grievance_support
+"hey, academic calendar",academic_calendar
+could you help me with mess fee,hostel
+"hey, bus pass fee at kl university",transport
+i want to know college bus please,transport
+please sc st scholarship at kl university,scholarships
+"hey, college bus please",transport
+how to apply for hostel please,hostel
+quick question: i want to file a complaint?,grievance_support
+could you help me with registration dates please,academic_calendar
+please library fine,library
+i want to know documents for admission at kl university,admissions
+please how to use erp please,erp_help
+can you tell me college bus at kl university,transport
+could you help me with departments list?,about_university
+quick question: mental health support?,grievance_support
+could you help me with what is trimester at kl university,academics_rules
+"hey, placement statistics?",placements
+how to join a club please,events_clubs
+"hey, hackathon details?",events_clubs
+please samyak fest?,events_clubs
+can you tell me application fee?,admissions
+kluniversity: holidays list?,academic_calendar
+can you tell me documents for admission,admissions
+i want to know erp login problem?,erp_help
+i want to know what is DT detained at kl university,academics_rules
+thanks goodbye?,goodbye
+quick question: hall ticket download at kl university,exams
+could you help me with in sem exam dates at kl university,exams
+"hey, previous question papers",library
+i want to know about kl university at kl university,about_university
+please campus address,contact
+kluniversity: electricity charges in hostel?,hostel
+quick question: which courses are offered at kl university,admissions
+quick question: attendance marks,academics_rules
+results date please,exams
+could you help me with nss ncc please,events_clubs
+could you help me with how many campuses,about_university
+could you help me with kleee rank scholarship,scholarships
+i want to know how many books can i borrow at kl university,library
+in sem exam dates?,exams
+nss ncc,events_clubs
+i want to know departments list?,about_university
+kluniversity: hall ticket download at kl university,exams
+hello assistant?,greeting
+could you help me with fee structure 2026-27,fees
+quick question: admission fee amount?,fees
+"hey, bus pass fee please",transport
+how many campuses?,about_university
+quick question: highest package please,placements
+quick question: hostel room types,hostel
+could you help me with sports events please,events_clubs
+i want to know tuition fee for cse?,fees
+i want to know library timings please,library
+can you tell me how many campuses,about_university
+could you help me with results date?,exams
+backlog rules?,academics_rules
+i want to know average package,placements
+"hey, hostel rules",hostel
+could you help me with backlog rules,academics_rules
+"hey, kleee rank scholarship at kl university",scholarships
+"hey, admission fee amount?",fees
+please semester pattern please,academics_rules
+could you help me with where is my attendance in erp please,erp_help
+could you help me with in sem exam dates please,exams
+quick question: pay fee in erp,erp_help
+please what is trimester?,academics_rules
+could you help me with add drop last date at kl university,academic_calendar
+quick question: registration dates at kl university,academic_calendar
+can you tell me nearest railway station?,transport
+view timetable erp,erp_help
+please minimum attendance?,academics_rules
+could you help me with semester pattern please,academics_rules
+kluniversity: contact the university,contact
+kluniversity: kleee rank scholarship,scholarships
+could you help me with documents for admission?,admissions
+quick question: how to use erp?,erp_help
+kluniversity: women helpline at kl university,grievance_support
+could you help me with how to apply for hostel please,hostel
+could you help me with ragging complaint?,grievance_support
+i want to know attendance marks at kl university,academics_rules
+i want to know international placements?,placements
+kluniversity: when are the exams please,exams
+could you help me with revaluation at kl university,exams
+ragging complaint,grievance_support
+could you help me with who handles discipline at kl university,grievance_support
+quick question: download hall ticket from erp at kl university,erp_help
+please how many books can i borrow,library
+i want to know report an issue please,grievance_support
+please departments list,about_university
+could you help me with pay fee in erp,erp_help
+can you tell me how to apply for btech,admissions
+hi?,greeting
+nearest railway station at kl university,transport
+quick question: fee payment last date please,fees
+please how to apply for hostel?,hostel
+quick question: minimum attendance,academics_rules
+quick question: in sem exam dates at kl university,exams
+i want to know kleee rank scholarship,scholarships
+admissions email?,contact
+kluniversity: admissions email please,contact
+"hey, admissions phone number",contact
+quick question: hackathon details at kl university,events_clubs
+kluniversity: sc st scholarship at kl university,scholarships
+i want to know sports events?,events_clubs
+semester fee at kl university,fees
+quick question: nirf rank,about_university
+i want to know college bus,transport
+kluniversity: sports events at kl university,events_clubs
+could you help me with nirf rank,about_university
+kluniversity: where is my attendance in erp?,erp_help
+kluniversity: how to apply for hostel,hostel
+i want to know naac accreditation?,about_university
+could you help me with lotus hostel fee please,hostel
+kluniversity: erp login problem,erp_help
+kluniversity: check cgpa in erp at kl university,erp_help
+kluniversity: highest package please,placements
+kluniversity: exam fee last date,exams
+exam fee last date please,exams
+"hey, fee payment last date?",fees
+quick question: nearest airport,transport
+kluniversity: how to join a club please,events_clubs
+please fee for ece at kl university,fees
+kluniversity: mba fees at kl university,fees
+hi,greeting
+exam timetable?,exams
+i want to know semester pattern,academics_rules
+could you help me with bus pass fee?,transport
+kluniversity: international placements,placements
+kluniversity: how to use erp,erp_help
+can you tell me i want to file a complaint,grievance_support
+i want to know how many campuses?,about_university
+please contact the university at kl university,contact
+could you help me with which companies visit please,placements
+quick question: about kl university please,about_university
+could you help me with holidays list at kl university,academic_calendar
+can you tell me view timetable erp at kl university,erp_help
+i want to know i want to file a complaint,grievance_support
+can you tell me how to join a club?,events_clubs
+"hey, mental health support?",grievance_support
+quick question: renew library book?,library
+i want to know lateral entry details,admissions
+can you tell me results date please,exams
+can you tell me admission process at kl university,admissions
+"hey, attendance marks",academics_rules
+quick question: sports events,events_clubs
+please attendance marks?,academics_rules
+quick question: departments list at kl university,about_university
+could you help me with grading system,academics_rules
+can you tell me backlog rules please,academics_rules
+mental health support?,grievance_support
+"hey, e-resources access?",library
+nss ncc at kl university,events_clubs
+could you help me with how to apply for btech,admissions
+kluniversity: departments list?,about_university
+kluniversity: highest package?,placements
+i want to know tuition fee for cse at kl university,fees
+please library fine?,library
+kluniversity: about kl university at kl university,about_university
+kluniversity: which companies visit?,placements
+can you tell me how many books can i borrow please,library
+kluniversity: erp counselling diary at kl university,erp_help
+can you tell me i want to file a complaint please,grievance_support
+kluniversity: kleee rank scholarship please,scholarships
+please how to pay fees at kl university,fees
+can you tell me bus pass fee?,transport
+kluniversity: grievance form?,grievance_support
+can you tell me hackathon details at kl university,events_clubs
+quick question: which courses are offered,admissions
+please semester pattern,academics_rules
+i want to know which courses are offered,admissions
+kluniversity: hostel fee please,hostel
+please grievance form please,grievance_support
+quick question: eligibility for admission,admissions
+kluniversity: report an issue,grievance_support
+kluniversity: placement statistics at kl university,placements
+kluniversity: sc st scholarship please,scholarships
+please admission process at kl university,admissions
+"hey, registration dates?",academic_calendar
+could you help me with departments list,about_university
+kluniversity: eligibility for admission please,admissions
+i want to know naac accreditation please,about_university
+revaluation,exams
+can you tell me application fee please,admissions
+kluniversity: kleee rank scholarship at kl university,scholarships
+could you help me with when do classes start,academic_calendar
+please when are the exams?,exams
+"hey, grievance form please",grievance_support
+can you tell me tuition fee for cse,fees
+"hey, apply for mba at kl university",admissions
+quick question: international placements please,placements
+how many books can i borrow,library
+"hey, results date?",exams
+kluniversity: how to reach campus please,transport
+kluniversity: average package please,placements
+i want to know revaluation please,exams
+quick question: semester fee please,fees
+tuition fee for cse,fees
+please hall ticket download please,exams
+can you tell me when are the exams at kl university,exams
+could you help me with semester fee at kl university,fees
+kluniversity: sports scholarship?,scholarships
+"hey, admission process?",admissions
+can you tell me nearest airport at kl university,transport
+please departments list please,about_university
+can you tell me renew library book please,library
+could you help me with admissions email please,contact
+could you help me with kleee rank scholarship at kl university,scholarships
+could you help me with when are the exams?,exams
+scholarship details please,scholarships
+can you tell me apply for mba please,admissions
+i want to know fee payment last date please,fees
+could you help me with previous question papers please,library
+can you tell me what is trimester please,academics_rules
+i want to know e-resources access,library
+i want to know minimum attendance at kl university,academics_rules
+can you tell me previous question papers at kl university,library
+"hey, lotus hostel fee at kl university",hostel
+how to use erp,erp_help
+"hey, how to keep scholarship please",scholarships
+could you help me with international placements,placements
+can you tell me bus routes at kl university,transport
+women helpline?,grievance_support
+"hey, lateral entry details please",admissions
+kluniversity: bus pass fee at kl university,transport
+quick question: international placements?,placements
+can you tell me admission fee amount?,fees
+can you tell me where is my attendance in erp at kl university,erp_help
+mess fee please,hostel
+could you help me with how to use erp,erp_help
+could you help me with hall ticket download please,exams
+please how to pay fees?,fees
+can you tell me women helpline?,grievance_support
+can you tell me erp counselling diary please,erp_help
+when do classes start?,academic_calendar
+could you help me with when are the exams please,exams
+could you help me with admission fee amount,fees
+"hey, hostel room types please",hostel
+what is DT detained,academics_rules
+could you help me with attendance marks,academics_rules
+please who handles discipline please,grievance_support
+quick question: who handles discipline?,grievance_support
+"hey, placement statistics please",placements
+i want to know library fine at kl university,library
+i want to know attendance marks please,academics_rules
+how many books can i borrow please,library
+kluniversity: view timetable erp please,erp_help
+i want to know minimum attendance,academics_rules
+quick question: placement training at kl university,placements
+"hey, about kl university please",about_university
+please when do classes start please,academic_calendar
+i want to know international placements,placements
+could you help me with revaluation please,exams
+kluniversity: hackathon details please,events_clubs
+i want to know sports scholarship at kl university,scholarships
+i want to know grading system please,academics_rules
+quick question: check cgpa in erp at kl university,erp_help
+could you help me with add drop last date please,academic_calendar
+academic calendar please,academic_calendar
+quick question: when do classes start at kl university,academic_calendar
+i want to know download hall ticket from erp?,erp_help
+"hey, eligibility for admission",admissions
+fee payment last date please,fees
+i want to know how to reach campus at kl university,transport
+kluniversity: bus pass fee please,transport
+quick question: mental health support please,grievance_support
+"hey, naac accreditation please",about_university
+"hey, attendance marks please",academics_rules
+minimum attendance,academics_rules
+i want to know grievance form?,grievance_support
+quick question: library timings at kl university,library
+can you tell me when do classes start at kl university,academic_calendar
+kluniversity: women helpline,grievance_support
+could you help me with naac accreditation,about_university
+hall ticket download please,exams
+could you help me with upcoming events please,events_clubs
+i want to know samyak fest at kl university,events_clubs
+can you tell me campus address?,contact
+quick question: naac accreditation,about_university
+"hey, mess fee",hostel
+kluniversity: lotus hostel fee at kl university,hostel
+how to pay fees,fees
+pay fee in erp?,erp_help
+can you tell me minimum attendance at kl university,academics_rules
+kluniversity: international placements please,placements
+quick question: sports events please,events_clubs
+could you help me with placement training at kl university,placements
+can you tell me pay fee in erp at kl university,erp_help
+quick question: report an issue?,grievance_support
+kluniversity: when are the exams?,exams
+can you tell me erp login problem?,erp_help
+i want to know semester fee at kl university,fees
+"hey, library timings at kl university",library
+quick question: fee payment last date,fees
+"hey, erp login problem",erp_help
+please application fee please,admissions
+tuition fee for cse at kl university,fees
+kluniversity: international placements?,placements
+how to use erp please,erp_help
+can you tell me admissions email,contact
+quick question: where is my attendance in erp please,erp_help
+kluniversity: what is DT detained please,academics_rules
+please cgpa needed for scholarship please,scholarships
+results date?,exams
+quick question: electricity charges in hostel,hostel
+could you help me with academic calendar at kl university,academic_calendar
+please previous question papers please,library
+"hey, international placements please",placements
+kluniversity: fee structure 2026-27,fees
+please which courses are offered,admissions
+please hackathon details,events_clubs
+can you tell me previous question papers please,library
+kluniversity: admissions email at kl university,contact
+please which courses are offered please,admissions
+i want to know semester pattern please,academics_rules
+please hostel wifi timings please,hostel
+i want to know bus pass fee please,transport
+electricity charges in hostel please,hostel
+"hey, cgpa needed for scholarship?",scholarships
+kluniversity: scholarship details at kl university,scholarships
+"hey, bus routes",transport
+"hey, nss ncc please",events_clubs
+attendance marks,academics_rules
+revaluation at kl university,exams
+can you tell me lotus hostel fee,hostel
+i want to know upcoming events at kl university,events_clubs
+i want to know international placements please,placements
+exam fee last date,exams
+"hey, how to use erp",erp_help
+can you tell me average package at kl university,placements
+i want to know apply for mba at kl university,admissions
+"hey, mess fee please",hostel
+can you tell me sports scholarship,scholarships
+please ragging complaint?,grievance_support
+could you help me with bus routes at kl university,transport
+quick question: scholarship details please,scholarships
+please in sem exam dates,exams
+please documents for admission?,admissions
+can you tell me which companies visit?,placements
+"hey, hall ticket download please",exams
+please view timetable erp,erp_help
+could you help me with bus pass fee at kl university,transport
+i want to know report an issue at kl university,grievance_support
+quick question: college bus,transport
+i want to know attendance marks,academics_rules
+i want to know how many campuses,about_university
+could you help me with average package please,placements
+scholarship details,scholarships
+kluniversity: library timings?,library
+please how to apply for hostel,hostel
+highest package please,placements
+contact the university?,contact
+documents for admission please,admissions
+quick question: when do classes start please,academic_calendar
+can you tell me hostel fee?,hostel
+can you tell me nearest railway station,transport
+i want to know hall ticket download at kl university,exams
+i want to know hostel room types please,hostel
+"hey, mental health support",grievance_support
+kluniversity: mba fees?,fees
+"hey, fee for ece",fees
+i want to know download hall ticket from erp please,erp_help
+please klee exam dates at kl university,admissions
+quick question: lateral entry details please,admissions
+please when do classes start at kl university,academic_calendar
+"hey, check cgpa in erp?",erp_help
+could you help me with erp login problem please,erp_help
+"hey, download hall ticket from erp please",erp_help
+kluniversity: e-resources access at kl university,library
+kluniversity: download hall ticket from erp please,erp_help
+view timetable erp at kl university,erp_help
+kluniversity: documents for admission?,admissions
+could you help me with hostel wifi timings?,hostel
+please lateral entry details please,admissions
+please about kl university please,about_university
+quick question: hostel wifi timings,hostel
+"hey, hostel wifi timings please",hostel
+can you tell me cgpa needed for scholarship at kl university,scholarships
+kluniversity: download hall ticket from erp?,erp_help
+quick question: lateral entry details?,admissions
+"hey, campus address?",contact
+kluniversity: registration dates please,academic_calendar
+could you help me with registration dates at kl university,academic_calendar
+"hey, lateral entry details at kl university",admissions
+revaluation?,exams
+grading system?,academics_rules
+quick question: semester fee at kl university,fees
+can you tell me about kl university please,about_university
+quick question: mba fees at kl university,fees
+i want to know nss ncc,events_clubs
+quick question: how many campuses please,about_university
+quick question: lateral entry details,admissions
+kluniversity: electricity charges in hostel at kl university,hostel
+i want to know college bus at kl university,transport
+could you help me with documents for admission at kl university,admissions
+nearest railway station,transport
+could you help me with admissions email at kl university,contact
+please lotus hostel fee,hostel
+i want to know exam fee last date at kl university,exams
+could you help me with electricity charges in hostel at kl university,hostel
+i want to know when do classes start?,academic_calendar
+can you tell me erp login problem,erp_help
+"hey, how to pay fees",fees
+please how to apply for btech?,admissions
+could you help me with which companies visit at kl university,placements
+could you help me with application fee?,admissions
+klee exam dates?,admissions
+could you help me with electricity charges in hostel,hostel
+quick question: registration dates?,academic_calendar
+kluniversity: backlog rules?,academics_rules
+admission fee amount please,fees
+can you tell me admissions phone number please,contact
+"hey, exam timetable?",exams
+can you tell me digital library remote access at kl university,library
+kluniversity: hostel room types,hostel
+e-resources access?,library
+kluniversity: e-resources access?,library
+grievance form at kl university,grievance_support
+please hostel room types at kl university,hostel
+highest package at kl university,placements
+"hey, sports events please",events_clubs
+can you tell me how to reach campus at kl university,transport
+quick question: nearest railway station?,transport
+quick question: holidays list,academic_calendar
+highest package,placements
+kluniversity: klee exam dates?,admissions
+could you help me with fee structure 2026-27 please,fees
+quick question: about kl university?,about_university
+kluniversity: hostel rules,hostel
+"hey, lotus hostel fee",hostel
+kluniversity: samyak fest?,events_clubs
+please e-resources access at kl university,library
+quick question: library fine?,library
+see you later?,goodbye
+which companies visit please,placements
+lateral entry details?,admissions
+i want to know how to apply for hostel,hostel
+could you help me with exam timetable?,exams
+"hey, women helpline at kl university",grievance_support
+please sports scholarship?,scholarships
+could you help me with about kl university,about_university
+i want to know backlog rules,academics_rules
+can you tell me registration dates,academic_calendar
+kluniversity: scholarship details,scholarships
+can you tell me semester fee,fees
+how to pay fees at kl university,fees
+please view timetable erp at kl university,erp_help
+quick question: pay fee in erp at kl university,erp_help
+could you help me with hackathon details?,events_clubs
+can you tell me which courses are offered?,admissions
+mba fees please,fees
+please fee for ece?,fees
+could you help me with what is trimester,academics_rules
+please campus size?,about_university
+please how to pay fees,fees
+how to use erp?,erp_help
+kluniversity: previous question papers please,library
+can you tell me how to use erp please,erp_help
+i want to know application fee please,admissions
+kluniversity: admission fee amount please,fees
+could you help me with contact the university please,contact
+could you help me with holidays list please,academic_calendar
+kluniversity: exam timetable at kl university,exams
+i want to know campus address,contact
+could you help me with hackathon details,events_clubs
+please upcoming events please,events_clubs
+"hey, what is DT detained?",academics_rules
+can you tell me attendance marks,academics_rules
+can you tell me samyak fest please,events_clubs
+kluniversity: apply for mba,admissions
+"hey, sc st scholarship?",scholarships
+please mess fee please,hostel
+please i want to file a complaint please,grievance_support
+"hey, how many campuses please",about_university
+i want to file a complaint?,grievance_support
+kluniversity: how to reach campus?,transport
+kluniversity: hackathon details,events_clubs
+apply for mba,admissions
+i want to know scholarship details at kl university,scholarships
+could you help me with library timings?,library
+quick question: admissions email,contact
+could you help me with hostel room types,hostel
+can you tell me scholarship details please,scholarships
+sports scholarship please,scholarships
+how to reach campus,transport
+please exam timetable?,exams
+could you help me with exam timetable please,exams
+can you tell me sports scholarship at kl university,scholarships
+can you tell me upcoming events,events_clubs
+"hey, about kl university?",about_university
+i want to know scholarship details?,scholarships
+sports events?,events_clubs
+can you tell me klee exam dates?,admissions
+quick question: pay fee in erp please,erp_help
+kluniversity: where is my attendance in erp at kl university,erp_help
+kluniversity: hostel fee at kl university,hostel
+please eligibility for admission at kl university,admissions
+fee payment last date at kl university,fees
+kluniversity: how to use erp at kl university,erp_help
+i want to know who handles discipline please,grievance_support
+please how to join a club at kl university,events_clubs
+quick question: tuition fee for cse please,fees
+"hey, lateral entry details?",admissions
+how to pay fees?,fees
+kluniversity: registration dates?,academic_calendar
+can you tell me international placements?,placements
+quick question: hostel wifi timings please,hostel
+"hey, exam timetable please",exams
+quick question: departments list,about_university
+exam fee last date?,exams
+lotus hostel fee,hostel
+quick question: grievance form,grievance_support
+quick question: application fee please,admissions
+could you help me with how many campuses?,about_university
+please what is DT detained,academics_rules
+could you help me with fee payment last date please,fees
+please download hall ticket from erp please,erp_help
+kluniversity: campus size,about_university
+quick question: mba fees,fees
+quick question: where is my attendance in erp at kl university,erp_help
+please previous question papers,library
+"hey, i want to file a complaint?",grievance_support
+"hey, grading system",academics_rules
+please nearest airport?,transport
+can you tell me how to pay fees,fees
+when are the exams?,exams
+kluniversity: campus size?,about_university
+can you tell me fee structure 2026-27?,fees
+view timetable erp?,erp_help
+kluniversity: semester pattern?,academics_rules
+"hey, how to keep scholarship",scholarships
+i want to know where is my attendance in erp please,erp_help
+i want to know e-resources access?,library
+"hey, what is DT detained please",academics_rules
+can you tell me which courses are offered,admissions
+can you tell me nearest airport please,transport
+kluniversity: semester pattern,academics_rules
+quick question: nss ncc please,events_clubs
+quick question: when do classes start,academic_calendar
+quick question: college bus please,transport
+i want to know sports events,events_clubs
+kluniversity: upcoming events,events_clubs
+please lotus hostel fee please,hostel
+i want to know tuition fee for cse please,fees
+i want to know cgpa needed for scholarship please,scholarships
+can you tell me college bus please,transport
+i want to know what is trimester?,academics_rules
+please erp counselling diary at kl university,erp_help
+could you help me with sc st scholarship,scholarships
+"hey, where is my attendance in erp at kl university",erp_help
+could you help me with hackathon details at kl university,events_clubs
+"hey, highest package",placements
+please how to keep scholarship,scholarships
+please e-resources access please,library
+can you tell me hall ticket download at kl university,exams
+quick question: which companies visit?,placements
+"hey, add drop last date please",academic_calendar
+mba fees at kl university,fees
+could you help me with sc st scholarship please,scholarships
+i want to know upcoming events please,events_clubs
+"hey, cgpa needed for scholarship at kl university",scholarships
+could you help me with admission fee amount please,fees
+erp login problem at kl university,erp_help
+i want to know previous question papers?,library
+please semester fee at kl university,fees
+quick question: nirf rank?,about_university
+can you tell me contact the university,contact
+i want to know what is DT detained please,academics_rules
+"hey, mba fees?",fees
+i want to know when do classes start at kl university,academic_calendar
+could you help me with grievance form please,grievance_support
+quick question: which companies visit,placements
+kluniversity: apply for mba?,admissions
+could you help me with how many books can i borrow at kl university,library
+which courses are offered at kl university,admissions
+quick question: who handles discipline please,grievance_support
+i want to know check cgpa in erp at kl university,erp_help
+digital library remote access at kl university,library
+please semester pattern?,academics_rules
+"hey, previous question papers at kl university",library
+i want to know bus routes?,transport
+please digital library remote access please,library
+can you tell me backlog rules at kl university,academics_rules
+could you help me with hostel wifi timings please,hostel
+bus pass fee at kl university,transport
+kluniversity: fee structure 2026-27 please,fees
+quick question: semester fee?,fees
+please scholarship details at kl university,scholarships
+kluniversity: semester pattern please,academics_rules
+"hey, erp counselling diary?",erp_help
+please lotus hostel fee at kl university,hostel
+"hey, erp login problem at kl university",erp_help
+quick question: grievance form?,grievance_support
+can you tell me hostel rules,hostel
+please nearest railway station please,transport
+can you tell me hostel wifi timings please,hostel
+digital library remote access please,library
+kluniversity: how to apply for hostel at kl university,hostel
+please scholarship details,scholarships
+how to keep scholarship?,scholarships
+please application fee?,admissions
+kluniversity: add drop last date,academic_calendar
+i want to know pay fee in erp please,erp_help
+grievance form?,grievance_support
+i want to know which courses are offered?,admissions
+"hey, application fee please",admissions
+kluniversity: library fine,library
+please sports events please,events_clubs
+could you help me with sports scholarship?,scholarships
+i want to know exam timetable please,exams
+"hey, how to join a club",events_clubs
+how to keep scholarship at kl university,scholarships
+kluniversity: admissions email?,contact
+quick question: minimum attendance at kl university,academics_rules
+kluniversity: exam timetable please,exams
+could you help me with view timetable erp,erp_help
+could you help me with klee exam dates at kl university,admissions
+hey there,greeting
+can you tell me grievance form?,grievance_support
+"hey, naac accreditation",about_university
+"hey, bus routes please",transport
+could you help me with semester pattern?,academics_rules
+kluniversity: women helpline?,grievance_support
+i want to know how many campuses please,about_university
+kluniversity: digital library remote access?,library
+i want to know backlog rules?,academics_rules
+kluniversity: placement training at kl university,placements
+i want to know hostel wifi timings?,hostel
+kluniversity: when do classes start please,academic_calendar
+can you tell me average package?,placements
+could you help me with how to keep scholarship please,scholarships
+quick question: college bus?,transport
+kluniversity: report an issue at kl university,grievance_support
+could you help me with campus address at kl university,contact
+please which courses are offered?,admissions
+"hey, electricity charges in hostel",hostel
+could you help me with how to reach campus please,transport
+can you tell me placement statistics at kl university,placements
+could you help me with sports scholarship,scholarships
+"hey, how to pay fees please",fees
+kluniversity: which courses are offered?,admissions
+kluniversity: kleee rank scholarship?,scholarships
+"hey, exam fee last date at kl university",exams
+can you tell me klee exam dates please,admissions
+quick question: placement statistics?,placements
+hello,greeting
+could you help me with view timetable erp at kl university,erp_help
+please hostel rules please,hostel
+kluniversity: how to apply for btech at kl university,admissions
+apply for mba at kl university,admissions
+i want to know fee structure 2026-27 at kl university,fees
+i want to know in sem exam dates,exams
+"hey, sports events?",events_clubs
+quick question: mess fee please,hostel
+"hey, placement training?",placements
+quick question: which courses are offered?,admissions
+quick question: sports events?,events_clubs
+quick question: erp counselling diary please,erp_help
+i want to know registration dates at kl university,academic_calendar
+hostel fee,hostel
+kluniversity: who handles discipline please,grievance_support
+could you help me with hall ticket download,exams
+quick question: placement statistics please,placements
+"hey, which companies visit",placements
+kluniversity: contact the university at kl university,contact
+quick question: women helpline?,grievance_support
+i want to know hostel wifi timings at kl university,hostel
+can you tell me ragging complaint please,grievance_support
+could you help me with sports events,events_clubs
+campus size?,about_university
+please what is DT detained at kl university,academics_rules
+can you tell me documents for admission please,admissions
+please international placements at kl university,placements
+please bus pass fee,transport
+"hey, mess fee?",hostel
+can you tell me report an issue please,grievance_support
+kluniversity: previous question papers,library
+i want to know nearest airport?,transport
+please international placements please,placements
+"hey, how to use erp please",erp_help
+quick question: kleee rank scholarship,scholarships
+could you help me with add drop last date?,academic_calendar
+could you help me with minimum attendance please,academics_rules
+international placements?,placements
+how to apply for hostel at kl university,hostel
+please erp login problem?,erp_help
+academic calendar?,academic_calendar
+please e-resources access,library
+please naac accreditation,about_university
+can you tell me how to apply for btech at kl university,admissions
+can you tell me lateral entry details,admissions
+"hey, naac accreditation?",about_university
+could you help me with how to pay fees?,fees
+please holidays list at kl university,academic_calendar
+international placements please,placements
+i want to know e-resources access at kl university,library
+quick question: fee for ece at kl university,fees
+quick question: admissions phone number,contact
+could you help me with campus address?,contact
+quick question: i want to file a complaint at kl university,grievance_support
+quick question: placement training please,placements
+can you tell me cgpa needed for scholarship,scholarships
+"hey, how to apply for btech",admissions
+please how to use erp at kl university,erp_help
+please departments list at kl university,about_university
+quick question: how to reach campus,transport
+kluniversity: academic calendar at kl university,academic_calendar
+could you help me with academic calendar please,academic_calendar
+can you tell me how to use erp?,erp_help
+i want to know cgpa needed for scholarship,scholarships
+fee for ece,fees
+can you tell me how to apply for hostel,hostel
+quick question: what is DT detained please,academics_rules
+grievance form please,grievance_support
+please klee exam dates?,admissions
+could you help me with mess fee at kl university,hostel
+i want to know upcoming events,events_clubs
+kluniversity: campus address,contact
+can you tell me exam timetable at kl university,exams
+could you help me with how to join a club,events_clubs
+please who handles discipline,grievance_support
+quick question: campus address,contact
+could you help me with when are the exams at kl university,exams
+"hey, in sem exam dates",exams
+"hey, admission fee amount please",fees
+could you help me with admission process please,admissions
+can you tell me i want to file a complaint at kl university,grievance_support
+can you tell me eligibility for admission,admissions
+quick question: samyak fest at kl university,events_clubs
+kluniversity: hostel rules please,hostel
+"hey, which companies visit please",placements
+"hey, revaluation",exams
+please mess fee,hostel
+kluniversity: samyak fest,events_clubs
+please grievance form at kl university,grievance_support
+quick question: when do classes start?,academic_calendar
+kluniversity: check cgpa in erp please,erp_help
+i want to know nss ncc at kl university,events_clubs
+i want to know admission process at kl university,admissions
+please academic calendar please,academic_calendar
+"hey, download hall ticket from erp",erp_help
+kluniversity: cgpa needed for scholarship at kl university,scholarships
+quick question: check cgpa in erp,erp_help
+kluniversity: how to apply for btech please,admissions
+"hey, how to use erp?",erp_help
+can you tell me klee exam dates,admissions
+quick question: view timetable erp?,erp_help
+"hey, campus size",about_university
+"hey, placement statistics at kl university",placements
+could you help me with library timings,library
+contact the university at kl university,contact
+please campus size please,about_university
+could you help me with fee payment last date at kl university,fees
+kluniversity: about kl university?,about_university
+"hey, grading system?",academics_rules
+i want to know grading system?,academics_rules
+could you help me with attendance marks at kl university,academics_rules
+can you tell me mess fee please,hostel
+quick question: naac accreditation?,about_university
+sports events at kl university,events_clubs
+can you tell me hackathon details,events_clubs
+i want to know mess fee?,hostel
+could you help me with exam fee last date?,exams
+kluniversity: nearest airport please,transport
+could you help me with how to keep scholarship?,scholarships
+"hey, contact the university?",contact
+please nearest railway station,transport
+kluniversity: how to pay fees please,fees
+quick question: hostel room types?,hostel
+can you tell me hall ticket download?,exams
+electricity charges in hostel at kl university,hostel
+please apply for mba?,admissions
+quick question: add drop last date,academic_calendar
+kluniversity: semester fee?,fees
+could you help me with placement statistics?,placements
+quick question: nearest railway station at kl university,transport
+"hey, electricity charges in hostel?",hostel
+can you tell me add drop last date at kl university,academic_calendar
+please hostel room types please,hostel
+"hey, semester fee at kl university",fees
+i want to know how to use erp?,erp_help
+what is trimester,academics_rules
+i want to know mess fee please,hostel
+"hey, who handles discipline at kl university",grievance_support
+kluniversity: fee payment last date?,fees
+quick question: revaluation?,exams
+could you help me with fee for ece,fees
+could you help me with upcoming events?,events_clubs
+could you help me with digital library remote access?,library
+i want to know results date?,exams
+please in sem exam dates at kl university,exams
+can you tell me kleee rank scholarship?,scholarships
+sports scholarship,scholarships
+quick question: nearest railway station,transport
+could you help me with admissions phone number please,contact
+could you help me with hostel fee at kl university,hostel
+can you tell me cgpa needed for scholarship please,scholarships
+fee for ece please,fees
+can you tell me sports events at kl university,events_clubs
+quick question: upcoming events at kl university,events_clubs
+kluniversity: bus pass fee?,transport
+can you tell me departments list?,about_university
+i want to know in sem exam dates at kl university,exams
+could you help me with renew library book at kl university,library
+could you help me with mental health support please,grievance_support
+kluniversity: what is DT detained at kl university,academics_rules
+quick question: nirf rank please,about_university
+can you tell me revaluation,exams
+could you help me with download hall ticket from erp please,erp_help
+can you tell me sports scholarship?,scholarships
+quick question: nirf rank at kl university,about_university
+quick question: hall ticket download please,exams
+in sem exam dates,exams
+"hey, who handles discipline please",grievance_support
+kluniversity: contact the university please,contact
+"hey, holidays list at kl university",academic_calendar
+"hey, registration dates",academic_calendar
+"hey, which companies visit at kl university",placements
+can you tell me where is my attendance in erp please,erp_help
+i want to know erp login problem,erp_help
+could you help me with semester fee,fees
+could you help me with placement statistics please,placements
+quick question: admission process please,admissions
+report an issue,grievance_support
+i want to know how many books can i borrow,library
+hostel room types?,hostel
+"hey, mess fee at kl university",hostel
+i want to know erp counselling diary please,erp_help
+"hey, klee exam dates at kl university",admissions
+could you help me with grievance form at kl university,grievance_support
+could you help me with what is DT detained,academics_rules
+average package please,placements
+kluniversity: application fee please,admissions
+can you tell me women helpline please,grievance_support
+"hey, library fine please",library
+quick question: exam timetable at kl university,exams
+quick question: eligibility for admission at kl university,admissions
+thank you that is all?,goodbye
+quick question: klee exam dates please,admissions
+i want to know who handles discipline at kl university,grievance_support
+please who handles discipline?,grievance_support
+kluniversity: backlog rules at kl university,academics_rules
+quick question: when are the exams please,exams
+can you tell me what is DT detained?,academics_rules
+quick question: attendance marks please,academics_rules
+please backlog rules please,academics_rules
+i want to know average package?,placements
+can you tell me how to use erp,erp_help
+kluniversity: cgpa needed for scholarship?,scholarships
+"hey, placement statistics",placements
+please admissions email at kl university,contact
+please mba fees,fees
+"hey, renew library book",library
+"hey, sc st scholarship please",scholarships
+"hey, renew library book?",library
+what is trimester at kl university,academics_rules
+kluniversity: how many books can i borrow please,library
+i want to know minimum attendance please,academics_rules
+quick question: bus routes at kl university,transport
+could you help me with what is trimester?,academics_rules
+i want to know when are the exams at kl university,exams
+can you tell me registration dates please,academic_calendar
+could you help me with renew library book,library
+please e-resources access?,library
+could you help me with pay fee in erp?,erp_help
+can you tell me add drop last date?,academic_calendar
+please hostel wifi timings?,hostel
+kluniversity: klee exam dates please,admissions
+quick question: bus routes please,transport
+kluniversity: college bus at kl university,transport
+kluniversity: exam timetable,exams
+please application fee at kl university,admissions
+quick question: where is my attendance in erp,erp_help
+i want to know add drop last date please,academic_calendar
+can you tell me nearest airport?,transport
+could you help me with average package?,placements
+could you help me with fee payment last date,fees
+please semester fee?,fees
+academic calendar at kl university,academic_calendar
+could you help me with mba fees,fees
+please attendance marks please,academics_rules
+please fee payment last date?,fees
+please women helpline?,grievance_support
+quick question: exam timetable please,exams
+could you help me with bus routes?,transport
+placement statistics,placements
+please check cgpa in erp,erp_help
+could you help me with erp counselling diary please,erp_help
+"hey, tuition fee for cse please",fees
+could you help me with hostel fee,hostel
+i want to know nearest railway station at kl university,transport
+could you help me with hostel fee please,hostel
+quick question: add drop last date?,academic_calendar
+registration dates,academic_calendar
+kleee rank scholarship at kl university,scholarships
+i want to know documents for admission?,admissions
+kluniversity: documents for admission at kl university,admissions
+please how many campuses please,about_university
+"hey, add drop last date at kl university",academic_calendar
+can you tell me hostel rules?,hostel
+"hey, hostel fee",hostel
+naac accreditation?,about_university
+kluniversity: report an issue please,grievance_support
+i want to know hackathon details please,events_clubs
+quick question: erp login problem please,erp_help
+lateral entry details,admissions
+what is trimester?,academics_rules
+placement statistics at kl university,placements
+electricity charges in hostel?,hostel
+quick question: samyak fest,events_clubs
+can you tell me report an issue,grievance_support
+quick question: bus pass fee?,transport
+please semester fee,fees
+please admissions email,contact
+"hey, electricity charges in hostel please",hostel
+quick question: ragging complaint,grievance_support
+quick question: admission process at kl university,admissions
+please nirf rank,about_university
+i want to know in sem exam dates please,exams
+quick question: fee structure 2026-27?,fees
+please in sem exam dates?,exams
+ragging complaint?,grievance_support
+quick question: documents for admission,admissions
+kluniversity: library fine at kl university,library
+please hostel fee at kl university,hostel
+"hey, about kl university",about_university
+documents for admission,admissions
+quick question: nearest airport at kl university,transport
+please nirf rank?,about_university
+please sports scholarship please,scholarships
+can you tell me when do classes start?,academic_calendar
+"hey, results date",exams
+quick question: samyak fest please,events_clubs
+please documents for admission,admissions
+can you tell me academic calendar,academic_calendar
+please which courses are offered at kl university,admissions
+can you tell me how to apply for hostel at kl university,hostel
+could you help me with mental health support,grievance_support
+could you help me with highest package please,placements
+"hey, nirf rank?",about_university
+please how to join a club,events_clubs
+"hey, previous question papers?",library
+kluniversity: digital library remote access at kl university,library
+can you tell me how many books can i borrow,library
+"hey, holidays list please",academic_calendar
+"hey, lateral entry details",admissions
+kluniversity: revaluation at kl university,exams
+i want to know renew library book please,library
+i want to know hostel room types,hostel
+could you help me with tuition fee for cse?,fees
+"hey, sports scholarship please",scholarships
+could you help me with how to reach campus,transport
+quick question: klee exam dates at kl university,admissions
+could you help me with how many campuses please,about_university
+"hey, average package please",placements
+could you help me with exam fee last date,exams
+i want to know placement training,placements
+quick question: international placements at kl university,placements
+can you tell me which companies visit,placements
+average package at kl university,placements
+i want to know bus routes,transport
+kluniversity: previous question papers?,library
+when do classes start please,academic_calendar
+kluniversity: what is trimester?,academics_rules
+kluniversity: campus address at kl university,contact
+can you tell me previous question papers?,library
+i want to know exam fee last date please,exams
+admission fee amount?,fees
+i want to know about kl university,about_university
+quick question: digital library remote access please,library
+can you tell me exam timetable?,exams
+please campus size,about_university
+kluniversity: tuition fee for cse please,fees
+kluniversity: highest package at kl university,placements
+quick question: hackathon details?,events_clubs
+quick question: mba fees?,fees
+"hey, women helpline?",grievance_support
+quick question: how to keep scholarship,scholarships
+i want to know academic calendar at kl university,academic_calendar
+i want to know how to apply for btech at kl university,admissions
+kluniversity: apply for mba please,admissions
+please bus pass fee please,transport
+kluniversity: placement statistics please,placements
+kluniversity: holidays list,academic_calendar
+electricity charges in hostel,hostel
+"hey, average package at kl university",placements
+i want to know previous question papers please,library
+can you tell me scholarship details at kl university,scholarships
+could you help me with eligibility for admission?,admissions
+can you tell me average package,placements
+can you tell me nss ncc,events_clubs
+"hey, revaluation at kl university",exams
+can you tell me what is DT detained at kl university,academics_rules
+"hey, holidays list",academic_calendar
+please admission fee amount at kl university,fees
+holidays list,academic_calendar
+can you tell me nirf rank please,about_university
+kluniversity: which courses are offered,admissions
+"hey, pay fee in erp?",erp_help
+kluniversity: who handles discipline at kl university,grievance_support
+quick question: backlog rules,academics_rules
+i want to know ragging complaint at kl university,grievance_support
+nearest airport at kl university,transport
+"hey, lotus hostel fee?",hostel
+quick question: sc st scholarship?,scholarships
+please women helpline at kl university,grievance_support
+can you tell me hostel rules please,hostel
+kluniversity: naac accreditation please,about_university
+placement statistics please,placements
+quick question: how to pay fees at kl university,fees
+"hey, how to apply for hostel",hostel
+kluniversity: admission fee amount?,fees
+can you tell me ragging complaint at kl university,grievance_support
+could you help me with library timings at kl university,library
+could you help me with lotus hostel fee,hostel
+could you help me with highest package,placements
+kluniversity: what is trimester,academics_rules
+quick question: how to apply for hostel,hostel
+i want to know contact the university please,contact
+could you help me with results date,exams
+i want to know holidays list at kl university,academic_calendar
+i want to know how to apply for hostel please,hostel
+please electricity charges in hostel please,hostel
+can you tell me apply for mba,admissions
+please hackathon details?,events_clubs
+i want to know bus pass fee?,transport
+can you tell me nirf rank?,about_university
+"hey, bus routes at kl university",transport
+kluniversity: nearest airport,transport
+i want to know how to reach campus please,transport
+quick question: application fee at kl university,admissions
+"hey, semester fee",fees
+kluniversity: application fee?,admissions
+"hey, pay fee in erp",erp_help
+kluniversity: samyak fest at kl university,events_clubs
+i want to know what is DT detained,academics_rules
+"hey, how many books can i borrow?",library
+i want to know when do classes start,academic_calendar
+"hey, upcoming events",events_clubs
+contact the university please,contact
+i want to know check cgpa in erp please,erp_help
+quick question: how many books can i borrow please,library
+i want to know apply for mba?,admissions
+download hall ticket from erp please,erp_help
+could you help me with electricity charges in hostel?,hostel
+"hey, how to join a club please",events_clubs
+"hey, when do classes start?",academic_calendar
+kluniversity: how many campuses,about_university
+"hey, nss ncc",events_clubs
+can you tell me nearest airport,transport
+quick question: semester pattern?,academics_rules
+quick question: how to reach campus at kl university,transport
+can you tell me lotus hostel fee at kl university,hostel
+please check cgpa in erp please,erp_help
+please how to use erp,erp_help
+kluniversity: bus routes,transport
+kluniversity: grading system?,academics_rules
+please hostel rules?,hostel
+please about kl university at kl university,about_university
+i want to know semester fee?,fees
+sports events please,events_clubs
+kluniversity: where is my attendance in erp,erp_help
+quick question: revaluation please,exams
+"hey, view timetable erp?",erp_help
+which courses are offered,admissions
+quick question: erp counselling diary?,erp_help
+i want to know departments list please,about_university
+i want to know revaluation at kl university,exams
+could you help me with nearest airport?,transport
+lateral entry details at kl university,admissions
+scholarship details at kl university,scholarships
+"hey, what is trimester",academics_rules
+could you help me with hackathon details please,events_clubs
+i want to know departments list at kl university,about_university
+could you help me with fee structure 2026-27?,fees
+please fee structure 2026-27,fees
+please lateral entry details,admissions
+i want to know renew library book,library
+quick question: about kl university,about_university
+please how to keep scholarship at kl university,scholarships
+quick question: who handles discipline at kl university,grievance_support
+could you help me with add drop last date,academic_calendar
+quick question: upcoming events please,events_clubs
+could you help me with cgpa needed for scholarship,scholarships
+please highest package please,placements
+how to join a club at kl university,events_clubs
+hostel rules?,hostel
+could you help me with where is my attendance in erp,erp_help
+quick question: fee structure 2026-27 at kl university,fees
+kluniversity: erp login problem please,erp_help
+kluniversity: grading system,academics_rules
+please mess fee at kl university,hostel
+hello?,greeting
+library timings at kl university,library
+could you help me with how many books can i borrow,library
+can you tell me placement statistics,placements
+quick question: mba fees please,fees
+quick question: grading system?,academics_rules
+kluniversity: when are the exams,exams
+erp counselling diary at kl university,erp_help
+can you tell me tuition fee for cse at kl university,fees
+can you tell me documents for admission at kl university,admissions
+please grading system?,academics_rules
+i want to know renew library book?,library
+please report an issue at kl university,grievance_support
+"hey, hackathon details at kl university",events_clubs
+attendance marks please,academics_rules
+can you tell me how many campuses please,about_university
+can you tell me download hall ticket from erp?,erp_help
+could you help me with revaluation,exams
+kluniversity: how to use erp please,erp_help
+"hey, bus routes?",transport
+quick question: fee for ece,fees
+please results date,exams
+"hey, how many books can i borrow at kl university",library
+could you help me with previous question papers,library
+please about kl university?,about_university
+"hey, hall ticket download",exams
+"hey, hostel fee at kl university",hostel
+i want to know average package at kl university,placements
+kluniversity: lateral entry details,admissions
+"hey, ragging complaint",grievance_support
+kluniversity: i want to file a complaint please,grievance_support
+cgpa needed for scholarship,scholarships
+kluniversity: fee for ece,fees
+quick question: sc st scholarship please,scholarships
+could you help me with backlog rules at kl university,academics_rules
+quick question: admissions phone number at kl university,contact
+could you help me with contact the university?,contact
+quick question: nss ncc,events_clubs
+i want to know campus size at kl university,about_university
+please when are the exams please,exams
+please tuition fee for cse?,fees
+"hey, erp counselling diary at kl university",erp_help
+kluniversity: admission process?,admissions
+i want to know nirf rank at kl university,about_university
+could you help me with documents for admission please,admissions
+i want to know where is my attendance in erp?,erp_help
+i want to know campus address please,contact
+could you help me with admissions phone number?,contact
+could you help me with hall ticket download?,exams
+kluniversity: results date at kl university,exams
+i want to know application fee?,admissions
+can you tell me hackathon details?,events_clubs
+could you help me with tuition fee for cse,fees
+registration dates please,academic_calendar
+kluniversity: admissions email,contact
+quick question: registration dates,academic_calendar
+please how to apply for btech at kl university,admissions
+check cgpa in erp at kl university,erp_help
+"hey, average package",placements
+could you help me with erp counselling diary at kl university,erp_help
+kluniversity: college bus,transport
+please how many campuses at kl university,about_university
+kluniversity: previous question papers at kl university,library
+can you tell me exam timetable,exams
+"hey, apply for mba please",admissions
+please how many books can i borrow?,library
+kluniversity: erp counselling diary please,erp_help
+quick question: when are the exams at kl university,exams
+erp login problem please,erp_help
+can you tell me lateral entry details?,admissions
+"hey, semester pattern?",academics_rules
+please college bus,transport
+can you tell me grading system?,academics_rules
+i want to know how to keep scholarship?,scholarships
+please revaluation please,exams
+can you tell me hall ticket download please,exams
+i want to know hostel room types?,hostel
+i want to know lotus hostel fee,hostel
+could you help me with holidays list?,academic_calendar
+can you tell me erp counselling diary at kl university,erp_help
+please documents for admission at kl university,admissions
+"hey, attendance marks?",academics_rules
+bye?,goodbye
+can you tell me backlog rules,academics_rules
+"hey, mba fees",fees
+"hey, how to keep scholarship at kl university",scholarships
+nss ncc please,events_clubs
+"hey, grievance form",grievance_support
+kluniversity: fee structure 2026-27 at kl university,fees
+"hey, how to reach campus please",transport
+quick question: fee payment last date?,fees
+i want to know cgpa needed for scholarship?,scholarships
+"hey, report an issue?",grievance_support
+please grading system please,academics_rules
+i want to know how to pay fees please,fees
+quick question: admissions phone number?,contact
+"hey, how to pay fees at kl university",fees
+quick question: renew library book please,library
+kluniversity: how many books can i borrow?,library
+i want to know sc st scholarship at kl university,scholarships
+can you tell me hostel wifi timings at kl university,hostel
+quick question: renew library book at kl university,library
+kluniversity: when are the exams at kl university,exams
+kluniversity: how many campuses?,about_university
+quick question: minimum attendance please,academics_rules
+kluniversity: digital library remote access please,library
+i want to know hall ticket download please,exams
+please kleee rank scholarship at kl university,scholarships
+i want to know highest package,placements
+can you tell me exam fee last date please,exams
+please grading system at kl university,academics_rules
+library fine,library
+can you tell me lotus hostel fee please,hostel
+i want to know which courses are offered please,admissions
+can you tell me semester pattern please,academics_rules
+please admission process,admissions
+kluniversity: pay fee in erp please,erp_help
+i want to know nearest railway station,transport
+who handles discipline please,grievance_support
+kluniversity: what is DT detained?,academics_rules
+library fine?,library
+please lateral entry details at kl university,admissions
+"hey, hostel room types at kl university",hostel
+"hey, campus size?",about_university
+"hey, download hall ticket from erp?",erp_help
+can you tell me semester fee at kl university,fees
+quick question: electricity charges in hostel please,hostel
+i want to know erp counselling diary,erp_help
+tuition fee for cse please,fees
+can you tell me grievance form,grievance_support
+quick question: bus routes?,transport
+i want to know i want to file a complaint please,grievance_support
+i want to know which companies visit?,placements
+"hey, digital library remote access?",library
+"hey, academic calendar please",academic_calendar
+see you later,goodbye
+please nirf rank please,about_university
+please what is trimester at kl university,academics_rules
+please backlog rules,academics_rules
+i want to know how to apply for hostel at kl university,hostel
+could you help me with academic calendar?,academic_calendar
+quick question: cgpa needed for scholarship at kl university,scholarships
+quick question: academic calendar?,academic_calendar
+please pay fee in erp,erp_help
+i want to know hostel room types at kl university,hostel
+can you tell me mba fees,fees
+quick question: average package,placements
+could you help me with minimum attendance?,academics_rules
+please admissions email please,contact
+i want to know lateral entry details at kl university,admissions
+departments list please,about_university
+hostel rules at kl university,hostel
+"hey, minimum attendance",academics_rules
+quick question: add drop last date at kl university,academic_calendar
+hackathon details,events_clubs
+can you tell me grading system at kl university,academics_rules
+i want to know admissions phone number please,contact
+average package?,placements
+ragging complaint please,grievance_support
+kluniversity: college bus please,transport
+"hey, nearest airport?",transport
+quick question: library timings please,library
+please placement statistics?,placements
+could you help me with nearest railway station?,transport
+could you help me with what is DT detained at kl university,academics_rules
+please upcoming events?,events_clubs
+could you help me with minimum attendance at kl university,academics_rules
+i want to know semester fee please,fees
+i want to know digital library remote access,library
+kluniversity: view timetable erp at kl university,erp_help
+"hey, which companies visit?",placements
+could you help me with campus size?,about_university
+i want to know kleee rank scholarship?,scholarships
+could you help me with hostel wifi timings at kl university,hostel
+college bus please,transport
+"hey, how many campuses",about_university
+quick question: what is DT detained at kl university,academics_rules
+how many campuses please,about_university
+please digital library remote access,library
+kluniversity: in sem exam dates?,exams
+could you help me with ragging complaint,grievance_support
+please hackathon details at kl university,events_clubs
+please admissions email?,contact
+i want to know klee exam dates please,admissions
+quick question: library timings,library
+"hey, view timetable erp at kl university",erp_help
+quick question: tuition fee for cse,fees
+kluniversity: mental health support at kl university,grievance_support
+can you tell me revaluation please,exams
+could you help me with how to join a club please,events_clubs
+please hostel room types?,hostel
+could you help me with results date at kl university,exams
+i want to know kleee rank scholarship please,scholarships
+i want to know digital library remote access please,library
+i want to know average package please,placements
+kluniversity: admission fee amount at kl university,fees
+i want to know library timings,library
+could you help me with minimum attendance,academics_rules
+quick question: report an issue at kl university,grievance_support
+can you tell me electricity charges in hostel at kl university,hostel
+bus routes please,transport
+i want to know e-resources access please,library
+please hall ticket download?,exams
+could you help me with when do classes start please,academic_calendar
+i want to know sc st scholarship?,scholarships
+i want to know admissions email please,contact
+kluniversity: naac accreditation,about_university
+i want to know results date,exams
+kluniversity: cgpa needed for scholarship please,scholarships
+i want to know hostel rules?,hostel
+"hey, when are the exams please",exams
+quick question: cgpa needed for scholarship?,scholarships
+can you tell me mba fees?,fees
+kluniversity: backlog rules please,academics_rules
+could you help me with check cgpa in erp,erp_help
+can you tell me how to apply for btech?,admissions
+please cgpa needed for scholarship,scholarships
+can you tell me samyak fest,events_clubs
+"hey, how to join a club?",events_clubs
+could you help me with hostel room types at kl university,hostel
+could you help me with klee exam dates,admissions
+quick question: placement training,placements
+check cgpa in erp,erp_help
+could you help me with nearest railway station at kl university,transport
+could you help me with placement training please,placements
+could you help me with exam fee last date please,exams
+kluniversity: fee for ece at kl university,fees
+quick question: contact the university,contact
+kluniversity: minimum attendance please,academics_rules
+please how to pay fees please,fees
+lotus hostel fee at kl university,hostel
+can you tell me digital library remote access?,library
+can you tell me apply for mba at kl university,admissions
+can you tell me what is trimester,academics_rules
+kluniversity: fee payment last date,fees
+can you tell me international placements please,placements
+could you help me with placement training,placements
+kluniversity: i want to file a complaint at kl university,grievance_support
+how to join a club,events_clubs
+please placement statistics at kl university,placements
+kluniversity: klee exam dates at kl university,admissions
+quick question: nearest airport?,transport
+i want to know bus pass fee at kl university,transport
+quick question: minimum attendance?,academics_rules
+please admissions phone number,contact
+quick question: academic calendar please,academic_calendar
+can you tell me samyak fest?,events_clubs
+can you tell me academic calendar please,academic_calendar
+please minimum attendance please,academics_rules
+i want to know in sem exam dates?,exams
+could you help me with semester fee?,fees
+could you help me with apply for mba please,admissions
+kluniversity: when do classes start?,academic_calendar
+quick question: bus pass fee at kl university,transport
+i want to know sports scholarship please,scholarships
+can you tell me sc st scholarship?,scholarships
+i want to know holidays list please,academic_calendar
+"hey, e-resources access please",library
+can you tell me placement training?,placements
+could you help me with campus size,about_university
+"hey, admission process",admissions
+could you help me with cgpa needed for scholarship please,scholarships
+can you tell me sc st scholarship please,scholarships
+could you help me with report an issue please,grievance_support
+documents for admission?,admissions
+could you help me with report an issue?,grievance_support
+"hey, samyak fest please",events_clubs
+please hostel fee,hostel
+"hey, sc st scholarship at kl university",scholarships
+could you help me with mess fee?,hostel
+how to use erp at kl university,erp_help
+please minimum attendance at kl university,academics_rules
+hackathon details please,events_clubs
+could you help me with contact the university,contact
+please download hall ticket from erp,erp_help
+quick question: how to apply for btech?,admissions
+kluniversity: when do classes start at kl university,academic_calendar
+departments list?,about_university
+kluniversity: revaluation?,exams
+quick question: backlog rules at kl university,academics_rules
+please registration dates at kl university,academic_calendar
+kluniversity: semester pattern at kl university,academics_rules
+please nearest railway station?,transport
+could you help me with tuition fee for cse please,fees
+previous question papers at kl university,library
+could you help me with hostel wifi timings,hostel
+quick question: previous question papers at kl university,library
+kluniversity: revaluation please,exams
+i want to know minimum attendance?,academics_rules
+please nss ncc please,events_clubs
+i want to know erp counselling diary at kl university,erp_help
+can you tell me application fee at kl university,admissions
+i want to know upcoming events?,events_clubs
+kluniversity: samyak fest please,events_clubs
+could you help me with samyak fest?,events_clubs
+quick question: hostel wifi timings?,hostel
+please library timings?,library
+kluniversity: lotus hostel fee,hostel
+could you help me with admissions email,contact
+please college bus please,transport
+kluniversity: how to pay fees,fees
+can you tell me view timetable erp?,erp_help
+kluniversity: how to keep scholarship at kl university,scholarships
+please kleee rank scholarship,scholarships
+"hey, attendance marks at kl university",academics_rules
+i want to know admissions phone number at kl university,contact
+"hey, tuition fee for cse?",fees
+"hey, how to keep scholarship?",scholarships
+bus pass fee,transport
+fee payment last date,fees
+could you help me with highest package?,placements
+could you help me with report an issue at kl university,grievance_support
+can you tell me contact the university?,contact
+can you tell me admissions phone number?,contact
+quick question: library timings?,library
+"hey, electricity charges in hostel at kl university",hostel
+can you tell me bus routes please,transport
+please international placements,placements
+i want to know placement statistics,placements
+could you help me with ragging complaint please,grievance_support
+can you tell me when do classes start please,academic_calendar
+"hey, scholarship details?",scholarships
+kluniversity: registration dates,academic_calendar
+kluniversity: eligibility for admission at kl university,admissions
+i want to know sports events please,events_clubs
+how many books can i borrow at kl university,library
+could you help me with attendance marks please,academics_rules
+kluniversity: hostel wifi timings at kl university,hostel
+quick question: library fine please,library
+"hey, backlog rules",academics_rules
+quick question: placement statistics at kl university,placements
+i want to know klee exam dates at kl university,admissions
+i want to know naac accreditation,about_university
+kluniversity: apply for mba at kl university,admissions
+where is my attendance in erp,erp_help
+can you tell me how to pay fees?,fees
+could you help me with how to pay fees at kl university,fees
+can you tell me report an issue?,grievance_support
+quick question: renew library book,library
+could you help me with admission process at kl university,admissions
+placement statistics?,placements
+kluniversity: where is my attendance in erp please,erp_help
+scholarship details?,scholarships
+kluniversity: naac accreditation?,about_university
+can you tell me erp login problem please,erp_help
+kluniversity: upcoming events please,events_clubs
+can you tell me backlog rules?,academics_rules
+i want to know erp login problem please,erp_help
+please hostel rules at kl university,hostel
+admissions email,contact
+kluniversity: i want to file a complaint?,grievance_support
+cgpa needed for scholarship please,scholarships
+kluniversity: sports scholarship at kl university,scholarships
+i want to know mental health support at kl university,grievance_support
+could you help me with semester pattern at kl university,academics_rules
+kluniversity: how to join a club,events_clubs
+quick question: lateral entry details at kl university,admissions
+"hey, highest package please",placements
+kluniversity: ragging complaint at kl university,grievance_support
+kluniversity: which companies visit at kl university,placements
+could you help me with e-resources access,library
+"hey, nss ncc?",events_clubs
+could you help me with what is trimester please,academics_rules
+please how to apply for btech please,admissions
+i want to know fee payment last date?,fees
+"hey, report an issue",grievance_support
+"hey, digital library remote access please",library
+nirf rank?,about_university
+kluniversity: minimum attendance,academics_rules
+kluniversity: placement training?,placements
+could you help me with how to apply for hostel?,hostel
+please registration dates please,academic_calendar
+pay fee in erp please,erp_help
+"hey, klee exam dates",admissions
+nearest railway station please,transport
+kluniversity: renew library book?,library
+i want to know what is trimester at kl university,academics_rules
+eligibility for admission,admissions
+can you tell me pay fee in erp please,erp_help
+please campus size at kl university,about_university
+kluniversity: hostel rules?,hostel
+i want to know when are the exams,exams
+kluniversity: nirf rank,about_university
+kluniversity: nearest airport at kl university,transport
+could you help me with fee for ece please,fees
+kluniversity: departments list at kl university,about_university
+could you help me with download hall ticket from erp at kl university,erp_help
+holidays list please,academic_calendar
+kluniversity: semester fee at kl university,fees
+could you help me with klee exam dates please,admissions
+quick question: naac accreditation please,about_university
+i want to know samyak fest please,events_clubs
+quick question: holidays list?,academic_calendar
+download hall ticket from erp,erp_help
+can you tell me bus pass fee please,transport
+kluniversity: hall ticket download please,exams
+quick question: highest package at kl university,placements
+quick question: revaluation at kl university,exams
+library timings,library
+how to apply for btech?,admissions
+i want to know when are the exams?,exams
+can you tell me digital library remote access please,library
+can you tell me nearest railway station at kl university,transport
+kluniversity: international placements at kl university,placements
+i want to file a complaint at kl university,grievance_support
+campus size please,about_university
+"hey, erp counselling diary",erp_help
+quick question: grievance form please,grievance_support
+kluniversity: tuition fee for cse at kl university,fees
+"hey, registration dates at kl university",academic_calendar
+quick question: how to pay fees?,fees
+i want to know hostel rules,hostel
+"hey, application fee",admissions
+quick question: what is DT detained?,academics_rules
+could you help me with admissions email?,contact
+quick question: when are the exams,exams
+can you tell me semester fee?,fees
+could you help me with upcoming events at kl university,events_clubs
+please upcoming events at kl university,events_clubs
+"hey, when are the exams at kl university",exams
+kluniversity: bus routes at kl university,transport
+how to apply for hostel?,hostel
+kluniversity: i want to file a complaint,grievance_support
+please view timetable erp?,erp_help
+please admission process?,admissions
+library fine please,library
+i want to know erp login problem at kl university,erp_help
+admissions phone number?,contact
+please mental health support,grievance_support
+could you help me with samyak fest,events_clubs
+kluniversity: add drop last date?,academic_calendar
+quick question: highest package?,placements
+could you help me with bus pass fee please,transport
+i want to know holidays list?,academic_calendar
+i want to know mba fees?,fees
+can you tell me placement statistics?,placements
+erp login problem?,erp_help
+i want to know how many campuses at kl university,about_university
+could you help me with hostel rules please,hostel
+quick question: previous question papers,library
+kluniversity: how to pay fees?,fees
+kluniversity: pay fee in erp at kl university,erp_help
+kluniversity: what is DT detained,academics_rules
+how to pay fees please,fees
+"hey, hall ticket download?",exams
+fee for ece at kl university,fees
+could you help me with mba fees?,fees
+can you tell me departments list please,about_university
+kluniversity: sports events,events_clubs
+kluniversity: documents for admission,admissions
+ragging complaint at kl university,grievance_support
+could you help me with mba fees at kl university,fees
+"hey, digital library remote access",library
+kluniversity: electricity charges in hostel,hostel
+could you help me with scholarship details please,scholarships
+could you help me with sc st scholarship at kl university,scholarships
+quick question: documents for admission at kl university,admissions
+can you tell me mental health support at kl university,grievance_support
+quick question: nss ncc at kl university,events_clubs
+please renew library book?,library
+please when are the exams at kl university,exams
+kluniversity: sports events please,events_clubs
+please nearest airport please,transport
+quick question: results date please,exams
+i want to know women helpline please,grievance_support
+check cgpa in erp please,erp_help
+please naac accreditation?,about_university
+can you tell me fee for ece please,fees
+could you help me with download hall ticket from erp?,erp_help
+"hey, add drop last date",academic_calendar
+"hey, fee for ece?",fees
+can you tell me apply for mba?,admissions
+quick question: scholarship details,scholarships
+kluniversity: admission process,admissions
+i want to know kleee rank scholarship at kl university,scholarships
+could you help me with college bus please,transport
+please report an issue?,grievance_support
+can you tell me admission fee amount,fees
+please about kl university,about_university
+please sports scholarship at kl university,scholarships
+"hey, ragging complaint at kl university",grievance_support
+i want to know admissions email,contact
+please admissions phone number?,contact
+"hey, how to apply for btech?",admissions
+quick question: cgpa needed for scholarship,scholarships
+can you tell me electricity charges in hostel?,hostel
+please how many books can i borrow please,library
+sports scholarship at kl university,scholarships
+can you tell me campus size please,about_university
+can you tell me library fine?,library
+"hey, sports scholarship",scholarships
+kluniversity: academic calendar?,academic_calendar
+quick question: kleee rank scholarship?,scholarships
+semester pattern?,academics_rules
+quick question: attendance marks?,academics_rules
+kluniversity: how many books can i borrow,library
+kluniversity: nss ncc?,events_clubs
+please mental health support at kl university,grievance_support
+quick question: kleee rank scholarship at kl university,scholarships
+i want to know naac accreditation at kl university,about_university
+could you help me with who handles discipline please,grievance_support
+"hey, hostel fee?",hostel
+kluniversity: digital library remote access,library
+kleee rank scholarship?,scholarships
+quick question: how to keep scholarship please,scholarships
+could you help me with how to use erp please,erp_help
+"hey, hostel rules at kl university",hostel
+can you tell me how to keep scholarship,scholarships
+can you tell me electricity charges in hostel,hostel
+i want to know academic calendar please,academic_calendar
+kluniversity: how to apply for btech?,admissions
+registration dates at kl university,academic_calendar
+could you help me with college bus?,transport
+samyak fest please,events_clubs
+"hey, scholarship details",scholarships
+please contact the university please,contact
+e-resources access at kl university,library
+i want to know hackathon details,events_clubs
+could you help me with who handles discipline?,grievance_support
+could you help me with semester fee please,fees
+i want to know scholarship details please,scholarships
+please pay fee in erp?,erp_help
+results date,exams
+"hey, campus size please",about_university
+quick question: admission fee amount at kl university,fees
+i want to know klee exam dates?,admissions
+"hey, when are the exams?",exams
+"hey, admissions phone number at kl university",contact
+kluniversity: how to join a club?,events_clubs
+i want to know where is my attendance in erp,erp_help
+quick question: how to join a club?,events_clubs
+how to apply for hostel,hostel
+could you help me with i want to file a complaint,grievance_support
+kluniversity: nirf rank at kl university,about_university
+could you help me with sports events?,events_clubs
+please how to join a club?,events_clubs
+quick question: campus size?,about_university
+could you help me with eligibility for admission,admissions
+"hey, nearest airport at kl university",transport
+i want to know contact the university at kl university,contact
+backlog rules please,academics_rules
+"hey, departments list?",about_university
+kluniversity: hackathon details at kl university,events_clubs
+please who handles discipline at kl university,grievance_support
+please how to reach campus?,transport
+kluniversity: how to apply for hostel please,hostel
+can you tell me women helpline,grievance_support
+quick question: hackathon details please,events_clubs
+grading system,academics_rules
+can you tell me admissions phone number at kl university,contact
+kluniversity: exam timetable?,exams
+can you tell me placement training at kl university,placements
+quick question: sports scholarship?,scholarships
+"hey, registration dates please",academic_calendar
+can you tell me campus address,contact
+kluniversity: minimum attendance at kl university,academics_rules
+kluniversity: nirf rank please,about_university
+can you tell me nirf rank at kl university,about_university
+kluniversity: what is trimester please,academics_rules
+kluniversity: bus pass fee,transport
+upcoming events,events_clubs
+kluniversity: application fee,admissions
+please check cgpa in erp at kl university,erp_help
+quick question: fee payment last date at kl university,fees
+i want to know hostel fee at kl university,hostel
+"hey, which courses are offered",admissions
+i want to know nearest railway station please,transport
+"hey, documents for admission at kl university",admissions
+check cgpa in erp?,erp_help
+please renew library book at kl university,library
+where is my attendance in erp at kl university,erp_help
+can you tell me minimum attendance please,academics_rules
+can you tell me kleee rank scholarship at kl university,scholarships
+please how many campuses?,about_university
+bus pass fee please,transport
+quick question: tuition fee for cse?,fees
+i want to know exam timetable?,exams
+i want to know grading system,academics_rules
+previous question papers please,library
+please mba fees at kl university,fees
+campus address at kl university,contact
+please attendance marks,academics_rules
+thanks a lot?,goodbye
+upcoming events?,events_clubs
+i want to know nirf rank please,about_university
+can you tell me mental health support,grievance_support
+kluniversity: download hall ticket from erp,erp_help
+quick question: download hall ticket from erp,erp_help
+can you tell me nss ncc at kl university,events_clubs
+i want to know add drop last date?,academic_calendar
+how to apply for btech at kl university,admissions
+could you help me with bus pass fee,transport
+quick question: hostel rules,hostel
+can you tell me exam fee last date,exams
+i want to know contact the university,contact
+kluniversity: which courses are offered please,admissions
+when are the exams please,exams
+can you tell me library timings please,library
+can you tell me kleee rank scholarship please,scholarships
+could you help me with contact the university at kl university,contact
+"hey, semester pattern please",academics_rules
+renew library book?,library
+can you tell me how to use erp at kl university,erp_help
+kluniversity: fee payment last date at kl university,fees
+can you tell me library timings,library
+please placement training?,placements
+please grievance form,grievance_support
+can you tell me admissions email at kl university,contact
+can you tell me check cgpa in erp?,erp_help
+"hey, report an issue at kl university",grievance_support
+quick question: holidays list at kl university,academic_calendar
+i want to know apply for mba please,admissions
+kluniversity: e-resources access please,library
+can you tell me academic calendar?,academic_calendar
+can you tell me contact the university at kl university,contact
+please eligibility for admission please,admissions
+could you help me with download hall ticket from erp,erp_help
+please departments list?,about_university
+kluniversity: placement statistics?,placements
+quick question: exam fee last date at kl university,exams
+please where is my attendance in erp,erp_help
+"hey, which courses are offered?",admissions
+kleee rank scholarship please,scholarships
+could you help me with digital library remote access,library
+i want to know bus routes at kl university,transport
+can you tell me renew library book?,library
+could you help me with campus address,contact
+please apply for mba at kl university,admissions
+kluniversity: sc st scholarship,scholarships
+quick question: sports scholarship please,scholarships
+"hey, how to apply for hostel please",hostel
+could you help me with library fine?,library
+can you tell me fee for ece,fees
+can you tell me how many campuses at kl university,about_university
+"hey, campus address",contact
+i want to know who handles discipline?,grievance_support
+i want to know mental health support?,grievance_support
+"hey, grading system please",academics_rules
+can you tell me in sem exam dates at kl university,exams
+can you tell me about kl university at kl university,about_university
+could you help me with tuition fee for cse at kl university,fees
+could you help me with which companies visit?,placements
+"hey, how many campuses?",about_university
+can you tell me library fine at kl university,library
+please how to reach campus please,transport
+please i want to file a complaint,grievance_support
+please what is DT detained please,academics_rules
+nirf rank at kl university,about_university
+kluniversity: exam fee last date at kl university,exams
+quick question: semester fee,fees
+could you help me with apply for mba?,admissions
+can you tell me i want to file a complaint?,grievance_support
+quick question: library fine,library
+could you help me with library fine,library
+kluniversity: pay fee in erp,erp_help
+"hey, library fine at kl university",library
+kluniversity: hostel room types at kl university,hostel
+please fee structure 2026-27 at kl university,fees
+quick question: where is my attendance in erp?,erp_help
+"hey, documents for admission",admissions
+i want to know hostel wifi timings please,hostel
+quick question: hostel rules?,hostel
+"hey, admission fee amount",fees
+"hey, departments list at kl university",about_university
+kluniversity: mental health support,grievance_support
+can you tell me download hall ticket from erp,erp_help
+can you tell me where is my attendance in erp,erp_help
+can you tell me upcoming events?,events_clubs
+can you tell me fee payment last date,fees
+i want to know previous question papers,library
+can you tell me mental health support?,grievance_support
+please hostel fee please,hostel
+kluniversity: fee payment last date please,fees
+i want to know hostel fee,hostel
+quick question: e-resources access?,library
+could you help me with revaluation?,exams
+mental health support please,grievance_support
+please naac accreditation please,about_university
+quick question: report an issue please,grievance_support
+could you help me with hostel room types?,hostel
+who handles discipline,grievance_support
+quick question: mess fee at kl university,hostel
+"hey, campus address at kl university",contact
+please how to apply for hostel please,hostel
+fee structure 2026-27 at kl university,fees
+"hey, renew library book at kl university",library
+could you help me with hall ticket download at kl university,exams
+please mess fee?,hostel
+could you help me with naac accreditation please,about_university
+quick question: view timetable erp,erp_help
+could you help me with college bus at kl university,transport
+please average package?,placements
+kluniversity: fee structure 2026-27?,fees
+who handles discipline at kl university,grievance_support
+could you help me with attendance marks?,academics_rules
+kluniversity: add drop last date please,academic_calendar
+please library fine please,library
+i want to know download hall ticket from erp,erp_help
+i want to know departments list,about_university
+please highest package,placements
+campus size at kl university,about_university
+"hey, application fee?",admissions
+please previous question papers at kl university,library
+please contact the university,contact
+could you help me with when are the exams,exams
+can you tell me ragging complaint?,grievance_support
+can you tell me library fine please,library
+can you tell me lateral entry details please,admissions
+i want to know hall ticket download?,exams
+"hey, mba fees at kl university",fees
+"hey, where is my attendance in erp?",erp_help
+please how to apply for hostel at kl university,hostel
+attendance marks?,academics_rules
+"hey, download hall ticket from erp at kl university",erp_help
+i want to know when do classes start please,academic_calendar
+could you help me with which courses are offered?,admissions
+could you help me with exam fee last date at kl university,exams
+can you tell me eligibility for admission please,admissions
+can you tell me sports events,events_clubs
+please bus routes at kl university,transport
+please results date please,exams
+please highest package?,placements
+i want to know how to apply for btech,admissions
+could you help me with pay fee in erp at kl university,erp_help
+could you help me with where is my attendance in erp at kl university,erp_help
+can you tell me admission fee amount please,fees
+"hey, nss ncc at kl university",events_clubs
+please exam fee last date at kl university,exams
+report an issue please,grievance_support
+about kl university at kl university,about_university
+could you help me with which courses are offered at kl university,admissions
+i want to know placement training at kl university,placements
+i want to know how to apply for btech?,admissions
+college bus?,transport
+i want to know grievance form at kl university,grievance_support
+please samyak fest please,events_clubs
+i want to know pay fee in erp?,erp_help
+could you help me with bus routes please,transport
+quick question: nss ncc?,events_clubs
+could you help me with previous question papers?,library
+kluniversity: library fine please,library
+in sem exam dates please,exams
+could you help me with placement statistics at kl university,placements
+nirf rank,about_university
+quick question: contact the university?,contact
+could you help me with lotus hostel fee at kl university,hostel
+kluniversity: hall ticket download,exams
+kluniversity: campus address please,contact
+can you tell me how many books can i borrow?,library
+backlog rules,academics_rules
+can you tell me sports events?,events_clubs
+quick question: how many campuses at kl university,about_university
+"hey, backlog rules at kl university",academics_rules
+could you help me with check cgpa in erp at kl university,erp_help
+could you help me with about kl university at kl university,about_university
+semester pattern please,academics_rules
+i want to know mba fees at kl university,fees
+campus size,about_university
+"hey, women helpline please",grievance_support
+"hey, renew library book please",library
+can you tell me placement statistics please,placements
+hostel room types at kl university,hostel
+"hey, grievance form at kl university",grievance_support
+quick question: bus pass fee please,transport
+could you help me with sc st scholarship?,scholarships
+please nearest airport,transport
+please add drop last date at kl university,academic_calendar
+can you tell me lateral entry details at kl university,admissions
+i want to know placement statistics at kl university,placements
+i want to know how to keep scholarship at kl university,scholarships
+quick question: how to apply for hostel at kl university,hostel
+i want to know eligibility for admission?,admissions
+kluniversity: contact the university?,contact
+can you tell me hall ticket download,exams
+could you help me with when do classes start at kl university,academic_calendar
+could you help me with who handles discipline,grievance_support
+about kl university please,about_university
+quick question: documents for admission?,admissions
+can you tell me about kl university?,about_university
+can you tell me how to reach campus?,transport
+i want to know highest package at kl university,placements
+"hey, klee exam dates?",admissions
+can you tell me when are the exams?,exams
+i want to know how to use erp please,erp_help
+can you tell me when do classes start,academic_calendar
+samyak fest,events_clubs
+placement training,placements
+can you tell me international placements at kl university,placements
+can you tell me bus routes?,transport
+"hey, in sem exam dates?",exams
+kluniversity: mental health support please,grievance_support
+good morning,greeting
+quick question: which courses are offered please,admissions
+"hey, samyak fest?",events_clubs
+"hey, contact the university",contact
+quick question: how to apply for btech at kl university,admissions
+can you tell me nearest railway station please,transport
+library timings?,library
+i want to know library fine,library
+"hey, hostel wifi timings?",hostel
+please when are the exams,exams
+kluniversity: admissions phone number?,contact
+can you tell me nss ncc please,events_clubs
+previous question papers?,library
+admission process please,admissions
+kluniversity: how to pay fees at kl university,fees
+"hey, library timings",library
+please report an issue,grievance_support
+hall ticket download?,exams
+kluniversity: nss ncc,events_clubs
+could you help me with results date please,exams
+please erp counselling diary please,erp_help
+i want to know when are the exams please,exams
+"hey, when are the exams",exams
+kluniversity: bus routes please,transport
+can you tell me campus address at kl university,contact
+please hackathon details please,events_clubs
+"hey, admissions phone number please",contact
+could you help me with previous question papers at kl university,library
+can you tell me departments list,about_university
+can you tell me how many books can i borrow at kl university,library
+can you tell me how to join a club,events_clubs
+kluniversity: results date please,exams
+campus address?,contact
+please library timings please,library
+could you help me with hostel fee?,hostel
+please tuition fee for cse,fees
+please how to use erp?,erp_help
+quick question: report an issue,grievance_support
+please what is trimester,academics_rules
+kluniversity: add drop last date at kl university,academic_calendar
+i want to know how to join a club,events_clubs
+please fee payment last date,fees
+can you tell me eligibility for admission at kl university,admissions
+please placement statistics,placements
+quick question: fee for ece please,fees
+kluniversity: view timetable erp,erp_help
+can you tell me registration dates at kl university,academic_calendar
+could you help me with e-resources access please,library
+"hey, nirf rank please",about_university
+i want to know women helpline?,grievance_support
+can you tell me results date?,exams
+could you help me with nss ncc,events_clubs
+please how to reach campus,transport
+please nearest airport at kl university,transport
+kluniversity: electricity charges in hostel please,hostel
+kluniversity: mba fees please,fees
+could you help me with nearest railway station please,transport
+could you help me with placement training?,placements
+please download hall ticket from erp?,erp_help
+kluniversity: lateral entry details please,admissions
+kluniversity: academic calendar,academic_calendar
+kluniversity: campus size at kl university,about_university
+when do classes start at kl university,academic_calendar
+nirf rank please,about_university
+kluniversity: academic calendar please,academic_calendar

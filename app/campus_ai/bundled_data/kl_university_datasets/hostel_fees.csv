@@ -1,0 +1,29 @@
+﻿hostel,room_type,mess_fee_inr,gst_5pct_inr,room_rent_inr,single_instalment_at_year_registration_inr,second_instalment_each_semester_inr,third_instalment_each_trisemester_inr,electricity_deposit_inr,registration_fee_one_time_nonrefundable_inr,note
+Vaddeswaram campus hostel,Non-AC Common Toilet (4-Bed),92000,4600,37500,134100,68600,46200,4000,5000,
+Vaddeswaram campus hostel,Non-AC Common Toilet (3-Bed),92000,4600,42500,139100,71100,47900,4000,5000,
+Vaddeswaram campus hostel,Non-AC Common Toilet (1-Bed),92000,4600,52500,149100,76100,51200,4000,5000,
+Vaddeswaram campus hostel,Non-AC Attached (4-Bed),92000,4600,42500,139100,71100,47900,4000,5000,
+Vaddeswaram campus hostel,Non-AC Attached (3-Bed),92000,4600,47500,144100,73600,49600,4000,5000,
+Vaddeswaram campus hostel,Non-AC Attached (2-Bed),92000,4600,52500,149100,76100,51200,4000,5000,
+Vaddeswaram campus hostel,AC Common Toilet (4-Bed),92000,4600,47500,144100,73600,49600,12000,5000,
+Vaddeswaram campus hostel,AC Common Toilet (3-Bed),92000,4600,52500,149100,76100,51200,12000,5000,
+Vaddeswaram campus hostel,AC Attached (4-Bed),92000,4600,52500,149100,76100,51200,12000,5000,
+Vaddeswaram campus hostel,AC Attached (3-Bed),92000,4600,57500,154100,78600,52900,12000,5000,
+Vaddeswaram campus hostel,AC Attached (2-Bed),92000,4600,62500,159100,81100,54600,15000,5000,
+Vaddeswaram campus hostel,AC Deluxe Attached without Study Room (4-Bed),92000,4600,57500,154100,78600,52900,12000,5000,
+Vaddeswaram campus hostel,AC Deluxe Attached without Study Room (3-Bed),92000,4600,62500,159100,81100,54600,12000,5000,
+Vaddeswaram campus hostel,AC Deluxe Attached with Study Room (4-Bed),92000,4600,60500,157100,80100,53900,12000,5000,
+Vaddeswaram campus hostel,AC Deluxe Attached with Study Room (3-Bed),92000,4600,65500,162100,82600,55600,12000,5000,
+Vaddeswaram campus hostel,AC Deluxe (2-Bed),92000,4600,67500,164100,83600,56200,15000,5000,
+Vaddeswaram campus hostel,AC Super Deluxe Attached (3-Bed),92000,4600,72500,169100,86100,57900,12000,5000,
+Vaddeswaram campus hostel,AC Super Deluxe Attached (2-Bed),92000,4600,77500,174100,88600,59600,15000,5000,
+Lotus Hostel,AC Premium (3-Bed),92000,4600,65000,161600,82500,55400,12000,5000,
+Lotus Hostel,AC Grand (3-Bed),92000,4600,70000,166600,85000,57100,12000,5000,
+Lotus Hostel,AC Suite (3-Bed),92000,4600,75000,171600,87500,58700,12000,5000,
+Lotus Hostel,AC Suite (2-Bed),92000,4600,90000,186600,95000,63700,15000,5000,
+Lotus Hostel,AC Executive Suite (3-Bed),92000,4600,80000,176600,90000,60400,12000,5000,
+Lotus Hostel,AC Executive Suite (2-Bed),92000,4600,95000,191600,97500,65400,15000,5000,
+Nilagiri Hostel,Non-AC Common (3-Bed),92000,4600,12000,108600,56000,,4000,5000,Source table columns were shifted; single/second instalment taken as listed; room rent for rows 2-4 does not exactly sum to the single instalment - verify on S02
+Nilagiri Hostel,Non-AC Attached (3-Bed),92000,4600,17000,114200,58600,,4000,5000,Source table columns were shifted; single/second instalment taken as listed; room rent for rows 2-4 does not exactly sum to the single instalment - verify on S02
+Nilagiri Hostel,AC Common Toilet (3-Bed),92000,4600,22000,119200,61100,,12000,5000,Source table columns were shifted; single/second instalment taken as listed; room rent for rows 2-4 does not exactly sum to the single instalment - verify on S02
+Nilagiri Hostel,AC Attached (3-Bed),92000,4600,27000,124200,63600,,12000,5000,Source table columns were shifted; single/second instalment taken as listed; room rent for rows 2-4 does not exactly sum to the single instalment - verify on S02

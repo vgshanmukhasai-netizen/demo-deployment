@@ -7,14 +7,49 @@ definition created by Terraform sets the Bedrock / S3 variables.
 from __future__ import annotations
 
 import os
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+_PKG_DIR = Path(__file__).resolve().parent
 _ROOT = Path(__file__).resolve().parents[2]
 
 
 def _env(name: str, default: str) -> str:
     return os.environ.get(name, default)
+
+
+def _is_serverless_or_readonly() -> bool:
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return True
+    try:
+        return not os.access(_ROOT, os.W_OK)
+    except Exception:
+        return True
+
+
+def _default_data_dir() -> Path:
+    explicit = os.environ.get("DATA_DIR", "").strip()
+    if explicit:
+        return Path(explicit)
+    candidates = [
+        _ROOT / "data" / "kl_university_datasets",
+        _PKG_DIR.parent / "data" / "kl_university_datasets",
+        _PKG_DIR / "bundled_data" / "kl_university_datasets",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[0]
+
+
+def _default_index_dir() -> Path:
+    explicit = os.environ.get("INDEX_DIR", "").strip()
+    if explicit:
+        return Path(explicit)
+    if _is_serverless_or_readonly():
+        return Path(tempfile.gettempdir()) / "campus_ai_artifacts" / "index"
+    return _ROOT / "artifacts" / "index"
 
 
 def _env_float(name: str, default: float) -> float:
@@ -37,10 +72,8 @@ class Settings:
     environment: str = field(default_factory=lambda: _env("APP_ENV", "local"))
 
     # Knowledge base
-    data_dir: Path = field(
-        default_factory=lambda: Path(_env("DATA_DIR", str(_ROOT / "data" / "kl_university_datasets")))
-    )
-    index_dir: Path = field(default_factory=lambda: Path(_env("INDEX_DIR", str(_ROOT / "artifacts" / "index"))))
+    data_dir: Path = field(default_factory=_default_data_dir)
+    index_dir: Path = field(default_factory=_default_index_dir)
     # Optional s3://bucket/prefix holding a prebuilt index and/or the raw CSVs.
     knowledge_s3_uri: str = field(default_factory=lambda: _env("KNOWLEDGE_S3_URI", ""))
 

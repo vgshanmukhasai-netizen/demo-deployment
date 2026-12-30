@@ -264,6 +264,10 @@ class PlatformDB:
         # Ephemeral in-memory human verification challenges: id -> (hash, expires_at)
         # Never written to the database; responses are never stored.
         self._challenges: dict[str, tuple[str, float]] = {}
+        self._consumed_challenges: dict[str, float] = {}
+        self._challenge_secret = default_credential(
+            "CAMPUS_AI_SSO_SECRET", "campus-ai-local-sso-dev-secret-change-me"
+        ).encode("utf-8")
         self._init_schema()
 
     @contextlib.contextmanager
@@ -284,25 +288,61 @@ class PlatformDB:
     def create_verification_challenge(self) -> dict[str, str]:
         now = time.time()
         # Purge expired challenges
-        expired = [cid for cid, (_, exp) in self._challenges.items() if exp < now]
-        for cid in expired:
+        for cid in [c for c, (_, exp) in self._challenges.items() if exp < now]:
             self._challenges.pop(cid, None)
+        for cid in [c for c, exp in self._consumed_challenges.items() if exp < now]:
+            self._consumed_challenges.pop(cid, None)
 
         alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
         code = "".join(secrets.choice(alphabet) for _ in range(6))
-        cid = secrets.token_urlsafe(16)
-        self._challenges[cid] = (sha256_hex(code.lower()), now + 300.0)
+        nonce = secrets.token_hex(6)
+        exp_int = int(now + 300)
+        sig = hmac.new(
+            self._challenge_secret,
+            f"{nonce}:{exp_int}:{code.lower()}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()[:32]
+        cid = f"{nonce}.{exp_int}.{sig}"
+        self._challenges[cid] = (sha256_hex(code.lower()), float(exp_int))
         return {"challenge_id": cid, "display_code": code}
 
     def verify_and_consume_challenge(self, challenge_id: str, user_input: str) -> bool:
-        entry = self._challenges.pop(challenge_id or "", None)
-        if not entry:
+        cid = (challenge_id or "").strip()
+        clean_input = (user_input or "").strip().lower()
+        if not cid or not clean_input:
             return False
-        expected_hash, exp = entry
-        if time.time() > exp:
+        now = time.time()
+        if cid in self._consumed_challenges:
             return False
-        # Compare hashes only; discard input immediately (never stored).
-        return hmac.compare_digest(expected_hash, sha256_hex((user_input or "").strip().lower()))
+
+        entry = self._challenges.pop(cid, None)
+        if entry is not None:
+            expected_hash, exp = entry
+            self._consumed_challenges[cid] = exp
+            if now > exp:
+                return False
+            return hmac.compare_digest(expected_hash, sha256_hex(clean_input))
+
+        # Stateless HMAC fallback for multi-instance serverless deployments (e.g., Vercel)
+        parts = cid.split(".")
+        if len(parts) != 3:
+            return False
+        nonce, exp_str, sig = parts
+        try:
+            exp_int = int(exp_str)
+        except ValueError:
+            return False
+        if now > exp_int:
+            return False
+        expected_sig = hmac.new(
+            self._challenge_secret,
+            f"{nonce}:{exp_int}:{clean_input}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()[:32]
+        if hmac.compare_digest(sig, expected_sig):
+            self._consumed_challenges[cid] = float(exp_int)
+            return True
+        return False
 
     # ------------------------------------------------------------ audit logs
     def log_event(
